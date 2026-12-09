@@ -1,0 +1,10 @@
+# Cloudflare Pages redirects for rehanasadi.com
+# Mirrors vercel.json. Vercel "permanent: true" sends 308, so 308 is kept here.
+# Pages already does these on its own (no rule needed):
+#   /about.html  -> /about      (any existing .html file -> extension-less URL)
+#   /about/      -> /about      (trailing slash removed, same as Vercel trailingSlash:false)
+#   /index.html  -> /
+
+/google-ads-for-doctors-complete-guide        /google-ads-for-doctors-guide  308
+/google-ads-for-doctors-complete-guide.html   /google-ads-for-doctors-guide  308
+/index.html                                   /                              308

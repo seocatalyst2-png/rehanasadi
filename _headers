@@ -1,0 +1,8 @@
+# Keep the Cloudflare preview hostnames (*.pages.dev) out of Google's index,
+# so they never compete with rehanasadi.com as duplicate content.
+# ":project" and ":version" are Cloudflare placeholders, no edit needed.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
