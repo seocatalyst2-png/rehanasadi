@@ -1,10 +1,38 @@
-# Cloudflare Pages redirects for rehanasadi.com
+# Cloudflare redirects for rehanasadi.com
 # Mirrors vercel.json. Vercel "permanent: true" sends 308, so 308 is kept here.
-# Pages already does these on its own (no rule needed):
-#   /about.html  -> /about      (any existing .html file -> extension-less URL)
-#   /about/      -> /about      (trailing slash removed, same as Vercel trailingSlash:false)
-#   /index.html  -> /
+# Cloudflare's built-in .html and trailing-slash redirects send 307 (temporary),
+# so every page gets explicit permanent 308 rules below.
+# When you add a new page, add two lines for it: /<page>.html and /<page>/ -> /<page>
 
 /google-ads-for-doctors-complete-guide        /google-ads-for-doctors-guide  308
 /google-ads-for-doctors-complete-guide.html   /google-ads-for-doctors-guide  308
 /index.html                                   /                              308
+
+/about.html                                             /about                                             308
+/about/                                                 /about                                             308
+/audit.html                                             /audit                                             308
+/audit/                                                 /audit                                             308
+/case-studies.html                                      /case-studies                                      308
+/case-studies/                                          /case-studies                                      308
+/ga4-not-tracking-conversions.html                      /ga4-not-tracking-conversions                      308
+/ga4-not-tracking-conversions/                          /ga4-not-tracking-conversions                      308
+/google-ads-for-doctors-guide.html                      /google-ads-for-doctors-guide                      308
+/google-ads-for-doctors-guide/                          /google-ads-for-doctors-guide                      308
+/locations/google-ads-experts-in-florida.html           /locations/google-ads-experts-in-florida           308
+/locations/google-ads-experts-in-florida/               /locations/google-ads-experts-in-florida           308
+/locations/google-ads-measurement-expert-near-me.html   /locations/google-ads-measurement-expert-near-me   308
+/locations/google-ads-measurement-expert-near-me/       /locations/google-ads-measurement-expert-near-me   308
+/locations/server-side-tagging-specialist-near-me.html  /locations/server-side-tagging-specialist-near-me  308
+/locations/server-side-tagging-specialist-near-me/      /locations/server-side-tagging-specialist-near-me  308
+/locations/tracking-expert-near-me.html                 /locations/tracking-expert-near-me                 308
+/locations/tracking-expert-near-me/                     /locations/tracking-expert-near-me                 308
+/locations/web-analytics-expert-near-me.html            /locations/web-analytics-expert-near-me            308
+/locations/web-analytics-expert-near-me/                /locations/web-analytics-expert-near-me            308
+/meta-capi-setup.html                                   /meta-capi-setup                                   308
+/meta-capi-setup/                                       /meta-capi-setup                                   308
+/server-side-tracking-setup.html                        /server-side-tracking-setup                        308
+/server-side-tracking-setup/                            /server-side-tracking-setup                        308
+/services.html                                          /services                                          308
+/services/                                              /services                                          308
+/shopify-ga4-tracking.html                              /shopify-ga4-tracking                              308
+/shopify-ga4-tracking/                                  /shopify-ga4-tracking                              308
