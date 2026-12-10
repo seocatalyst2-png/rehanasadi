@@ -994,3 +994,74 @@
     width: 100%;
   }
 }
+
+/* --------------------------------------------------------------------------
+   PORTRAIT PHOTOS (hero + specialist card)
+   -------------------------------------------------------------------------- */
+.hero-portrait {
+  margin: 0;
+  border-radius: var(--ds-radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--ds-border);
+  background: #8a8d91;
+  aspect-ratio: 4 / 4.2;
+}
+
+.hero-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+.hero-visual-wrap .dashboard-card {
+  margin: -7rem 0 0 1.5rem;
+  z-index: 1;
+}
+
+.hero-visual-wrap .dashboard-bottom-bar {
+  display: none;
+}
+
+.specialist-photo {
+  display: block;
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  object-position: 50% 15%;
+  border-radius: var(--ds-radius-md);
+  margin-bottom: 1.5rem;
+}
+
+.specialist-avatar-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(21, 94, 73, 0.25);
+}
+
+@media (max-width: 1024px) {
+  .hero-visual-wrap {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-visual-wrap .dashboard-card {
+    margin: -5rem 0.75rem 0;
+    padding: 1.25rem;
+  }
+  .specialist-photo {
+    height: 240px;
+  }
+}
+@media (max-width: 768px) {
+  .hero-visual-wrap .micro-metrics-col {
+    display: none;
+  }
+}
