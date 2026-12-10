@@ -20,14 +20,6 @@
 /google-ads-for-doctors-guide/                          /google-ads-for-doctors-guide                      308
 /locations/google-ads-experts-in-florida.html           /locations/google-ads-experts-in-florida           308
 /locations/google-ads-experts-in-florida/               /locations/google-ads-experts-in-florida           308
-/locations/google-ads-measurement-expert-near-me.html   /locations/google-ads-measurement-expert-near-me   308
-/locations/google-ads-measurement-expert-near-me/       /locations/google-ads-measurement-expert-near-me   308
-/locations/server-side-tagging-specialist-near-me.html  /locations/server-side-tagging-specialist-near-me  308
-/locations/server-side-tagging-specialist-near-me/      /locations/server-side-tagging-specialist-near-me  308
-/locations/tracking-expert-near-me.html                 /locations/tracking-expert-near-me                 308
-/locations/tracking-expert-near-me/                     /locations/tracking-expert-near-me                 308
-/locations/web-analytics-expert-near-me.html            /locations/web-analytics-expert-near-me            308
-/locations/web-analytics-expert-near-me/                /locations/web-analytics-expert-near-me            308
 /meta-capi-setup.html                                   /meta-capi-setup                                   308
 /meta-capi-setup/                                       /meta-capi-setup                                   308
 /server-side-tracking-setup.html                        /server-side-tracking-setup                        308
@@ -42,3 +34,17 @@
 /google-tag-manager-consultant/                         /google-tag-manager-consultant                     308
 /google-ads-conversion-tracking.html                    /google-ads-conversion-tracking                    308
 /google-ads-conversion-tracking/                        /google-ads-conversion-tracking                    308
+
+# Thin "near me" pages consolidated into matching service pages (Dec 2026)
+/locations/tracking-expert-near-me                      /services                                          308
+/locations/tracking-expert-near-me.html                 /services                                          308
+/locations/tracking-expert-near-me/                     /services                                          308
+/locations/web-analytics-expert-near-me                 /ga4-consultant                                    308
+/locations/web-analytics-expert-near-me.html            /ga4-consultant                                    308
+/locations/web-analytics-expert-near-me/                /ga4-consultant                                    308
+/locations/google-ads-measurement-expert-near-me        /google-ads-conversion-tracking                    308
+/locations/google-ads-measurement-expert-near-me.html   /google-ads-conversion-tracking                    308
+/locations/google-ads-measurement-expert-near-me/       /google-ads-conversion-tracking                    308
+/locations/server-side-tagging-specialist-near-me       /server-side-tracking-setup                        308
+/locations/server-side-tagging-specialist-near-me.html  /server-side-tracking-setup                        308
+/locations/server-side-tagging-specialist-near-me/      /server-side-tracking-setup                        308
