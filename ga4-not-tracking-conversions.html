@@ -654,6 +654,42 @@
     </section>
 
     <!-- =========================================================================
+         5b. CRM MISMATCH + ECOMMERCE CHECKS
+         ========================================================================= -->
+    <section class="ga4-fix-mismatch-section" id="ga4-crm-mismatch" style="padding:4rem 0;">
+      <div class="ds-container">
+        <div class="ga4-fix-sec-header">
+          <h2 class="ga4-fix-sec-h2">Why GA4 Conversions Don’t Match Your CRM or Shopify Orders</h2>
+          <p class="ga4-fix-sec-sub">Some gap is normal. A large or growing gap usually points to a tracking problem that can be fixed.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2.5rem;align-items:start;line-height:1.65;color:var(--ds-text-secondary, #334155);">
+          <div>
+            <h3 style="font-size:1.15rem;margin:0 0 1rem;color:var(--ds-text, #0f172a);">Common reasons for the gap</h3>
+            <ul style="margin:0;padding-left:1.25rem;">
+              <li style="margin-bottom:0.85rem;"><strong>Different counting.</strong> GA4 counts website events. Your CRM counts leads, deals or orders, including ones that never came through the website form.</li>
+              <li style="margin-bottom:0.85rem;"><strong>Consent and blockers.</strong> Visitors who decline cookies or block GA4 are not recorded in standard reports, so GA4 will always show fewer conversions than the CRM.</li>
+              <li style="margin-bottom:0.85rem;"><strong>Duplicate or missing events.</strong> A thank-you page that reloads, or a form that submits without firing an event, inflates or hides conversions.</li>
+              <li style="margin-bottom:0.85rem;"><strong>Time zones and dates.</strong> A GA4 property and a CRM set to different time zones put the same conversion on different days.</li>
+              <li style="margin-bottom:0.85rem;"><strong>Test and spam entries.</strong> The CRM often keeps test and spam submissions that GA4 filters out, or the other way round.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="font-size:1.15rem;margin:0 0 1rem;color:var(--ds-text, #0f172a);">GA4 not tracking ecommerce conversions? Check these</h3>
+            <ul style="margin:0;padding-left:1.25rem;">
+              <li style="margin-bottom:0.85rem;">The purchase event fires once per order and carries a unique transaction_id, so refreshes and repeat visits to the thank-you page aren't counted twice.</li>
+              <li style="margin-bottom:0.85rem;">Every purchase sends value and currency, or revenue reports stay empty.</li>
+              <li style="margin-bottom:0.85rem;">The items array is filled, so product reports match what was sold.</li>
+              <li style="margin-bottom:0.85rem;">Payment gateways such as PayPal are listed as unwanted referrals, so the sale isn't credited to the gateway.</li>
+              <li style="margin-bottom:0.85rem;">A checkout on another domain is covered by cross-domain measurement.</li>
+              <li style="margin-bottom:0.85rem;">Each fix is tested in GTM preview and GA4 DebugView before it goes live.</li>
+            </ul>
+          </div>
+        </div>
+        <p style="max-width:760px;margin:2rem auto 0;text-align:center;color:var(--ds-text-secondary, #334155);">Need someone to own your GA4 setup long term? See <a href="/ga4-consultant">GA4 consulting</a>. Running Shopify? See <a href="/shopify-ga4-tracking">Shopify GA4 ecommerce tracking</a>.</p>
+      </div>
+    </section>
+
+    <!-- =========================================================================
          6. REAL CLIENT EXAMPLES (3 VERIFIED PROJECT CARDS)
          ========================================================================= -->
     <section class="ga4-fix-projects-section" id="case-studies">
