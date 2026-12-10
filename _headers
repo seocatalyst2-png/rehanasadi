@@ -1,0 +1,4 @@
+# Keep the Cloudflare preview hostname out of Google's index so it never
+# competes with rehanasadi.com as duplicate content.
+https://rehanasadi.seocatalyst2.workers.dev/*
+  X-Robots-Tag: noindex
