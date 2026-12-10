@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rehanasadi.com/sitemap.xml
+Sitemap: https://www.rehanasadi.com/sitemap.xml
