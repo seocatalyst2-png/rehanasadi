@@ -22,7 +22,7 @@
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Server-Side Tracking Setup | sGTM, Stape &amp; Conversion Tracking | Rehan Asadi</title>
+  <title>Server-Side Tracking Setup with GTM &amp; Stape | Rehan Asadi</title>
   <meta name="description" content="Implement server-side tracking with Google Tag Manager and Stape to capture cleaner conversion signals, reduce reliance on browser-only tracking, and improve measurement reliability across GA4, Google Ads, and Meta." />
   <meta name="author" content="Rehan Asadi" />
   <link rel="canonical" href="https://www.rehanasadi.com/server-side-tracking-setup" />
@@ -30,13 +30,13 @@
   <!-- Open Graph / Meta -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.rehanasadi.com/server-side-tracking-setup" />
-  <meta property="og:title" content="Server-Side Tracking Setup | sGTM, Stape &amp; Conversion Tracking | Rehan Asadi" />
+  <meta property="og:title" content="Server-Side Tracking Setup with GTM &amp; Stape | Rehan Asadi" />
   <meta property="og:description" content="Implement server-side tracking with Google Tag Manager and Stape to capture cleaner conversion signals, reduce reliance on browser-only tracking, and improve measurement reliability across GA4, Google Ads, and Meta." />
   <meta property="og:image" content="https://www.rehanasadi.com/assets/images/server-side-tracking-hero-laptop.png" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Server-Side Tracking Setup | sGTM, Stape &amp; Conversion Tracking | Rehan Asadi" />
+  <meta name="twitter:title" content="Server-Side Tracking Setup with GTM &amp; Stape | Rehan Asadi" />
   <meta name="twitter:description" content="Implement server-side tracking with Google Tag Manager and Stape to capture cleaner conversion signals, reduce reliance on browser-only tracking, and improve measurement reliability across GA4, Google Ads, and Meta." />
   <meta name="twitter:image" content="https://www.rehanasadi.com/assets/images/server-side-tracking-hero-laptop.png" />
 
@@ -623,6 +623,34 @@
             </ul>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         HOW TO SET UP SERVER-SIDE TRACKING (STEPS)
+         ========================================================================= -->
+    <section class="sgtm-howto-section" id="how-to-set-up" style="padding:4rem 0;">
+      <div class="ds-container">
+        <div class="sgtm-sec-header" style="text-align: center; max-width: 680px; margin: 0 auto 2rem;">
+          <h2 class="sgtm-sec-h2">How to Set Up Server-Side Tracking: 7 Steps</h2>
+          <p class="sgtm-sec-sub">The same process I follow on client projects, from audit to QA.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2rem;align-items:start;">
+          <ol style="margin:0;padding-left:1.25rem;line-height:1.65;color:var(--ds-text-secondary, #334155);">
+            <li style="margin-bottom:1rem;"><strong>Audit the current browser tracking.</strong> List every event, parameter and consent rule you run today in GA4, Google Ads and Meta, so nothing gets lost in the move.</li>
+            <li style="margin-bottom:1rem;"><strong>Create the server container.</strong> Set up a server container in Google Tag Manager and host it on Stape or Google Cloud.</li>
+            <li style="margin-bottom:1rem;"><strong>Use your own subdomain.</strong> Point a first-party subdomain such as sgtm.yourdomain.com at the server container, so requests go to your domain instead of a third party.</li>
+            <li style="margin-bottom:1rem;"><strong>Route events from the web container.</strong> Send events from the web GTM container to the server container, using the GA4 tag's server URL or a Stape data tag.</li>
+            <li style="margin-bottom:1rem;"><strong>Add the server-side tags.</strong> Forward events to GA4, the Meta Conversions API and Google Ads, with a shared event_id so browser and server events are deduplicated.</li>
+            <li style="margin-bottom:1rem;"><strong>Respect consent.</strong> Pass the visitor's consent state to the server container and only forward the data each platform is allowed to receive.</li>
+            <li style="margin-bottom:1rem;"><strong>Test and compare.</strong> Check both containers in GTM preview, GA4 DebugView and Meta Test Events, then compare platform conversions against real orders or leads for a week.</li>
+          </ol>
+          <figure style="margin:0;background:#fff;border:1px solid var(--ds-border, #e5e7eb);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(15,23,42,.06);">
+            <img src="assets/images/screens/gtm-server-container-tags.webp" alt="Server-side GTM container forwarding GA4 and Meta Conversions API events" width="1366" height="607" loading="lazy" style="display:block;width:100%;height:auto;" />
+            <figcaption style="padding:0.9rem 1.1rem;font-size:0.9rem;color:var(--ds-text-muted, #475569);">A live server container from a client setup (name and IDs blurred): GA4 and Meta CAPI tags fed by the web container.</figcaption>
+          </figure>
+        </div>
+        <p style="max-width:760px;margin:2rem auto 0;text-align:center;color:var(--ds-text-secondary, #334155);">Want a server-side tagging specialist to handle it? I set up and test every step above, then document it for your team. See also <a href="/google-tag-manager-consultant">Google Tag Manager consulting</a> and <a href="/meta-capi-setup">Meta CAPI implementation</a>.</p>
       </div>
     </section>
 
