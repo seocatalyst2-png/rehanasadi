@@ -921,6 +921,126 @@
     </section>
 
     <!-- =========================================================================
+         CONTACT / AUDIT REQUEST FORM (submissions emailed via Web3Forms)
+         ========================================================================= -->
+    <section class="audit-form-section" id="request-audit" aria-labelledby="audit-form-title">
+      <style>
+        .audit-form-section { padding: 4.5rem 0; background: var(--ds-surface-green-tint, #F2F8F5); }
+        .audit-form-wrap { max-width: 760px; margin: 0 auto; background: var(--ds-surface, #fff); border: 1px solid var(--ds-border-green, #D1E7DD); border-radius: 16px; padding: 2.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); }
+        .audit-form-eyebrow { font-family: var(--ds-font-mono, monospace); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ds-accent, #155E49); font-weight: 600; margin-bottom: 0.5rem; }
+        .audit-form-title { font-size: 1.875rem; line-height: 1.2; color: var(--ds-text, #0F172A); margin: 0 0 0.5rem; }
+        .audit-form-intro { color: var(--ds-text-secondary, #475569); margin: 0 0 1.75rem; }
+        .audit-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
+        .audit-form-field { display: flex; flex-direction: column; gap: 0.4rem; }
+        .audit-form-field.full { grid-column: 1 / -1; }
+        .audit-form-field label { font-size: 0.875rem; font-weight: 600; color: var(--ds-text, #0F172A); }
+        .audit-form-field label .opt { font-weight: 400; color: var(--ds-text-muted, #64748B); }
+        .audit-form-field input, .audit-form-field select, .audit-form-field textarea { font: inherit; font-size: 1rem; color: var(--ds-text, #0F172A); background: #fff; border: 1px solid var(--ds-border-strong, #CBD5E1); border-radius: 8px; padding: 0.7rem 0.85rem; width: 100%; box-sizing: border-box; }
+        .audit-form-field textarea { min-height: 130px; resize: vertical; }
+        .audit-form-field input:focus, .audit-form-field select:focus, .audit-form-field textarea:focus { outline: none; border-color: var(--ds-accent, #155E49); box-shadow: 0 0 0 3px var(--ds-accent-tint, rgba(21, 94, 73, 0.12)); }
+        .audit-form-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+        .audit-form-submit { margin-top: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; background: var(--ds-accent, #155E49); color: #fff; border: 0; border-radius: 999px; padding: 0.9rem 1.75rem; font: inherit; font-weight: 700; cursor: pointer; }
+        .audit-form-submit:hover { background: var(--ds-accent-hover, #0F4736); }
+        .audit-form-submit[disabled] { opacity: 0.7; cursor: wait; }
+        .audit-form-note { font-size: 0.8rem; color: var(--ds-text-muted, #64748B); margin-top: 0.85rem; }
+        .audit-form-status { margin-top: 1.25rem; padding: 0.9rem 1rem; border-radius: 8px; font-weight: 600; }
+        .audit-form-status.ok { background: var(--ds-success-bg, #DCFCE7); color: var(--ds-success-text, #15803D); }
+        .audit-form-status.err { background: #FEE2E2; color: #B91C1C; }
+        .audit-form-status a { color: inherit; }
+        @media (max-width: 640px) { .audit-form-wrap { padding: 1.5rem; } .audit-form-grid { grid-template-columns: 1fr; } .audit-form-title { font-size: 1.5rem; } }
+      </style>
+      <div class="ds-container">
+        <div class="audit-form-wrap">
+          <div class="audit-form-eyebrow">Request an audit</div>
+          <h2 class="audit-form-title" id="audit-form-title">Tell me about your tracking setup</h2>
+          <p class="audit-form-intro">Send a few details and I'll reply by email, usually within one business day, with next steps and a quote.</p>
+          <form id="audit-request-form" novalidate>
+            <input type="hidden" name="access_key" value="7396117d-fc6e-4758-b63a-c38f73dc73ac" />
+            <input type="hidden" name="subject" value="New audit request from rehanasadi.com" />
+            <input type="hidden" name="from_name" value="rehanasadi.com audit form" />
+            <div class="audit-form-hp" aria-hidden="true">
+              <label for="af-botcheck">Leave this empty</label>
+              <input type="checkbox" name="botcheck" id="af-botcheck" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="audit-form-grid">
+              <div class="audit-form-field">
+                <label for="af-name">Your name</label>
+                <input type="text" id="af-name" name="name" autocomplete="name" required maxlength="120" />
+              </div>
+              <div class="audit-form-field">
+                <label for="af-email">Email</label>
+                <input type="email" id="af-email" name="email" autocomplete="email" required maxlength="160" />
+              </div>
+              <div class="audit-form-field">
+                <label for="af-website">Website URL</label>
+                <input type="url" id="af-website" name="website" placeholder="https://" required maxlength="300" />
+              </div>
+              <div class="audit-form-field">
+                <label for="af-platform">Main platform <span class="opt">(optional)</span></label>
+                <select id="af-platform" name="platform">
+                  <option value="">Choose one</option>
+                  <option>Shopify</option>
+                  <option>WooCommerce</option>
+                  <option>Custom ecommerce</option>
+                  <option>Lead generation / service site</option>
+                  <option>SaaS / app</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="audit-form-field full">
+                <label for="af-message">What's going wrong with your tracking?</label>
+                <textarea id="af-message" name="message" required maxlength="4000" placeholder="For example: GA4 revenue doesn't match Shopify, Meta CAPI duplicates purchases, Google Ads conversions dropped..."></textarea>
+              </div>
+            </div>
+            <button type="submit" class="audit-form-submit">Send request <span aria-hidden="true">→</span></button>
+            <p class="audit-form-note">Your details are only used to reply to your request. Prefer chat? <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20want%20to%20discuss%20a%20tracking%20audit." target="_blank" rel="noopener">Message me on WhatsApp</a>.</p>
+            <div class="audit-form-status" id="audit-form-status" role="status" aria-live="polite" hidden></div>
+          </form>
+        </div>
+      </div>
+      <script>
+        (function () {
+          var form = document.getElementById('audit-request-form');
+          if (!form) return;
+          var statusEl = document.getElementById('audit-form-status');
+          var btn = form.querySelector('.audit-form-submit');
+          var wa = 'https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20want%20to%20discuss%20a%20tracking%20audit.';
+          function show(kind, html) { statusEl.className = 'audit-form-status ' + kind; statusEl.innerHTML = html; statusEl.hidden = false; }
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!form.checkValidity()) { form.reportValidity(); return; }
+            var data = {};
+            new FormData(form).forEach(function (v, k) { data[k] = v; });
+            if (data.botcheck) return;
+            delete data.botcheck;
+            data.replyto = data.email;
+            data.page = window.location.href;
+            btn.disabled = true;
+            var label = btn.innerHTML;
+            btn.textContent = 'Sending...';
+            statusEl.hidden = true;
+            fetch('https://api.web3forms.com/submit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify(data)
+            })
+              .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.success, j: j }; }); })
+              .then(function (res) {
+                if (!res.ok) throw new Error((res.j && res.j.message) || 'Request failed');
+                form.reset();
+                show('ok', 'Thanks! Your request was sent. I\'ll reply to your email soon.');
+                if (typeof window.gtag === 'function') { window.gtag('event', 'generate_lead', { form_id: 'audit-request-form', form_location: 'audit_page' }); }
+              })
+              .catch(function () {
+                show('err', 'Sorry, your message could not be sent. Please try again, or <a href="' + wa + '" target="_blank" rel="noopener">message me on WhatsApp</a>.');
+              })
+              .then(function () { btn.disabled = false; btn.innerHTML = label; });
+          });
+        })();
+      </script>
+    </section>
+
+    <!-- =========================================================================
          10. FINAL CTA BANNER (DARK FOREST GREEN WITH LAPTOP DASHBOARD VISUAL)
          ========================================================================= -->
     <section class="audit-cta-section">
