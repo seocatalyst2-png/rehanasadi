@@ -117,6 +117,11 @@
     .guide-figure{margin:2rem 0;border:1px solid var(--ds-border,#e5e7eb);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.06)}
     .guide-figure img{display:block;width:100%;height:auto}
     .guide-figure figcaption{padding:.85rem 1.1rem;font-size:.9rem;color:var(--ds-text-muted,#475569)}
+    .guide-shot{background:#f8fafc}
+    .guide-shot img{width:auto;max-width:100%;margin:0 auto;background:#fff}
+    .guide-howto{margin:-.75rem 0 1.5rem;padding:.9rem 1.1rem;border-left:3px solid var(--ds-accent,#155E49);background:#f8fafc;border-radius:0 10px 10px 0}
+    .guide-howto p{margin:0 0 .6rem}
+    .guide-howto p:last-child{margin-bottom:0}
     .guide-note{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0}
     .guide-cta{margin-top:2.5rem;padding:1.5rem 1.75rem;border-radius:16px;background:#0F4736;color:#fff}
     .guide-cta h2{color:#fff;margin:0 0 .5rem;font-size:1.35rem}
@@ -198,14 +203,55 @@
           <h2>The 8 steps</h2>
           <h3>Step 1: Create the server container</h3>
           <p>In Google Tag Manager, go to Admin, add a new container and set the target platform to Server. Choose to provision the tagging server manually and copy the container config string.</p>
+          <figure class="guide-figure guide-shot">
+            <img src="/assets/images/guides/gtm-create-server-container-target-platform-server.webp" alt="Google Tag Manager Create Container screen with the target platform set to Server" width="660" height="585" loading="lazy" decoding="async" />
+            <figcaption>Screenshot: creating a new container in Google Tag Manager with Server selected as the target platform.</figcaption>
+          </figure>
+          <div class="guide-howto">
+            <p>Give the container a clear name, such as your domain, so you can tell it apart from your web container later.</p>
+            <p>Select <strong>Server</strong> and click Create. On the next screen choose <strong>Manually provision tagging server</strong> and copy the container config string. You will paste it into Stape in the next step.</p>
+          </div>
           <h3>Step 2: Host it on Stape</h3>
           <p>In Stape, create an sGTM container, paste the config string and pick a server location close to most of your visitors. For a business selling mainly in the US, choose a US region. After a few minutes the status changes to Running.</p>
+          <figure class="guide-figure guide-shot">
+            <img src="/assets/images/guides/stape-sgtm-container-running.webp" alt="Stape sGTM container dashboard showing the container status as Running on the free plan" width="815" height="435" loading="lazy" decoding="async" />
+            <figcaption>Screenshot: a Stape sGTM container with the status Running and its monthly request count.</figcaption>
+          </figure>
+          <div class="guide-howto">
+            <p>Wait until the badge at the top says <strong>Running</strong>. If it still says Deploying after 10 minutes, check that you pasted the full config string.</p>
+            <p>The request counter shows how many hits the server has handled this month. The free plan is fine for testing; upgrade once your real traffic would go past the monthly limit.</p>
+          </div>
           <h3>Step 3: Add your own subdomain</h3>
           <p>In Stape, add a tagging server URL such as <code>sgtm.yourdomain.com</code> and create the DNS record Stape shows you, usually a CNAME. Verification can take a few hours. Then open the server container in GTM, go to Container Settings and enter the same URL as the tagging server URL. A first-party subdomain means requests go to your own domain instead of a third-party one.</p>
+          <figure class="guide-figure guide-shot">
+            <img src="/assets/images/guides/stape-custom-domain-cname-record-sgtm-subdomain.webp" alt="Stape Add custom domain screen showing a CNAME record for the sgtm subdomain pointing to use.stape.io" width="825" height="800" loading="lazy" decoding="async" />
+            <figcaption>Screenshot: Stape asks for one CNAME record that points the sgtm subdomain to Stape.</figcaption>
+          </figure>
+          <div class="guide-howto">
+            <p>Log in to your DNS provider and add the record exactly as Stape shows it: type <strong>CNAME</strong>, host <code>sgtm</code>, value <code>use.stape.io</code>. Keep the TTL at its default.</p>
+            <p>If your DNS is on Cloudflare, set the proxy status to <strong>DNS only</strong> (grey cloud). A proxied record can stop Stape from verifying the domain.</p>
+            <p>Verification can take up to 72 hours, but it is often much quicker. Don&rsquo;t move on to Step 4 until Stape shows the domain as verified.</p>
+          </div>
           <h3>Step 4: Send GA4 from the web container to the server</h3>
           <p>In the web container, open your Google tag and add a configuration parameter named <code>server_container_url</code> with your subdomain as the value. Your GA4 event tags keep working as before, but their hits now go to your server first.</p>
+          <figure class="guide-figure guide-shot">
+            <img src="/assets/images/guides/gtm-google-tag-server-container-url-parameter.webp" alt="Google tag in the GTM web container with the server_container_url configuration parameter set to the sgtm subdomain" width="660" height="1045" loading="lazy" decoding="async" />
+            <figcaption>Screenshot: the Google tag in the web container, with server_container_url pointing to the first-party sGTM subdomain. The Measurement ID is blurred.</figcaption>
+          </figure>
+          <div class="guide-howto">
+            <p>Open the Google tag in your <strong>web</strong> container, expand Configuration settings and click Add parameter.</p>
+            <p>Type <code>server_container_url</code> as the parameter and your full subdomain, including <code>https://</code>, as the value. Leave the trigger on Initialization &ndash; All Pages so the setting loads before any event fires.</p>
+          </div>
           <h3>Step 5: Receive and forward in the server container</h3>
           <p>In the server container, create a GA4 client so the server can read the incoming hits. Then add a GA4 tag with the event name set to the built-in Event Name variable and a trigger where Client Name equals GA4. From here you can add more tags, such as the Meta Conversions API, fed by the same events.</p>
+          <figure class="guide-figure guide-shot">
+            <img src="/assets/images/guides/gtm-server-container-ga4-tag.webp" alt="Google Analytics GA4 tag inside a GTM server container with default event parameters and user properties set to All" width="660" height="805" loading="lazy" decoding="async" />
+            <figcaption>Screenshot: a Google Analytics: GA4 tag in the server container that passes on all event parameters and user properties.</figcaption>
+          </figure>
+          <div class="guide-howto">
+            <p>In the server container, go to Tags, click New and choose <strong>Google Analytics: GA4</strong>. Leave the default event parameters and user properties set to <strong>All</strong> so everything the browser sent is passed on to GA4.</p>
+            <p>For the trigger, use a Custom trigger where <strong>Client Name</strong> equals <strong>GA4</strong>. This forwards every event the GA4 client receives, not only page views.</p>
+          </div>
           <figure class="guide-figure">
             <img src="/assets/images/guides/guide1-server-container-ga4-meta-tags.webp" alt="Server container with GA4, Meta CAPI and Google Ads tags fed by one GA4 client" width="1920" height="1200" loading="lazy" />
             <figcaption>Illustration: a simplified server container. One GA4 client receives the events; GA4, Meta CAPI and Google Ads tags forward them from your own subdomain.</figcaption>
@@ -214,6 +260,15 @@
           <p>Pass the visitor&rsquo;s consent state through to the server container. Only forward data to each platform when the visitor allowed it. Server-side tracking doesn&rsquo;t remove your consent duties.</p>
           <h3>Step 7: Test before you publish</h3>
           <p>Open preview mode in both containers at the same time. Click through your site and check that each event reaches the server container and leaves it again. Confirm the events in GA4 DebugView and, for Meta, in Events Manager under Test Events. Publish both containers only when all key events pass.</p>
+          <figure class="guide-figure guide-shot">
+            <img src="/assets/images/guides/ga4-debugview-waiting-for-debug-events.webp" alt="GA4 DebugView with no debug device connected, waiting for debug events" width="855" height="1005" loading="lazy" decoding="async" />
+            <figcaption>Screenshot: GA4 DebugView before any debug events arrive. The device count shows 0.</figcaption>
+          </figure>
+          <div class="guide-howto">
+            <p>In GA4, go to Admin, then Data display, then <strong>DebugView</strong>. If it says it is waiting for debug events, no browser in debug mode is sending data yet.</p>
+            <p>Start GTM preview mode on your website, then click a few pages. Within a minute the Debug Device count should change from 0 and your events should appear on the timeline.</p>
+            <p>If events show in the server container preview but never reach DebugView, check the Measurement ID in the server GA4 tag and that the tag fired.</p>
+          </div>
           <h3>Step 8: Compare for a week</h3>
           <p>Compare GA4 purchases or leads against your real orders or CRM entries for at least a week. Small gaps are normal. A large gap means something still needs fixing. <a href="/guides/ga4-conversions-dont-match-crm">Here is how to find the cause</a>.</p>
           <h2>Common mistakes</h2>
