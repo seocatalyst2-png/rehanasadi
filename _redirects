@@ -48,3 +48,11 @@
 /locations/server-side-tagging-specialist-near-me       /server-side-tracking-setup                        308
 /locations/server-side-tagging-specialist-near-me.html  /server-side-tracking-setup                        308
 /locations/server-side-tagging-specialist-near-me/      /server-side-tracking-setup                        308
+
+# Guides (Dec 2026)
+/guides/how-to-set-up-server-side-tracking.html         /guides/how-to-set-up-server-side-tracking         308
+/guides/how-to-set-up-server-side-tracking/             /guides/how-to-set-up-server-side-tracking         308
+/guides/ga4-conversions-dont-match-crm.html             /guides/ga4-conversions-dont-match-crm             308
+/guides/ga4-conversions-dont-match-crm/                 /guides/ga4-conversions-dont-match-crm             308
+/guides/meta-capi-deduplication-event-id.html           /guides/meta-capi-deduplication-event-id           308
+/guides/meta-capi-deduplication-event-id/               /guides/meta-capi-deduplication-event-id           308

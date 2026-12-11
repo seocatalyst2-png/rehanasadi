@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E7CHCE0W9C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-E7CHCE0W9C');
+  </script>
+
+    <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meta CAPI Deduplication: How event_id Stops Double Counting</title>
+  <meta name="description" content="Running the Meta Pixel and Conversions API together? How deduplication works, why event_id and event_name must match, and how to set it up in GTM." />
+  <meta name="author" content="Rehan Asadi" />
+  <link rel="canonical" href="https://www.rehanasadi.com/guides/meta-capi-deduplication-event-id" />
+
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.rehanasadi.com/guides/meta-capi-deduplication-event-id" />
+  <meta property="og:title" content="Meta CAPI Deduplication: How event_id Stops Double Counting" />
+  <meta property="og:description" content="Running the Meta Pixel and Conversions API together? How deduplication works, why event_id and event_name must match, and how to set it up in GTM." />
+  <meta property="og:image" content="https://www.rehanasadi.com/assets/images/guides/guide3-meta-capi-deduplication-event-id.webp" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Meta CAPI Deduplication: How event_id Stops Double Counting" />
+  <meta name="twitter:description" content="Running the Meta Pixel and Conversions API together? How deduplication works, why event_id and event_name must match, and how to set it up in GTM." />
+  <meta name="twitter:image" content="https://www.rehanasadi.com/assets/images/guides/guide3-meta-capi-deduplication-event-id.webp" />
+
+  <!-- Fonts & Stylesheets -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/design-system.css" />
+  <link rel="stylesheet" href="/assets/inner-pages.css" />
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.rehanasadi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Meta CAPI Implementation",
+          "item": "https://www.rehanasadi.com/meta-capi-setup"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Meta CAPI Deduplication: How event_id Stops Double Counting",
+          "item": "https://www.rehanasadi.com/guides/meta-capi-deduplication-event-id"
+        }
+      ]
+    },
+    {
+      "@type": "Article",
+      "@id": "https://www.rehanasadi.com/guides/meta-capi-deduplication-event-id#article",
+      "headline": "Meta CAPI Deduplication: How event_id Stops Double Counting",
+      "description": "Running the Meta Pixel and Conversions API together? How deduplication works, why event_id and event_name must match, and how to set it up in GTM.",
+      "image": "https://www.rehanasadi.com/assets/images/guides/guide3-meta-capi-deduplication-event-id.webp",
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-11",
+      "mainEntityOfPage": "https://www.rehanasadi.com/guides/meta-capi-deduplication-event-id",
+      "author": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/about"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/"
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    .guide-hero{padding:3.5rem 0 1.5rem;background:#fff;border-bottom:1px solid var(--ds-border,#e5e7eb)}
+    .guide-wrap{max-width:760px;margin:0 auto}
+    .guide-crumbs{font-size:.85rem;color:var(--ds-text-muted,#64748b);margin-bottom:1rem}
+    .guide-crumbs a{color:inherit}
+    .guide-hero h1{font-size:clamp(2rem,4vw,2.75rem);line-height:1.1;margin:0 0 1rem;color:var(--ds-text,#0f172a)}
+    .guide-lead{font-size:1.15rem;line-height:1.65;color:var(--ds-text-secondary,#334155);margin:0}
+    .guide-meta{margin-top:1.25rem;font-size:.9rem;color:var(--ds-text-muted,#64748b)}
+    .guide-body{padding:2.5rem 0 3.5rem;line-height:1.75;font-size:1.05rem;color:var(--ds-text-secondary,#334155)}
+    .guide-body h2{font-size:1.6rem;line-height:1.2;margin:2.5rem 0 1rem;color:var(--ds-text,#0f172a)}
+    .guide-body h3{font-size:1.2rem;margin:2rem 0 .6rem;color:var(--ds-text,#0f172a)}
+    .guide-body p{margin:0 0 1.1rem}
+    .guide-body ul,.guide-body ol{margin:0 0 1.25rem;padding-left:1.4rem}
+    .guide-body li{margin-bottom:.6rem}
+    .guide-body a{color:var(--ds-accent,#155E49);text-decoration:underline}
+    .guide-body code{font-size:.92em;background:#f1f5f9;padding:.1em .35em;border-radius:4px}
+    .guide-figure{margin:2rem 0;border:1px solid var(--ds-border,#e5e7eb);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+    .guide-figure img{display:block;width:100%;height:auto}
+    .guide-figure figcaption{padding:.85rem 1.1rem;font-size:.9rem;color:var(--ds-text-muted,#475569)}
+    .guide-note{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0}
+    .guide-cta{margin-top:2.5rem;padding:1.5rem 1.75rem;border-radius:16px;background:#0F4736;color:#fff}
+    .guide-cta h2{color:#fff;margin:0 0 .5rem;font-size:1.35rem}
+    .guide-cta p{margin:0 0 1rem;color:#e2f3ec}
+    .guide-cta a.btn{color:#0F4736;background:#fff;text-decoration:none}
+    .guide-sources{font-size:.9rem;color:var(--ds-text-muted,#64748b);margin-top:2rem}
+  </style>
+
+  <link rel="stylesheet" href="/assets/lead-form.css">
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. SHARED SITE HEADER
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="ds-container">
+      <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="Rehan Asadi Home">
+          rehan<span>.</span>asadi
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Work</a>
+          <a href="/about">About</a>
+          <a href="/audit">Audit</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener">
+            Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+          </a>
+          <button class="mobile-nav-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Navigation -->
+  <div class="mobile-nav-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-nav-inner">
+      <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+        <a href="/services">Services</a>
+        <a href="/case-studies">Work</a>
+        <a href="/about">About</a>
+        <a href="/audit">Audit</a>
+      </nav>
+      <div class="mobile-nav-cta">
+        <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener" style="width: 100%; justify-content: center;">
+          Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="guide-hero">
+      <div class="ds-container">
+        <div class="guide-wrap">
+          <div class="guide-crumbs"><a href="/">Home</a> / <a href="/meta-capi-setup">Meta CAPI Implementation</a> / Guide</div>
+          <h1>Meta CAPI Deduplication: How event_id Stops Double Counting</h1>
+          <p class="guide-lead">Meta recommends running the Pixel in the browser and the Conversions API (CAPI) on the server together, so a purchase blocked in the browser can still reach Meta. But when both arrive, Meta needs to know they describe the same purchase. Otherwise it counts two. That step is called deduplication.</p>
+          <p class="guide-meta">By <a href="/about">Rehan Asadi</a>, tracking and measurement specialist. Published 11 December 2026.</p>
+        </div>
+      </div>
+    </section>
+    <article class="guide-body">
+      <div class="ds-container">
+        <div class="guide-wrap">
+          <h2>How Meta decides two events are the same</h2>
+          <p>Meta treats a browser event and a server event as duplicates when both of these match:</p>
+          <ul>
+            <li><strong>The event name.</strong> The Pixel&rsquo;s event name and the server&rsquo;s <code>event_name</code>, for example Purchase and Purchase.</li>
+            <li><strong>The event ID.</strong> The Pixel&rsquo;s <code>eventID</code> and the server&rsquo;s <code>event_id</code>, for example the same order-based string on both.</li>
+          </ul>
+          <p>Meta only deduplicates events that arrive within 48 hours of the first event with that ID. It doesn&rsquo;t matter whether the browser or the server event arrives first. Meta generally keeps the first one it receives.</p>
+          <p>Meta also supports an older method that matches on <code>fbp</code> or <code>external_id</code>. It only works when the browser event arrives before the server event, so <code>event_id</code> is the safer choice.</p>
+          <h2>How to set it up in Google Tag Manager</h2>
+          <ol>
+            <li><strong>Create one ID per event in the web container.</strong> Use a variable that generates a unique ID for each event, or use the order ID for purchases.</li>
+            <li><strong>Send it with the Pixel.</strong> In the Meta Pixel tag, set the event ID field to that variable.</li>
+            <li><strong>Send the same ID to the server.</strong> Add the ID as an event parameter on the hit that goes to your server container, for example in the GA4 event tag or a Stape data tag.</li>
+            <li><strong>Use it in the CAPI tag.</strong> In the server container&rsquo;s Conversions API tag, map that parameter to <code>event_id</code>. Keep the event name identical to the Pixel&rsquo;s.</li>
+            <li><strong>Test it.</strong> Use Test Events in Meta Events Manager while you place a test order. You should see the browser and server events, and Events Manager should treat them as one purchase, not two.</li>
+          </ol>
+          <figure class="guide-figure">
+            <img src="/assets/images/guides/guide3-meta-capi-deduplication-event-id.webp" alt="Meta Test Events showing a browser Pixel and a server CAPI Purchase with the same event_id, deduplicated" width="1920" height="1200" loading="lazy" />
+            <figcaption>Illustration: a browser Purchase and a server Purchase with the same event name and event_id are counted once.</figcaption>
+          </figure>
+          <h2>Signs your deduplication is broken</h2>
+          <ul>
+            <li>Meta reports noticeably more purchases than your store actually received.</li>
+            <li>Events Manager shows browser and server events but flags low or no deduplication.</li>
+            <li>The event IDs differ between browser and server, often because each side generates its own ID.</li>
+            <li>The event names differ, for example &ldquo;purchase&rdquo; on one side and &ldquo;Purchase&rdquo; on the other.</li>
+          </ul>
+          <h2>Why it matters</h2>
+          <p>Double-counted purchases inflate reported ROAS and feed wrong signals to Meta&rsquo;s bidding. Missing events do the opposite. Getting deduplication right lets you keep the extra coverage from CAPI without inflating your numbers. No server container yet? Start with <a href="/guides/how-to-set-up-server-side-tracking">how to set up server-side tracking</a>.</p>
+          <div class="guide-cta">
+            <h2>Want CAPI set up and tested?</h2>
+            <p>I implement the Pixel and Conversions API together, with shared event IDs and a full test before anything goes live.</p>
+            <a href="/meta-capi-setup" class="btn">Meta CAPI implementation <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+          </div>
+          <p class="guide-sources">Sources: <a href="https://developers.facebook.com/docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events" rel="noopener" target="_blank">Meta: Handling duplicate Pixel and Conversions API events</a></p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- =========================================================================
+       11. SHARED SITE FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="ds-container">
+      <div class="footer-top">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <a href="/" class="site-logo">
+            rehan<span>.</span>asadi
+          </a>
+          <p>
+            Tracking today. Smarter decisions tomorrow. GA4, GTM, and Server-Side tracking specialist.
+          </p>
+          <div class="footer-badge" style="margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--ds-accent);">
+            <span class="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--ds-success); display: inline-block;"></span> Available for New Projects
+          </div>
+        </div>
+
+        <!-- Navigation Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/case-studies">Case Studies</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/audit">Contact &amp; Audit</a></li>
+          </ul>
+        </div>
+
+        <!-- Services Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Services</div>
+          <ul class="footer-links">
+            <li><a href="/ga4-consultant">GA4 Consultant</a></li>
+            <li><a href="/google-tag-manager-consultant">Google Tag Manager</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side Tracking</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-conversion-tracking">Google Ads Tracking</a></li>
+            <li><a href="/services#shopify">Shopify Tracking</a></li>
+            <li><a href="/services#retainer">Retainer Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Guides Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Guides</div>
+          <ul class="footer-links">
+            <li><a href="/shopify-ga4-tracking">Shopify GA4 Fix</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side GTM</a></li>
+            <li><a href="/ga4-not-tracking-conversions">GA4 Troubleshooting</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-for-doctors-guide">Doctors Ads Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rehan Asadi. All rights reserved. Clean data. Confident scaling.</p>
+        <div class="footer-meta-links" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Proof</a>
+          <a href="https://linkedin.com/in/rehanasadi" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/Iamrehan__" target="_blank" rel="noopener">X</a>
+          <a href="https://www.instagram.com/measurewithrehan" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp CTA Button -->
+  <a class="whatsapp-float-cta" href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20want%20to%20discuss%20GA4%20setup." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+    <span class="wa-icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M13.601 2.326A7.854 7.854 0 0 0 6.546 14.8L6 16.8l2.048-.537a7.854 7.854 0 1 0 5.553-13.937zm4.423 11.36c-.186.523-.996.978-1.39 1.043-.36.058-.821.082-1.325-.08-.306-.099-.699-.229-1.206-.447-2.123-.918-3.509-3.061-3.616-3.205-.106-.143-.864-1.15-.864-2.194 0-1.044.548-1.558.743-1.77.194-.212.424-.266.566-.266.142 0 .283.001.407.007.131.006.306-.05.478.363.186.449.63 1.551.686 1.664.056.114.093.247.018.39-.074.143-.111.231-.222.354-.112.123-.236.274-.337.368-.112.111-.228.231-.099.453.13.223.576.949 1.235 1.537.848.757 1.563.991 1.785 1.102.223.111.353.093.484-.056.13-.149.557-.649.706-.871.149-.223.298-.186.502-.112.205.075 1.299.612 1.522.723.223.112.372.168.427.261.056.093.056.539-.13 1.062z"></path></svg>
+    </span>
+    <span class="wa-text">Chat on WhatsApp</span>
+  </a>
+
+  <!-- Mobile Drawer Toggle Script -->
+  <script>
+    (function() {
+      var toggle = document.getElementById('mobile-toggle');
+      var drawer = document.getElementById('mobile-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function() {
+          var expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', !expanded);
+          drawer.hidden = expanded;
+        });
+      }
+    })();
+  </script>
+  <script src="/assets/lead-form.js" defer></script>
+</body>
+</html>
