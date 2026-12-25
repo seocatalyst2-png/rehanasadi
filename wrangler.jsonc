@@ -21,6 +21,6 @@
   "vars": {
     // The free plan gives 600 browser seconds a day. New audits stop at this many.
     "DAILY_SECONDS": "510",
-    "VISITOR_LIMIT": "2"
+    "VISITOR_LIMIT": "6"
   }
 }

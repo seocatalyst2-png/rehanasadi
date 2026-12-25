@@ -24,6 +24,30 @@ const has = (v) => v !== undefined && v !== null && String(v).trim() !== '' && S
 const json = (s) => { try { return JSON.parse(s); } catch { return null; } };
 const enc = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 
+const num = (v) => (has(v) && !isNaN(+v) ? +v : undefined);
+const short = (v) => (has(v) ? String(typeof v === 'object' ? JSON.stringify(v) : v).slice(0, 120) : undefined);
+const clean = (o) => { const x = Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '')); return Object.keys(x).length ? { d: x } : {}; };
+const count = (v) => { const j = typeof v === 'string' ? json(v) : v; return Array.isArray(j) ? j.length : has(v) ? 1 : undefined; };
+
+/** Form fields of a request body, whether it was sent urlencoded or as multipart/form-data. */
+export function formFields(body = '') {
+  const m = body.match(/^\s*--([^\r\n]+)\r?\n/);
+  if (!m || !/content-disposition:\s*form-data/i.test(body)) return new URLSearchParams(json(body) ? '' : body);
+  const out = new URLSearchParams();
+  for (const part of body.split('--' + m[1])) {
+    const x = part.match(/^\r?\n([\s\S]*?)\r?\n\r?\n([\s\S]*?)\r?\n?$/), n = x && x[1].match(/\bname="([^"]*)"/);
+    if (n && !/\bfilename=/.test(x[1])) out.append(n[1], x[2]);
+  }
+  return out;
+}
+
+/** Google's consent letters: which of the four signals were set, and to what. */
+export function readGcd(gcd) {
+  const m = /^1\d([a-z])\d([a-z])\d([a-z])\d([a-z])/.exec(gcd || ''); if (!m) return null;
+  const one = (c) => ({ set: c !== 'l', byDefault: 'pqr'.includes(c) ? 'denied' : 'tuv'.includes(c) ? 'granted' : null, now: 'mpqu'.includes(c) ? 'denied' : 'nrtv'.includes(c) ? 'granted' : null });
+  return { ad_storage: one(m[1]), analytics_storage: one(m[2]), ad_user_data: one(m[3]), ad_personalization: one(m[4]) };
+}
+
 /** Returns { hits: [], loads: [], server: null | {type, host} } */
 export function parseRequest(url, body = '') {
   const out = { hits: [], loads: [], server: null };
@@ -31,12 +55,15 @@ export function parseRequest(url, body = '') {
   const h = u.hostname, path = u.pathname, q = u.searchParams;
 
   if (/(^|\.)facebook\.com$/.test(h) && /^\/tr\/?$/.test(path)) {
-    const b = new URLSearchParams(json(body) ? '' : body);
+    const b = formFields(body);
     const g = (k) => q.get(k) ?? b.get(k);
     const any = (re) => [...q.keys(), ...b.keys()].some((k) => re.test(k));
     if (g('ev')) out.hits.push(hit('meta', g('id'), g('ev'), {
       items: has(g('cd[content_ids]')) || has(g('cd[contents]')), value: has(g('cd[value]')), currency: has(g('cd[currency]')),
       eid: has(g('eid')), match: any(/^(ud|udff)\[/),
+      ...clean({ event_id: short(g('eid')), content_ids: short(g('cd[content_ids]') ?? g('cd[contents]')), content_type: short(g('cd[content_type]')), value: num(g('cd[value]')), currency: short(g('cd[currency]')),
+        // Names of the matching fields only. Their values are personal data and are never kept.
+        matching: short([...new Set([...q.keys(), ...b.keys()].map((k) => (/^udf?f?\[(\w+)\]/.exec(k) || [])[1]).filter(Boolean))].join(', ')) }),
     }));
     return out;
   }
@@ -46,13 +73,18 @@ export function parseRequest(url, body = '') {
     return out;
   }
 
-  const ads = path.match(/^\/pagead\/(viewthroughconversion|conversion)\/(\d+)/);
-  if (ads && /(^|\.)(doubleclick\.net|googleadservices\.com|google\.[a-z.]+)$/.test(h)) {
+  const google = /(^|\.)(doubleclick\.net|googleadservices\.com|googlesyndication\.com|google\.[a-z.]+)$/.test(h);
+  const ads = google && path.match(/^\/(?:pagead\/(viewthroughconversion|conversion)|rmkt\/(collect))\/(\d+)/);
+  const ccm = google && /^\/ccm\/collect\/?$/.test(path) && /^AW-/.test(q.get('tid') || '');
+  if (ads || ccm) {
     const data = Object.fromEntries((q.get('data') || '').split(';').map((s) => s.split('=')).filter((a) => a[0]).map(([k, v]) => [k, enc(v || '')]));
-    const label = q.get('label');
-    const conv = !!label || (ads[1] === 'conversion' && !(q.get('en') || data.event));
-    out.hits.push(hit('gads', 'AW-' + ads[2], conv ? 'conversion' : (q.get('en') || data.event || 'page_view'), {
-      label: label || '', value: has(q.get('value')) && q.get('value') !== '0', currency: has(q.get('currency_code')), gcs: q.get('gcs') || '',
+    const label = q.get('label') || '', name = q.get('en') || data.event;
+    // A label can ride along on any event, so the event's own name always wins.
+    const ev = name && name !== 'gtag.config' ? name : label || (ads && ads[1] === 'conversion') ? 'conversion' : 'page_view', config = name === 'gtag.config';
+    const ids = data.ecomm_prodid || data.id || q.get('item') || '';
+    out.hits.push(hit('gads', ccm ? q.get('tid') : 'AW-' + ads[3], ev, {
+      label, via: ccm ? 'ccm' : config ? 'config' : ads[1] || ads[2], items: has(ids), value: has(q.get('value')) && q.get('value') !== '0', currency: has(q.get('currency_code')), gcs: q.get('gcs') || '', gcd: q.get('gcd') || '',
+      ...clean({ label: short(label), item_ids: short(ids), value: num(q.get('value')), currency: short(q.get('currency_code')), gcs: short(q.get('gcs')), gcd: short(q.get('gcd')) }),
     }));
     return out;
   }
@@ -63,7 +95,8 @@ export function parseRequest(url, body = '') {
     for (const l of lines) {
       const b = new URLSearchParams(l), g = (k) => b.get(k) ?? q.get(k);
       if (g('en')) out.hits.push(hit('ga4', q.get('tid'), g('en'), {
-        items: has(g('pr1')), value: has(g('epn.value')) || has(g('ep.value')), currency: has(g('cu')) || has(g('ep.currency')), gcs: q.get('gcs') || '',
+        items: has(g('pr1')), value: has(g('epn.value')) || has(g('ep.value')), currency: has(g('cu')) || has(g('ep.currency')), gcs: q.get('gcs') || '', gcd: q.get('gcd') || '',
+        ...clean({ items: new Set([...b.keys(), ...q.keys()].filter((k) => /^pr\d+$/.test(k))).size || undefined, first_item: short(((g('pr1') || '').match(/(?:^|~)id([^~]*)/) || [])[1]), value: num(g('epn.value') ?? g('ep.value')), currency: short(g('cu') ?? g('ep.currency')), transaction_id: short(g('ep.transaction_id')), gcs: short(q.get('gcs')), gcd: short(q.get('gcd')) }),
       }));
     }
     if (!/(^|\.)(google-analytics\.com|analytics\.google\.com|google\.com)$/.test(h)) out.server = { type: 'ga4', host: h };
@@ -72,12 +105,14 @@ export function parseRequest(url, body = '') {
 
   if (/(^|\.)tiktok\.com$/.test(h)) {
     if (/\/pixel\/events\.js$/.test(path)) out.loads.push({ p: 'tiktok', id: q.get('sdkid') || '' });
-    else if (/\/api\/v2\/pixel(\/track)?\/?$/.test(path)) {
+    else if (/\/api\/v\d\/(shopify_)?pixel(\/track)?\/?$/.test(path)) {
       const j = json(body);
-      for (const e of j ? (Array.isArray(j.batch) ? j.batch : [j]) : []) {
-        const r = e.properties || {}, c = Array.isArray(r.contents) ? r.contents[0] || {} : {};
-        if (e.event) out.hits.push(hit('tiktok', e.context?.pixel?.code || e.context?.pixel?.codes || '', e.event, {
-          items: has(r.content_id) || has(c.content_id), value: has(r.value) || has(c.price), currency: has(r.currency), eid: has(e.event_id),
+      for (const e of j ? (Array.isArray(j) ? j : Array.isArray(j.batch) ? j.batch : Array.isArray(j.data) ? j.data : [j]) : []) {
+        const r = e.properties || e.event_properties || {}, c = Array.isArray(r.contents) ? r.contents[0] || {} : {}, px = e.context?.pixel || j.context?.pixel || {};
+        const ev = e.event || e.event_name, eid = e.event_id || r.event_id;
+        if (ev) out.hits.push(hit('tiktok', px.code || px.codes || e.pixel_code || j.pixel_code || '', ev, {
+          items: has(r.content_id) || has(c.content_id) || has(r.content_ids), value: has(r.value) || has(r.price) || has(c.price), currency: has(r.currency), eid: has(eid),
+          ...clean({ event_id: short(eid), content_ids: short(r.content_id ?? r.content_ids ?? c.content_id), items: count(r.contents), value: num(r.value ?? r.price ?? c.price), currency: short(r.currency) }),
         }));
       }
     }
@@ -87,10 +122,13 @@ export function parseRequest(url, body = '') {
   if (h === 'ct.pinterest.com' && /^\/(v3|user)/.test(path) && q.get('event')) {
     const e = q.get('event');
     out.hits.push(hit('pinterest', q.get('tid'), /^pagevisit$/i.test(e) && /product/i.test(q.get('ed') || '') ? 'view_item' : e));
-  } else if (h === 'tr.snapchat.com' && /^\/p\/?$/.test(path)) {
-    const j = json(body), b = new URLSearchParams(j ? '' : body);
-    const ev = q.get('ev') || b.get('ev') || j?.ev || j?.event;
-    if (ev) out.hits.push(hit('snapchat', q.get('pid') || b.get('pid') || j?.pid, ev));
+  } else if (h === 'tr.snapchat.com' && !/^\/(config|cm)\b/.test(path)) {
+    const j = json(body), b = j ? new URLSearchParams() : formFields(body);
+    const list = j ? (Array.isArray(j.req) ? j.req.map((r) => ({ ...j, ...r, ...(r?.t || {}) })) : [j]) : [Object.fromEntries([...q, ...b])];
+    for (const e of list) {
+      const ev = e.ev || e.event || e.event_name, pid = e.pid || e.pixel_id || q.get('pid') || j?.pid;
+      if (typeof ev === 'string' && ev) out.hits.push(hit('snapchat', pid, ev, clean({ content_ids: short(e.e_iids ?? e.item_ids), value: num(e.e_pr ?? e.price), currency: short(e.e_cur ?? e.currency) })));
+    }
   } else if (h === 'bat.bing.com' && /^\/action/.test(path)) {
     out.hits.push(hit('bing', q.get('ti'), q.get('evt') === 'custom' ? q.get('ea') : q.get('evt')));
   } else if (h === 'px.ads.linkedin.com' && /^\/collect/.test(path)) {

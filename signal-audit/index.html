@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Signal Audit: free ad tracking check</title>
-<meta name="description" content="Enter your store address and see whether Meta, Google Ads, TikTok and Google Analytics receive your events.">
+<meta name="description" content="Enter your website address and see whether Meta, Google Ads, TikTok and Google Analytics receive your events.">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -17,11 +17,12 @@
 <main id="start">
 <section class="blue"><div class="wrap hero-start">
 <h2 class="big">Is your ad tracking working?</h2>
-<p class="lead">Enter a store address. Signal Audit shops it like a customer and records what reaches each ad platform.</p>
+<p class="lead">Enter a website address. Signal Audit visits it like a customer and records what leaves for each ad platform.</p>
 <form id="form">
-<label for="url">Store address</label>
-<div class="go"><input id="url" name="url" type="text" inputmode="url" placeholder="yourstore.com" autocomplete="off" spellcheck="false" required><button class="ink">Run audit</button></div>
-<label class="check"><input type="checkbox" id="permission" required> I own this store or have permission to audit it</label>
+<label for="url">Website address</label>
+<div class="go"><input id="url" name="url" type="text" inputmode="url" placeholder="yourwebsite.com" autocomplete="off" spellcheck="false" required><button class="ink">Run audit</button></div>
+<label class="check"><input type="checkbox" id="permission" required> I own this website or have permission to audit it</label>
+<fieldset class="types"><legend>What kind of site is it?</legend><label><input type="radio" name="type" value="auto" checked> Work it out for me</label><label><input type="radio" name="type" value="store"> Online store</label><label><input type="radio" name="type" value="lead"> Leads or services</label></fieldset>
 <p id="error" role="alert" hidden></p>
 <details><summary>Scan options</summary>
 <div class="opts">
@@ -30,10 +31,11 @@
 <label for="product">Product address, if we can't find one</label>
 <input id="product" type="text" inputmode="url" placeholder="yourstore.com/products/…" autocomplete="off" spellcheck="false">
 </div></details>
+<p id="left" class="mute" aria-live="polite"></p>
 </form>
 <div class="logos"><img src="logos/meta-icon.svg" alt="Meta"><img src="logos/google-ads.svg" alt="Google Ads"><img src="logos/tiktok-icon.svg" alt="TikTok"><img src="logos/google-analytics.svg" alt="Google Analytics"><img src="logos/pinterest.svg" alt="Pinterest"><img src="logos/snapchat.svg" alt="Snapchat"><img src="logos/microsoftbing.svg" alt="Microsoft Ads"><img src="logos/linkedin.svg" alt="LinkedIn"></div>
 </div></section>
-<section class="wrap pad"><p class="note">A scan takes about a minute. It is a real visit: it adds one product to the cart and sends the store's normal tracking events. It never buys anything.</p>
+<section class="wrap pad"><p class="note">A scan takes about a minute. It is a real visit that sends the site's normal tracking events. On a store it adds one product to the cart. On other sites it clicks the phone, email and WhatsApp links without opening them. It never buys anything or submits a form.</p>
 <div id="past" hidden><h2>Past audits</h2><div id="history"></div></div></section>
 </main>
 
