@@ -2,3 +2,9 @@
 # competes with rehanasadi.com as duplicate content.
 https://rehanasadi.seocatalyst2.workers.dev/*
   X-Robots-Tag: noindex
+
+# Tracking audit tool (shown in a frame on /tracking-audit-tool)
+/signal-audit/*
+  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

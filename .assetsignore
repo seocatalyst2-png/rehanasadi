@@ -6,3 +6,6 @@ vercel.json
 .vercel
 .wrangler
 node_modules
+worker
+package.json
+package-lock.json
