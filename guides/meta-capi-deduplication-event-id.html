@@ -200,6 +200,7 @@
             <li><strong>The event ID.</strong> The Pixel&rsquo;s <code>eventID</code> and the server&rsquo;s <code>event_id</code>, for example the same order-based string on both.</li>
           </ul>
           <p>Meta only deduplicates events that arrive within 48 hours of the first event with that ID. It doesn&rsquo;t matter whether the browser or the server event arrives first. Meta generally keeps the first one it receives.</p>
+<p>To see whether your browser events carry an event ID, <a href="/tracking-audit-tool">scan your site’s Meta Pixel events</a>. The scan can’t see the server copy, so check that one in Events Manager.</p>
           <p>Meta also supports an older method that matches on <code>fbp</code> or <code>external_id</code>. It only works when the browser event arrives before the server event, so <code>event_id</code> is the safer choice.</p>
           <h2>How to set it up in Google Tag Manager</h2>
           <ol>

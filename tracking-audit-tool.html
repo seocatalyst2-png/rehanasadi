@@ -22,23 +22,93 @@
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Ad Tracking Audit Tool | Rehan Asadi</title>
-  <!-- Remove this line when the tool is ready for Google -->
-  <meta name="robots" content="noindex" />
-  <meta name="description" content="Enter your website address and see which events reach Meta, Google Ads, TikTok and GA4, with a score and clear fixes. For stores and lead-gen sites." />
+  <title>Free Website Tracking Checker – GA4, Meta &amp; Google Ads</title>
+  <meta name="description" content="Check your website’s GA4, Meta Pixel and Google Ads tracking for free. Review browser events, spot potential tracking issues and get practical next steps." />
   <meta name="author" content="Rehan Asadi" />
   <link rel="canonical" href="https://www.rehanasadi.com/tracking-audit-tool" />
 
   <!-- Open Graph / Meta -->
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Rehan Asadi" />
   <meta property="og:url" content="https://www.rehanasadi.com/tracking-audit-tool" />
-  <meta property="og:title" content="Free Ad Tracking Audit Tool | Rehan Asadi" />
-  <meta property="og:description" content="Enter your website address and see which events reach Meta, Google Ads, TikTok and GA4, with a score and clear fixes. For stores and lead-gen sites." />
+  <meta property="og:title" content="Free Website Tracking Checker – GA4, Meta &amp; Google Ads" />
+  <meta property="og:description" content="Check your website’s GA4, Meta Pixel and Google Ads tracking for free. Review browser events, spot potential tracking issues and get practical next steps." />
+  <meta property="og:image" content="https://www.rehanasadi.com/assets/images/signal-audit-social.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Signal Audit report for a demo store: score 90 out of 100 and a table of events seen per platform" />
 
   <!-- Twitter -->
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Free Ad Tracking Audit Tool | Rehan Asadi" />
-  <meta name="twitter:description" content="Enter your website address and see which events reach Meta, Google Ads, TikTok and GA4, with a score and clear fixes. For stores and lead-gen sites." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free Website Tracking Checker – GA4, Meta &amp; Google Ads" />
+  <meta name="twitter:description" content="Check your website’s GA4, Meta Pixel and Google Ads tracking for free. Review browser events, spot potential tracking issues and get practical next steps." />
+  <meta name="twitter:image" content="https://www.rehanasadi.com/assets/images/signal-audit-social.png" />
+  <meta name="twitter:image:alt" content="Signal Audit report for a demo store: score 90 out of 100 and a table of events seen per platform" />
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://www.rehanasadi.com/tracking-audit-tool#webpage",
+      "url": "https://www.rehanasadi.com/tracking-audit-tool",
+      "name": "Free Website Tracking Checker",
+      "description": "Check your website’s GA4, Meta Pixel and Google Ads tracking for free. Review browser events, spot potential tracking issues and get practical next steps.",
+      "inLanguage": "en",
+      "dateModified": "2026-12-26",
+      "primaryImageOfPage": "https://www.rehanasadi.com/assets/images/signal-audit-social.png",
+      "breadcrumb": {
+        "@id": "https://www.rehanasadi.com/tracking-audit-tool#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://www.rehanasadi.com/tracking-audit-tool#app"
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://www.rehanasadi.com/tracking-audit-tool#app",
+      "name": "Signal Audit",
+      "url": "https://www.rehanasadi.com/tracking-audit-tool",
+      "description": "A free website tracking checker. It visits a website in a real browser and reports the tracking events it sees for Google Analytics 4, Google Ads, Meta, TikTok and other ad platforms.",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "screenshot": "https://www.rehanasadi.com/assets/images/signal-audit-example-report.webp",
+      "creator": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/about"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.rehanasadi.com/tracking-audit-tool#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.rehanasadi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Website Tracking Checker",
+          "item": "https://www.rehanasadi.com/tracking-audit-tool"
+        }
+      ]
+    }
+  ]
+}
+  </script>
 
   <!-- Fonts & Stylesheets -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -47,32 +117,63 @@
   <link rel="stylesheet" href="/assets/design-system.css" />
   <link rel="stylesheet" href="/assets/inner-pages.css" />
   <style>
-    .tool-top{padding:3.5rem 0 1.75rem}
-    .tool-top h1{font-size:clamp(2.1rem,4.6vw,3.4rem);font-weight:800;line-height:1.1;letter-spacing:-.035em;margin:0 0 .9rem;color:var(--ds-text)}
+    .tool-crumb{font-size:.85rem;color:var(--ds-text-secondary);margin-bottom:1.1rem}
+    .tool-crumb ol{display:flex;gap:.5rem;list-style:none;margin:0;padding:0}
+    .tool-crumb li+li::before{content:"/";margin-right:.5rem;color:var(--ds-text-light)}
+    .tool-top{padding:2rem 0 1.25rem}
+    .tool-top h1{font-size:clamp(2.1rem,4.6vw,3.4rem);font-weight:800;line-height:1.1;letter-spacing:-.035em;margin:0 0 .8rem;color:var(--ds-text)}
     .tool-top h1 span{color:var(--ds-accent)}
-    .tool-top p{max-width:42em;margin:0;font-size:1.1rem;line-height:1.65;color:var(--ds-text-secondary)}
-    #signal-audit{display:block;width:100%;height:640px;border:0;scroll-margin-top:80px}
+    .tool-top .lead{max-width:44em;margin:0;font-size:1.1rem;line-height:1.6;color:var(--ds-text-secondary)}
+    .tool-act{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.25rem 0 .8rem}
+    .tool-note{font-size:.9rem;line-height:1.55;color:var(--ds-text-secondary);max-width:52em;margin:0}
+    #signal-audit{display:block;width:100%;height:533px;border:0;scroll-margin-top:80px}
     .tool-sec{padding:4.5rem 0}
-    .tool-sec h2{font-size:clamp(1.6rem,3vw,2.25rem);font-weight:800;line-height:1.2;letter-spacing:-.025em;color:var(--ds-text)}
-    .tool-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2rem;list-style:none}
-    .tool-steps li{background:#fff;border:1px solid var(--ds-border);border-radius:16px;padding:1.6rem;box-shadow:var(--ds-shadow-card)}
-    .tool-steps b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ds-accent-light);color:var(--ds-accent);font-size:.95rem}
-    .tool-steps h3{font-size:1.1rem;font-weight:700;margin:1rem 0 .35rem}
-    .tool-steps p,.tool-faq p{color:var(--ds-text-secondary);line-height:1.65}
-    .tool-faq{display:grid;grid-template-columns:1fr 1.7fr;gap:2.5rem;align-items:start}
+    .tool-sec h2{font-size:clamp(1.6rem,3vw,2.25rem);font-weight:800;line-height:1.2;letter-spacing:-.025em;color:var(--ds-text);margin:0}
+    .tool-sec h3{font-size:1.1rem;font-weight:700;margin:0 0 .5rem;color:var(--ds-text)}
+    .tool-sec p,.tool-sec li,.tool-sec dd{color:var(--ds-text-secondary);line-height:1.65}
+    .tool-lead{max-width:46em;margin:1rem 0 0;font-size:1.05rem}
+    .tool-sec p a,.tool-sec li a,.tool-sec dd a{color:var(--ds-accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+    .tool-card{background:#fff;border:1px solid var(--ds-border);border-radius:16px;padding:1.6rem;box-shadow:var(--ds-shadow-card)}
+    .tool-g2,.tool-g3,.tool-g4{display:grid;gap:1.25rem;margin:2rem 0 0;padding:0;list-style:none}
+    .tool-g3+.tool-lead,.tool-g4+.tool-lead{margin-top:1.75rem}
+    .tool-g2{grid-template-columns:repeat(2,1fr)}.tool-g3{grid-template-columns:repeat(3,1fr)}.tool-g4{grid-template-columns:repeat(4,1fr)}
+    .tool-num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ds-accent-light);color:var(--ds-accent);font-size:.95rem;font-weight:700;margin-bottom:1rem}
+    .tool-table{width:100%;border-collapse:collapse;margin-top:2rem;background:#fff;border:1px solid var(--ds-border);border-radius:16px;border-spacing:0;border-collapse:separate;overflow:hidden;font-size:.95rem}
+    .tool-table th,.tool-table td{text-align:left;vertical-align:top;padding:1rem 1.15rem;border-top:1px solid var(--ds-border);line-height:1.55;color:var(--ds-text-secondary)}
+    .tool-table thead th{border-top:0;background:var(--ds-surface-green-tint);color:var(--ds-text);font-size:.85rem}
+    .tool-table tbody th{color:var(--ds-text);font-weight:700;width:19%}
+    .tool-dl{margin:0}.tool-dl dt{font-weight:700;font-size:.9rem;color:var(--ds-text)}.tool-dl dd{margin:0 0 .8rem}.tool-dl dd:last-child{margin:0}
+    .tool-dl code,.tool-sec code{font-size:.9em;background:var(--ds-surface-muted);padding:.1em .35em;border-radius:4px;color:var(--ds-text)}
+    .tool-ex{display:grid;grid-template-columns:1.45fr 1fr;gap:1.5rem;align-items:start;margin-top:2rem}
+    .tool-ex figure{margin:0}.tool-ex img{display:block;width:100%;height:auto;border:1px solid var(--ds-border);border-radius:16px}
+    .tool-ex figcaption{font-size:.9rem;line-height:1.5;color:var(--ds-text-secondary);margin-top:.7rem}
+    .tool-two{display:grid;grid-template-columns:1fr 1.7fr;gap:2.5rem;align-items:start}
     .tool-faq details{border:1px solid var(--ds-border);border-radius:12px;background:#fff;margin-bottom:.75rem;padding:0 1.25rem}
-    .tool-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:center;min-height:56px;padding:.6rem 0;font-weight:600}
+    .tool-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:center;min-height:56px;padding:.6rem 0}
+    .tool-faq summary h3{font-size:1rem;font-weight:600;margin:0}
     .tool-faq summary::-webkit-details-marker{display:none}
     .tool-faq summary::after{content:"+";font-size:1.35rem;color:var(--ds-accent)}
     .tool-faq details[open] summary::after{content:"\2212"}
-    .tool-faq details p{padding-bottom:1.1rem}
+    .tool-faq details p{margin:0;padding-bottom:1.1rem}
     .tool-cta{display:flex;flex-wrap:wrap;gap:1.25rem 2.5rem;justify-content:space-between;align-items:center;background:var(--ds-surface-green-tint);border:1px solid var(--ds-border-green);border-radius:20px;padding:2.25rem}
-    .tool-cta h2{font-size:1.6rem}
-    .tool-cta p{max-width:38em;margin-top:.4rem;color:var(--ds-text-secondary)}
+    .tool-cta p{max-width:40em;margin:.6rem 0 0}
+    .tool-by{margin:1.5rem 0 0;font-size:.9rem}
+    .tool-intro a:focus-visible,.tool-intro summary:focus-visible{outline:3px solid var(--ds-accent);outline-offset:3px;border-radius:6px}
     /* While a scan runs or a report is open, the tool has the page to itself. */
     .tool-busy .tool-intro{display:none}
     .tool-busy #signal-audit{margin-top:1rem}
-    @media (max-width:800px){.tool-top{padding:2rem 0 1.25rem}.tool-sec{padding:3rem 0}.tool-steps,.tool-faq{grid-template-columns:1fr}.tool-faq{gap:1.25rem}.tool-cta{padding:1.5rem}}
+    @media (max-width:1000px){.tool-g4{grid-template-columns:1fr 1fr}.tool-ex{grid-template-columns:1fr}}
+    @media (max-width:900px){#signal-audit{height:972px}}
+    @media (max-width:640px){#signal-audit{height:1009px}}
+    @media (max-width:800px){
+      .tool-top{padding:1.5rem 0 1rem}.tool-top .lead{font-size:1.05rem}.tool-act .btn{width:100%;justify-content:center}.tool-sec{padding:3rem 0}
+      .tool-g2,.tool-g3,.tool-g4,.tool-two{grid-template-columns:1fr}.tool-two{gap:1.25rem}.tool-cta{padding:1.5rem}
+      .tool-table,.tool-table tbody,.tool-table tr,.tool-table td,.tool-table tbody th{display:block;width:auto}
+      .tool-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      .tool-table tr{padding:1rem 1.15rem;border-top:1px solid var(--ds-border)}.tool-table tr:first-child{border-top:0}
+      .tool-table td,.tool-table tbody th{border:0;padding:.25rem 0}.tool-table tbody th{font-size:1.05rem}
+      .tool-table td::before{content:attr(data-l);display:block;font-weight:700;font-size:.85rem;color:var(--ds-text)}
+    }
   </style>
 </head>
 <body>
@@ -130,50 +231,152 @@
   <main>
     <section class="tool-top tool-intro">
       <div class="ds-container">
-        <div class="ds-eyebrow"><span class="ds-eyebrow-dot"></span> Tracking audit</div>
-        <h1>Free ad tracking <span>audit tool.</span></h1>
-        <p>See which events your website really sends to Meta, Google Ads, TikTok and Google Analytics, from the first page to checkout or a contact click.</p>
+        <nav class="tool-crumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Website Tracking Checker</li></ol></nav>
+        <h1>Free Website <span>Tracking Checker</span></h1>
+        <p class="lead">Signal Audit opens your website in a real browser and shows which tracking events it sends to Google Analytics 4, Meta, Google Ads and TikTok. You get a score, the evidence and what to fix first.</p>
+        <div class="tool-act">
+          <a href="#signal-audit" id="run-audit" class="btn btn-primary">Run Free Tracking Audit <span class="btn-icon-arrow" aria-hidden="true">→</span></a>
+          <a href="#example" class="btn btn-secondary">See an example result</a>
+        </div>
+        <p class="tool-note">No sign-up. Audit only a website you own or have permission to test. There’s a small daily limit, and the form shows how many audits you have left.</p>
       </div>
     </section>
 
-    <iframe id="signal-audit" src="/signal-audit/" title="Ad tracking audit tool" allow="clipboard-write"></iframe>
+    <iframe id="signal-audit" src="/signal-audit/" title="Signal Audit: enter a website address to run the tracking audit" allow="clipboard-write"></iframe>
 
     <section class="tool-sec tool-intro ds-section-subtle">
-      <div class="ds-container">
-        <div class="ds-eyebrow"><span class="ds-eyebrow-dot"></span> How it works</div>
-        <h2>From address to fix list in about a minute</h2>
-        <ol class="tool-steps">
-          <li><b>1</b><h3>Enter your website</h3><p>No sign-up, no email address and no access to your accounts.</p></li>
-          <li><b>2</b><h3>A real browser visits it</h3><p>It opens a product, the cart and checkout, or tries your contact links, and records every event that leaves.</p></li>
-          <li><b>3</b><h3>You get a fix list</h3><p>See what works, what is missing and what to change first. Share it with a link or save it as a PDF.</p></li>
-        </ol>
+      <div class="ds-container tool-two">
+        <h2>What is a website tracking checker?</h2>
+        <div>
+          <p class="tool-lead" style="margin-top:0">A website tracking checker visits your site and records the analytics and advertising events it sends. It’s for store owners, marketers and developers who need to know whether product views, carts and contact clicks reach their platforms. Ads and reports can only use the events they receive, so a silent gap can cost you budget.</p>
+          <p style="margin-top:1rem">Signal Audit reads what the browser can see. It doesn’t log in to your accounts or confirm what they recorded.</p>
+        </div>
       </div>
     </section>
 
     <section class="tool-sec tool-intro">
-      <div class="ds-container tool-faq">
-        <div>
-          <div class="ds-eyebrow"><span class="ds-eyebrow-dot"></span> Questions</div>
-          <h2>Good to know before you scan</h2>
-        </div>
-        <div>
-          <details open><summary>Will it buy anything or send a form?</summary><p>No. On a store it adds one product to the cart and opens checkout, then stops. On other sites it clicks the phone, email and WhatsApp links without opening them. It is a real visit, so your normal tracking events do run.</p></details>
-          <details><summary>Who can see my report?</summary><p>Only people you give the link to. Each link holds a long random code and is kept out of search engines. Delete the audit from your list and the link stops working.</p></details>
-          <details><summary>Why does Meta say &ldquo;Triggered&rdquo; and not &ldquo;Seen&rdquo;?</summary><p>Meta&rsquo;s tag stays silent for automated browsers. &ldquo;Triggered&rdquo; means your website did its part and asked the tag to send the event. You can confirm delivery under Test events in Meta Events Manager.</p></details>
-          <details><summary>What can&rsquo;t it check?</summary><p>Purchases, form entries, and whether an ad platform accepted your server events. Those need access to your accounts.</p></details>
+      <div class="ds-container">
+        <h2>What does Signal Audit check?</h2>
+        <p class="tool-lead">It checks the tags, events and details your website sends at each step it can test. The checks are deepest for GA4, Google Ads, Meta and TikTok.</p>
+        <table class="tool-table">
+          <thead><tr><th scope="col">Platform or area</th><th scope="col">What we can see</th><th scope="col">Example finding</th><th scope="col">What we can’t confirm</th></tr></thead>
+          <tbody>
+              <tr><th scope="row">Google Analytics 4</th><td data-l="What we can see">Measurement ID, event names, value, currency, first item ID and consent signals</td><td data-l="Example finding">Your site announces a product view, but GA4 is never sent <code>view_item</code></td><td data-l="What we can’t confirm">Whether your reports counted it, and which events are key events</td></tr>
+              <tr><th scope="row">Google Ads</th><td data-l="What we can see">Conversion ID, conversion label when one is sent, page and shop events, value</td><td data-l="Example finding">No add-to-cart event is sent for remarketing</td><td data-l="What we can’t confirm">Recorded conversions, attribution and enhanced conversion matching</td></tr>
+              <tr><th scope="row">Meta Pixel (Facebook Pixel)</th><td data-l="What we can see">Pixel ID, event names, content IDs, value, currency and event ID</td><td data-l="Example finding">Product events carry no content IDs</td><td data-l="What we can’t confirm">Whether Meta received the event, and its match quality</td></tr>
+              <tr><th scope="row">TikTok Pixel</th><td data-l="What we can see">Pixel ID, event names, content IDs, value, currency and event ID</td><td data-l="Example finding">The same add-to-cart event is sent twice</td><td data-l="What we can’t confirm">Whether TikTok accepted the event</td></tr>
+              <tr><th scope="row">Pinterest, Snapchat, Microsoft Ads and LinkedIn</th><td data-l="What we can see">Whether the tag sent events, and which. For LinkedIn, page views only</td><td data-l="Example finding">Only shown as seen or not seen</td><td data-l="What we can’t confirm">We don’t judge missing events or parameters on these platforms</td></tr>
+              <tr><th scope="row">Google Tag Manager</th><td data-l="What we can see">Container ID, and which published tags are live, paused or seen firing</td><td data-l="Example finding">A tag is published but was not seen firing</td><td data-l="What we can’t confirm">Unpublished changes, preview mode and most custom code</td></tr>
+              <tr><th scope="row">Consent and cookies</th><td data-l="What we can see">Google Consent Mode signals, tracking sent before the cookie choice, cookie lifetimes</td><td data-l="Example finding">Tracking starts before a visitor answers the banner</td><td data-l="What we can’t confirm">Whether your setup meets the law where you sell</td></tr>
+              <tr><th scope="row">Server-side signs</th><td data-l="What we can see">Events sent to a tagging address on your own domain or to Stape</td><td data-l="Example finding">Only browser tracking is visible</td><td data-l="What we can’t confirm">Server-to-platform delivery. A sign is not proof</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tool-sec tool-intro ds-section-subtle">
+      <div class="ds-container">
+        <h2>How to use the free tracking audit tool</h2>
+        <ol class="tool-g4">
+          <li class="tool-card"><div class="tool-num" aria-hidden="true">1</div><h3>Enter your website</h3><p>Use a site you own or have permission to audit, and tick the box to confirm it.</p></li>
+          <li class="tool-card"><div class="tool-num" aria-hidden="true">2</div><h3>Choose options and run</h3><p>Pick store or lead site, or let the tool detect it. You can turn off checkout and cookie acceptance.</p></li>
+          <li class="tool-card"><div class="tool-num" aria-hidden="true">3</div><h3>Review the events</h3><p>See each platform step by step, the issues found and the evidence behind them.</p></li>
+          <li class="tool-card"><div class="tool-num" aria-hidden="true">4</div><h3>Fix, then retest</h3><p>Follow the suggested steps, share the report with your developer, or <a href="/audit">request a professional audit</a>.</p></li>
+        </ol>
+        <p class="tool-lead"><strong>What happens on your site:</strong> an audit is a real visit and takes about a minute. On a store it opens a product, adds it to the cart and opens checkout. On a lead site it clicks the phone, email and WhatsApp links and opens the contact page. Your normal tracking events run, so one test visit may appear in your reports. It never buys anything or submits a form.</p>
+      </div>
+    </section>
+
+    <section class="tool-sec tool-intro">
+      <div class="ds-container">
+        <h2>Common website tracking problems</h2>
+        <p class="tool-lead">These are problems the audit can point to. Confirm each one inside the platform before you change a tag.</p>
+        <div class="tool-g2">
+          <article class="tool-card"><h3>A shop event never leaves the page</h3><dl class="tool-dl"><dt>Expected</dt><dd>Viewing a product or adding it to the cart sends an event to each platform you use.</dd><dt>What goes wrong</dt><dd>The site announces the step in its data layer, but no tag acts on it. Ads and reports miss that step.</dd><dt>What to do</dt><dd>Check the tag’s trigger, then repeat the step in Google Tag Assistant. More on <a href="/ga4-not-tracking-conversions">fixing GA4 events that don’t arrive</a>.</dd></dl></article>
+          <article class="tool-card"><h3>The same event is sent twice</h3><dl class="tool-dl"><dt>Expected</dt><dd>One action sends one event per tag ID.</dd><dt>What goes wrong</dt><dd>A plugin and Tag Manager both load the same tag. Two browser requests are only a possible duplicate, because the platform may still count one.</dd><dt>What to do</dt><dd>Find the second copy, then compare with what the platform received before you remove anything.</dd></dl></article>
+          <article class="tool-card"><h3>A price has no currency</h3><dl class="tool-dl"><dt>Expected</dt><dd>A value travels with a currency code.</dd><dt>What goes wrong</dt><dd><a href="https://developers.google.com/analytics/devguides/collection/ga4/reference/events?client_type=gtm" target="_blank" rel="noopener">GA4 needs currency whenever value is set</a> to compute revenue correctly. An event without a value doesn’t need one.</dd><dt>What to do</dt><dd>Add the currency code to the same event.</dd></dl></article>
+          <article class="tool-card"><h3>Product events have no product ID</h3><dl class="tool-dl"><dt>Expected</dt><dd>Meta catalog ads can match an event to a product.</dd><dt>What goes wrong</dt><dd><a href="https://developers.facebook.com/docs/meta-pixel/get-started/advantage-catalog-ads" target="_blank" rel="noopener">Meta requires content_ids or contents</a> on product views, carts and purchases for catalog ads. If you don’t run them, this matters less.</dd><dt>What to do</dt><dd>Send the same ID your product feed uses.</dd></dl></article>
+          <article class="tool-card"><h3>Browser and server events don’t share an ID</h3><dl class="tool-dl"><dt>Expected</dt><dd>If you send an event from both places, both copies carry one event ID.</dd><dt>What goes wrong</dt><dd><a href="https://developers.facebook.com/docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events" target="_blank" rel="noopener">Meta removes a duplicate</a> when the event name and event ID match within 48 hours. Without a match, both can count.</dd><dt>What to do</dt><dd>Send one ID with both copies. See <a href="/guides/meta-capi-deduplication-event-id">how Meta event deduplication works</a>.</dd></dl></article>
+          <article class="tool-card"><h3>Tracking starts before the cookie choice</h3><dl class="tool-dl"><dt>Expected</dt><dd>Where consent is needed, tags wait for it or start with consent denied.</dd><dt>What goes wrong</dt><dd>Google says to <a href="https://developers.google.com/tag-platform/security/guides/consent" target="_blank" rel="noopener">set the default consent state</a> before any Google tag loads. If it’s set late, the first events may ignore the visitor’s choice.</dd><dt>What to do</dt><dd>Load the consent default first, then retest with cookies refused and accepted.</dd></dl></article>
         </div>
       </div>
     </section>
 
-    <section class="tool-intro" style="padding-bottom:4.5rem">
+    <section class="tool-sec tool-intro ds-section-subtle" id="example" style="scroll-margin-top:72px">
+      <div class="ds-container">
+        <h2>Example audit result</h2>
+        <p class="tool-lead">This is a real Signal Audit report for a demo store we built for testing. The store has one deliberate fault.</p>
+        <div class="tool-ex">
+          <figure>
+            <picture><source media="(max-width:640px)" srcset="/assets/images/signal-audit-example-events.webp" width="900" height="711" /><img src="/assets/images/signal-audit-example-report.webp" width="1400" height="760" loading="lazy" decoding="async" alt="Signal Audit report for the demo store shop.example. The score is 90 out of 100. Google Analytics is marked Missing at the product step, and all other tested steps are marked Seen." /></picture>
+            <figcaption>Demo data: shop.example is a test store, and its IDs aren’t real. Purchase stays untested because the tool never buys anything. On live websites, Meta usually shows “Triggered” instead of “Seen”.</figcaption>
+          </figure>
+          <div class="tool-card">
+            <h3>Google Analytics didn’t get product views</h3>
+            <dl class="tool-dl">
+              <dt>Severity</dt><dd>Warning, 10 points off the score</dd>
+              <dt>Evidence</dt><dd>The store put <code>view_item</code> in its data layer. GA4 received the page, cart and checkout events, but no <code>view_item</code>.</dd>
+              <dt>How sure is this?</dt><dd>The gap was seen in the browser. It still needs a check inside GA4, because an event sent from a server wouldn’t show here.</dd>
+              <dt>Next step</dt><dd>Send <code>view_item</code> to GA4 where the data layer push happens, then repeat the step in Google Tag Assistant.</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-sec tool-intro">
+      <div class="ds-container">
+        <h2>What the free tool can’t verify</h2>
+        <p class="tool-lead">Tracking has three stages. A public website scan covers the first two and can’t see the third.</p>
+        <ol class="tool-g3">
+          <li class="tool-card"><h3>1. The tag is on the page</h3><p>We can see it. A tag that’s installed may still send nothing.</p></li>
+          <li class="tool-card"><h3>2. The browser sends an event</h3><p>We can see it for the steps we test. This is the main evidence in your report.</p></li>
+          <li class="tool-card"><h3>3. The platform records it</h3><p>We can’t see it. Only your Google, Meta or TikTok account shows what was received and counted.</p></li>
+        </ol>
+        <p class="tool-lead">So the audit can’t confirm completed purchases, Conversions API receipt, event match quality, deduplication inside your account, attribution or your real return on ad spend. If a site blocks the scan or a step couldn’t be tested, the result is inconclusive. It isn’t a clean bill of health.</p>
+      </div>
+    </section>
+
+    <section class="tool-sec tool-intro ds-section-subtle">
+      <div class="ds-container">
+        <h2>Who is Signal Audit for?</h2>
+        <ul class="tool-g3">
+          <li class="tool-card"><h3>Online stores and Shopify merchants</h3><p>Check product, cart and checkout events after a theme change, a new app or a tracking update.</p></li>
+          <li class="tool-card"><h3>Lead-generation websites</h3><p>See whether phone, email and WhatsApp clicks are tracked before you spend more on ads.</p></li>
+          <li class="tool-card"><h3>Media buyers and tracking specialists</h3><p>Get quick evidence for a client’s site, with permission, and send the developer a clear list.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="tool-sec tool-intro">
+      <div class="ds-container tool-two tool-faq">
+        <h2>Questions about the tracking checker</h2>
+        <div>
+          <details open><summary><h3>What is a free website tracking checker?</h3></summary><p>It’s a tool that opens your website and shows which analytics and ad tracking events it sends. Signal Audit does this in a real browser, scores what it finds and suggests what to fix.</p></details>
+          <details><summary><h3>How can I check whether my website tracking is working?</h3></summary><p>Enter your address above and run an audit. You’ll see which events were sent at each step. Then confirm the important ones inside the platform, for example with Google Tag Assistant or Test events in Meta Events Manager.</p></details>
+          <details><summary><h3>Can I check GA4 and Meta Pixel without logging into my accounts?</h3></summary><p>Yes. The audit needs only your website address. It shows what your website sends to GA4 and what it asks the Meta Pixel to send. It can’t show what your accounts recorded.</p></details>
+          <details><summary><h3>Why does Meta say “Triggered” and not “Seen”?</h3></summary><p>Meta’s tag usually stays silent for automated browsers, and we don’t disguise ours. “Triggered” means your website asked the tag to send the event. Confirm delivery under Test events in Meta Events Manager.</p></details>
+          <details><summary><h3>Can a tracking audit identify missing or duplicate events?</h3></summary><p>Yes, for the steps it tested on Meta, Google Ads, TikTok and GA4. It reports an event as missing only after the step was done. It marks repeated events as possible duplicates, because only the platform knows what it counted.</p></details>
+          <details><summary><h3>Does this tool work with Shopify stores?</h3></summary><p>Yes. It opens a product, adds it to the cart and opens checkout. Some stores block automated visits or hold tags until cookies are accepted, and then the report says what couldn’t be tested. See <a href="/shopify-ga4-tracking">Shopify GA4 tracking setup</a> for the full setup.</p></details>
+          <details><summary><h3>Does the tool check Google Ads conversion tracking?</h3></summary><p>Partly. It finds your Google Ads tag and the page and shop events it sends. It never buys anything, so it can’t test your purchase conversion. Here is how <a href="/google-ads-conversion-tracking">Google Ads conversion tracking</a> is set up and tested.</p></details>
+          <details><summary><h3>Can it verify Meta Conversions API or server-side tracking?</h3></summary><p>No. Server events don’t pass through the browser. The audit can notice signs, such as a tagging address on your own domain, but it can’t prove delivery. That takes access to your accounts. See <a href="/meta-capi-setup">Meta CAPI setup</a> and <a href="/server-side-tracking-setup">server-side tracking setup</a>.</p></details>
+          <details><summary><h3>Does running an audit place an order or submit a form?</h3></summary><p>No. On a store it adds one product to the cart and opens checkout, then stops. You can turn checkout off under More options. On other sites it clicks the phone, email and WhatsApp links. Your normal tracking events run during the visit.</p></details>
+          <details><summary><h3>Who can see my report?</h3></summary><p>Only people who have its link. The link holds a long random code, and report pages tell search engines not to list them. If you delete the audit from your list, the link stops working. Read the <a href="/signal-audit/privacy">tool’s privacy notes</a>.</p></details>
+          <details><summary><h3>Is the tool free, and when would I need a professional audit?</h3></summary><p>Yes, it’s free, with no sign-up. You need a professional audit when purchases, server events or account numbers don’t add up, because those checks need access to your accounts.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-sec tool-intro" style="padding-top:0">
       <div class="ds-container">
         <div class="tool-cta">
           <div>
-            <h2>Want help fixing what it finds?</h2>
-            <p>I check the parts a scan can&rsquo;t reach by hand inside your accounts, then fix the setup and test every event.</p>
+            <h2>Need a professional tracking audit?</h2>
+            <p>With access you approve, I check what a browser can’t: purchases, server events, deduplication and the numbers inside your accounts. You get a written list of what to fix.</p>
           </div>
-          <a href="/audit#request-audit" class="btn btn-primary">Request a full audit <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+          <a href="/audit" class="btn btn-primary">See the professional audit <span class="btn-icon-arrow" aria-hidden="true">→</span></a>
         </div>
+        <p class="tool-by">Signal Audit is built by <a href="/about">Rehan Asadi</a>, a conversion tracking and measurement specialist. Page last reviewed on <time datetime="2026-12-26">26 December 2026</time>.</p>
       </div>
     </section>
   </main>
@@ -272,6 +475,12 @@
     })();
   </script>
   <script>
+    // The button jumps to the scanner form without script too. This also puts the cursor in its address field.
+    document.getElementById('run-audit').addEventListener('click', function () {
+      setTimeout(function () {
+        try { document.getElementById('signal-audit').contentDocument.getElementById('url').focus({ preventScroll: true }); } catch (e) {}
+      }, 50);
+    });
     addEventListener('message', function (e) {
       var f = document.getElementById('signal-audit');
       if (!f || e.source !== f.contentWindow || e.origin !== location.origin) return;
