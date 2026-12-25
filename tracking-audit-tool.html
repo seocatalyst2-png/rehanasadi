@@ -47,13 +47,32 @@
   <link rel="stylesheet" href="/assets/design-system.css" />
   <link rel="stylesheet" href="/assets/inner-pages.css" />
   <style>
-    .tool-top{padding:2.5rem 0 1.75rem}
-    .tool-top h1{font-size:clamp(1.8rem,3.5vw,2.4rem);line-height:1.15;margin:0 0 .6rem;color:var(--ds-text,#0f172a)}
-    .tool-top p{max-width:46em;margin:0;font-size:1.05rem;line-height:1.65;color:var(--ds-text-secondary,#334155)}
-    #signal-audit{display:block;width:100%;height:900px;border:0;scroll-margin-top:80px}
-    .tool-help{padding:3rem 0 3.5rem;line-height:1.7;color:var(--ds-text-secondary,#334155)}
-    .tool-help h2{font-size:1.6rem;line-height:1.2;margin:0 0 .75rem;color:var(--ds-text,#0f172a)}
-    .tool-help p{max-width:46em;margin:0 0 1.25rem}
+    .tool-top{padding:3.5rem 0 1.75rem}
+    .tool-top h1{font-size:clamp(2.1rem,4.6vw,3.4rem);font-weight:800;line-height:1.1;letter-spacing:-.035em;margin:0 0 .9rem;color:var(--ds-text)}
+    .tool-top h1 span{color:var(--ds-accent)}
+    .tool-top p{max-width:42em;margin:0;font-size:1.1rem;line-height:1.65;color:var(--ds-text-secondary)}
+    #signal-audit{display:block;width:100%;height:640px;border:0;scroll-margin-top:80px}
+    .tool-sec{padding:4.5rem 0}
+    .tool-sec h2{font-size:clamp(1.6rem,3vw,2.25rem);font-weight:800;line-height:1.2;letter-spacing:-.025em;color:var(--ds-text)}
+    .tool-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2rem;list-style:none}
+    .tool-steps li{background:#fff;border:1px solid var(--ds-border);border-radius:16px;padding:1.6rem;box-shadow:var(--ds-shadow-card)}
+    .tool-steps b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ds-accent-light);color:var(--ds-accent);font-size:.95rem}
+    .tool-steps h3{font-size:1.1rem;font-weight:700;margin:1rem 0 .35rem}
+    .tool-steps p,.tool-faq p{color:var(--ds-text-secondary);line-height:1.65}
+    .tool-faq{display:grid;grid-template-columns:1fr 1.7fr;gap:2.5rem;align-items:start}
+    .tool-faq details{border:1px solid var(--ds-border);border-radius:12px;background:#fff;margin-bottom:.75rem;padding:0 1.25rem}
+    .tool-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:center;min-height:56px;padding:.6rem 0;font-weight:600}
+    .tool-faq summary::-webkit-details-marker{display:none}
+    .tool-faq summary::after{content:"+";font-size:1.35rem;color:var(--ds-accent)}
+    .tool-faq details[open] summary::after{content:"\2212"}
+    .tool-faq details p{padding-bottom:1.1rem}
+    .tool-cta{display:flex;flex-wrap:wrap;gap:1.25rem 2.5rem;justify-content:space-between;align-items:center;background:var(--ds-surface-green-tint);border:1px solid var(--ds-border-green);border-radius:20px;padding:2.25rem}
+    .tool-cta h2{font-size:1.6rem}
+    .tool-cta p{max-width:38em;margin-top:.4rem;color:var(--ds-text-secondary)}
+    /* While a scan runs or a report is open, the tool has the page to itself. */
+    .tool-busy .tool-intro{display:none}
+    .tool-busy #signal-audit{margin-top:1rem}
+    @media (max-width:800px){.tool-top{padding:2rem 0 1.25rem}.tool-sec{padding:3rem 0}.tool-steps,.tool-faq{grid-template-columns:1fr}.tool-faq{gap:1.25rem}.tool-cta{padding:1.5rem}}
   </style>
 </head>
 <body>
@@ -109,20 +128,52 @@
   </div>
 
   <main>
-    <section class="tool-top">
+    <section class="tool-top tool-intro">
       <div class="ds-container">
-        <h1>Free ad tracking audit tool</h1>
-        <p>See which events your website sends to Meta, Google Ads, TikTok and Google Analytics, from the first page to checkout or a contact click.</p>
+        <div class="ds-eyebrow"><span class="ds-eyebrow-dot"></span> Tracking audit</div>
+        <h1>Free ad tracking <span>audit tool.</span></h1>
+        <p>See which events your website really sends to Meta, Google Ads, TikTok and Google Analytics, from the first page to checkout or a contact click.</p>
       </div>
     </section>
 
     <iframe id="signal-audit" src="/signal-audit/" title="Ad tracking audit tool" allow="clipboard-write"></iframe>
 
-    <section class="tool-help">
+    <section class="tool-sec tool-intro ds-section-subtle">
       <div class="ds-container">
-        <h2>Want help fixing what it finds?</h2>
-        <p>The tool checks what leaves the browser. It can&rsquo;t see purchases, or whether each ad platform accepted your server events. I check those by hand inside your accounts.</p>
-        <a href="/audit#request-audit" class="btn btn-primary">Request a full audit <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+        <div class="ds-eyebrow"><span class="ds-eyebrow-dot"></span> How it works</div>
+        <h2>From address to fix list in about a minute</h2>
+        <ol class="tool-steps">
+          <li><b>1</b><h3>Enter your website</h3><p>No sign-up, no email address and no access to your accounts.</p></li>
+          <li><b>2</b><h3>A real browser visits it</h3><p>It opens a product, the cart and checkout, or tries your contact links, and records every event that leaves.</p></li>
+          <li><b>3</b><h3>You get a fix list</h3><p>See what works, what is missing and what to change first. Share it with a link or save it as a PDF.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="tool-sec tool-intro">
+      <div class="ds-container tool-faq">
+        <div>
+          <div class="ds-eyebrow"><span class="ds-eyebrow-dot"></span> Questions</div>
+          <h2>Good to know before you scan</h2>
+        </div>
+        <div>
+          <details open><summary>Will it buy anything or send a form?</summary><p>No. On a store it adds one product to the cart and opens checkout, then stops. On other sites it clicks the phone, email and WhatsApp links without opening them. It is a real visit, so your normal tracking events do run.</p></details>
+          <details><summary>Who can see my report?</summary><p>Only people you give the link to. Each link holds a long random code and is kept out of search engines. Delete the audit from your list and the link stops working.</p></details>
+          <details><summary>Why does Meta say &ldquo;Triggered&rdquo; and not &ldquo;Seen&rdquo;?</summary><p>Meta&rsquo;s tag stays silent for automated browsers. &ldquo;Triggered&rdquo; means your website did its part and asked the tag to send the event. You can confirm delivery under Test events in Meta Events Manager.</p></details>
+          <details><summary>What can&rsquo;t it check?</summary><p>Purchases, form entries, and whether an ad platform accepted your server events. Those need access to your accounts.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-intro" style="padding-bottom:4.5rem">
+      <div class="ds-container">
+        <div class="tool-cta">
+          <div>
+            <h2>Want help fixing what it finds?</h2>
+            <p>I check the parts a scan can&rsquo;t reach by hand inside your accounts, then fix the setup and test every event.</p>
+          </div>
+          <a href="/audit#request-audit" class="btn btn-primary">Request a full audit <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+        </div>
       </div>
     </section>
   </main>
@@ -225,7 +276,7 @@
       var f = document.getElementById('signal-audit');
       if (!f || e.source !== f.contentWindow || e.origin !== location.origin) return;
       if (e.data && e.data.signalAuditHeight > 0) f.style.height = Math.min(+e.data.signalAuditHeight, 20000) + 'px';
-      if (e.data && e.data.signalAuditTop && f.getBoundingClientRect().top < 0) f.scrollIntoView();
+      if (e.data && e.data.signalAuditView) { document.body.classList.toggle('tool-busy', e.data.signalAuditView !== 'start'); scrollTo(0, 0); }
     });
   </script>
 </body>

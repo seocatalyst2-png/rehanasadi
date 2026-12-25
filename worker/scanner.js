@@ -1,6 +1,6 @@
 import puppeteer from '@cloudflare/puppeteer';
 import { parseRequest, baseDomain, kindOf } from '../signal-audit/parse.js';
-import { pageInfo, connectedPixels, consentHeld, cookieBanner, findProduct, clickAdd, checkoutUrl, cartCount, pickOptions, contactPoints, clickContact } from './inpage.js';
+import { pageInfo, connectedPixels, containers, consentHeld, cookieBanner, findProduct, clickAdd, checkoutUrl, cartCount, pickOptions, contactPoints, clickContact } from './inpage.js';
 import { watchBodies, watchDataLayer, watchMetaCalls } from './hooks.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -16,7 +16,7 @@ const pushKind = (name, ua) => (/^(product|cart|checkout)$/.test(ua) ? ua : (NAM
 
 export async function scan(binding, startUrl, opts, onStep, signal, debug = false) {
   const start = new URL(startUrl), t0 = Date.now(), used = () => Date.now() - t0;
-  const s = { site: start.hostname.replace(/^www\./, ''), url: start.href, startedAt: Date.now(), platform: '', type: 'store', steps: { home: 'untested', product: 'untested', cart: 'untested', checkout: 'untested', purchase: 'untested' }, notes: {}, hits: [], pushes: [], consent: [], loads: [], servers: [], cookies: [], banner: { seen: false, accepted: false }, blocked: 0, blockedPlatforms: [], remote: true };
+  const s = { site: start.hostname.replace(/^www\./, ''), url: start.href, startedAt: Date.now(), platform: '', type: 'store', steps: { home: 'untested', product: 'untested', cart: 'untested', checkout: 'untested', purchase: 'untested' }, notes: {}, hits: [], pushes: [], consent: [], loads: [], servers: [], subs: [], metaInit: [], cookies: [], banner: { seen: false, accepted: false }, blocked: 0, blockedPlatforms: [], remote: true };
   if (debug) s.debug = [];
   let step = 'home', next = null, answered = false, last = Date.now(), net = Date.now(), added = false;
   const calls = []; // what the site asked Meta's tag to send
@@ -40,7 +40,8 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
         if (!inPage) sent.push(key);
       }
       last = Date.now();
-      if (s.hits.length < 1000) s.hits.push(...r.hits.map((h) => ({ ...h, step: at, t: Date.now(), early })));
+      const news = r.hits.filter((h) => h.k !== 'load' || !s.hits.some((x) => x.k === 'load' && x.p === h.p && x.id === h.id && x.step === at));
+      if (s.hits.length < 1000) s.hits.push(...news.map((h) => ({ ...h, step: at, t: Date.now(), early })));
       for (const l of r.loads) if (!s.loads.some((x) => x.p === l.p && x.id === l.id)) s.loads.push(l);
       if (r.server && !s.servers.some((x) => x.host === r.server.host && x.type === r.server.type)) s.servers.push(r.server);
     };
@@ -55,6 +56,7 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
         const d = Object.fromEntries(Object.entries({ event_id: x(m.eid), content_ids: x(m.content_ids), content_type: x(m.content_type), value: val, currency: x(m.currency) }).filter(([, v]) => v !== undefined));
         if (calls.length < 200) calls.push({ p: 'meta', id: String(m.id || '').slice(0, 40), ev: m.meta.slice(0, 60), k: kindOf(m.meta), items: !!d.content_ids, value: val !== undefined, currency: !!d.currency, eid: !!d.event_id, match: false, called: true, d, step, t: Date.now(), early: !answered }); last = Date.now();
       }
+      else if (typeof m.metaInit === 'string') { if (Array.isArray(m.fields) && s.metaInit.length < 20) s.metaInit.push({ id: m.metaInit.slice(0, 40), fields: m.fields.filter((k) => /^\w{2,12}$/.test(k)).slice(0, 12) }); }
       else if (m.consent && s.consent.length < 20) { const v = {}; for (const k of ['ad_storage', 'analytics_storage', 'ad_user_data', 'ad_personalization']) if (/^(granted|denied)$/.test(m.values?.[k])) v[k] = m.values[k]; s.consent.push({ cmd: m.consent === 'default' ? 'default' : 'update', region: !!m.region, values: v, step }); }
       else if (typeof m.push === 'string' && s.pushes.length < 300) s.pushes.push({ name: m.push.slice(0, 60), via: m.via === 'gtag' ? 'gtag' : 'push', k: pushKind(m.push, m.ua), items: +m.items || 0, id: String(m.id || '').slice(0, 60), value: typeof m.value === 'number' ? m.value : null, currency: String(m.currency || '').slice(0, 8), step });
     };
@@ -68,23 +70,24 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
       c.send('Runtime.evaluate', { expression: `if (typeof WorkerGlobalScope !== 'undefined') { globalThis.__signalAudit = globalThis.__signalAuditWorker; (${watchBodies})(); }` }).catch(quiet);
       c.on('Runtime.bindingCalled', (e) => { if (e.name === '__signalAuditWorker') heard(e.payload); });
     });
+    const base0 = baseDomain(start.hostname);
     watchWorkers(await clientOf(page));
     page.on('request', (rq) => {
       net = Date.now(); if (rq.redirectChain().length) return;
       const body = rq.postData() || '';
       if (/cartLinesAdd|cartCreate/.test(body)) rq.cartAdd = true;
+      if (/^(script|xhr|fetch|ping|other)$/.test(rq.resourceType()) && s.subs.length < 20) { try { const h = new URL(rq.url()).hostname; if (h !== start.hostname && baseDomain(h) === base0 && !/^(www|cdn\d*|static|assets?|images?|img|media|shop|store|checkout|account|m)\./.test(h) && h !== base0 && !s.subs.includes(h)) s.subs.push(h); } catch {} }
       if (debug && s.debug.length < 1500 && !/^(data|blob):|\.(png|jpe?g|webp|svg|woff2?|css|gif)(\?|$)/.test(rq.url())) { const u = new URL(rq.url()); s.debug.push({ step, m: rq.method(), u: u.hostname + u.pathname, q: [...u.searchParams.keys()].join(',').slice(0, 300), ev: u.searchParams.get('ev') || u.searchParams.get('en') || '', post: rq.hasPostData?.() || !!body, body: body.replace(/[\w.+-]+@[\w.-]+/g, '').slice(0, 1500) }); }
       record(rq.url(), body);
     });
     // An event belongs to the page that sent it, so the step changes when the new page takes over, not when we ask for it.
     page.on('framenavigated', (f) => { if (next && f === page.mainFrame()) { step = next; next = null; } });
-    const base0 = baseDomain(start.hostname);
     page.on('response', (rs) => { try { if (baseDomain(new URL(rs.url()).hostname) !== base0) return; const u = new URL(rs.url()); if (rs.status() < 400 && (rs.request().cartAdd || (/\/cart\/add|add[-_]?to[-_]?cart|\/cart\/add-item|checkout\/cart\/add/i.test(u.pathname + u.search) && !/\.(js|css|svg|png|webp)$/i.test(u.pathname.replace(/\/cart\/add\.js$/, ''))))) added = true; for (const l of (rs.headers()['set-cookie'] || '').split('\n')) if (l) httpCookies.add(l.split('=')[0].trim()); } catch {} });
 
     // Every platform we know is here has sent this kind of event, so there is no need to keep waiting.
     const complete = (k) => {
       const all = new Set([...s.hits, ...s.loads].map((x) => x.p).filter((p) => /^(meta|gads|tiktok|ga4)$/.test(p)));
-      return all.size > 0 && [...all].every((p) => [...s.hits, ...calls].some((h) => h.p === p && h.step === step && h.k === k));
+      return all.size > 0 && [...all].every((p) => [...s.hits, ...calls].some((h) => h.p === p && h.step === step && (h.k === k || (k === 'page' && h.k === 'load'))));
     };
     // Google Analytics holds events for up to 5 seconds before it sends them, so a shorter wait would call them missing.
     const settle = async (min, max, k) => { const t = Date.now(); last = t; while (Date.now() - t < max) { alive(); await sleep(250); const n = Date.now(); if (k && n - t > 2500 && n - last > 1000 && complete(k)) return; if (n - t > min && n - last > 2000 && (n - net > 500 || n - t > min + 2500)) return; } };
@@ -106,6 +109,7 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
     if (s.banner.seen && opts.accept) { answered = true; s.banner.accepted = !!(await run(cookieBanner, true)); await settle(2500, 5000); }
     s.consentHeld = !!(await run(consentHeld));
     for (const l of (await run(connectedPixels)) || []) if (!s.loads.some((x) => x.p === l.p && x.id === l.id)) s.loads.push({ p: l.p, id: l.id });
+    for (const id of (await run(containers)) || []) if (!s.loads.some((x) => x.p === 'gtm' && x.id === id)) s.loads.push({ p: 'gtm', id });
     if (!s.banner.seen) { for (const h of s.hits) h.early = false; answered = true; }
 
     s.type = opts.type === 'store' || opts.type === 'lead' ? opts.type : opts.product || info.store ? 'store' : 'lead'; s.auto = opts.type !== 'store' && opts.type !== 'lead';
@@ -115,9 +119,10 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
     async function lead() {
       s.steps = { home: 'ok', contact: 'untested', phone: 'none', email: 'none', whatsapp: 'none', form: 'untested' };
       const kinds = ['phone', 'email', 'whatsapp']; let forms = 0;
-      const clicks = async (p) => { for (const k of kinds) if (p?.[k] && s.steps[k] === 'none') { step = k; if (await run(clickContact, k)) { s.steps[k] = 'ok'; const t = Date.now(); while (Date.now() - t < 6000 && !s.hits.some((h) => h.step === k && h.k !== 'page')) { alive(); await sleep(250); } await sleep(300); } } };
+      const clicks = async (p) => { if (opts.light) return; for (const k of kinds) if (p?.[k] && s.steps[k] === 'none') { step = k; if (await run(clickContact, k)) { s.steps[k] = 'ok'; const t = Date.now(); while (Date.now() - t < 6000 && !s.hits.some((h) => h.step === k && h.k !== 'page' && h.k !== 'load')) { alive(); await sleep(250); } await sleep(300); } } };
       const p = await run(contactPoints); forms = (p?.forms || 0) + (p?.frames || 0);
-      onStep('clicks'); await clicks(p);
+      if (opts.light) { s.light = true; for (const k of kinds) if (p?.[k]) { s.steps[k] = "untested"; s.notes[k] = "We don't click links on a site you compare with."; } }
+      else { onStep("clicks"); await clicks(p); }
       if (p?.contact) {
         onStep('contact'); const r = await go(p.contact, 'contact');
         if (r && r.status() < 400) { await settle(6000, 8500, 'page'); s.steps.contact = 'ok'; s.contactUrl = page.url(); const c = await run(contactPoints); forms += (c?.forms || 0) + (c?.frames || 0); await clicks(c); }
@@ -137,6 +142,7 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
       const pr = await go(purl, 'product');
       if (!pr || pr.status() >= 400) { s.notes.product = 'The product page did not open.'; return; }
       await settle(6200, 9000, 'product'); s.steps.product = 'ok';
+      if (opts.light) { s.light = true; s.notes.cart = s.notes.checkout = 'We only open public pages of a site you compare with.'; return; }
 
       onStep('cart');
       const before = await run(cartCount), known = typeof before === 'number';

@@ -80,10 +80,11 @@ export function parseRequest(url, body = '') {
     const data = Object.fromEntries((q.get('data') || '').split(';').map((s) => s.split('=')).filter((a) => a[0]).map(([k, v]) => [k, enc(v || '')]));
     const label = q.get('label') || '', name = q.get('en') || data.event;
     // A label can ride along on any event, so the event's own name always wins.
-    const ev = name && name !== 'gtag.config' ? name : label || (ads && ads[1] === 'conversion') ? 'conversion' : 'page_view', config = name === 'gtag.config';
+    // gtag.config only says that the tag started, so it is kept as a sign of life and never shown as an event.
+    const config = name === 'gtag.config', ev = name || (label || (ads && ads[1] === 'conversion') ? 'conversion' : 'page_view');
     const ids = data.ecomm_prodid || data.id || q.get('item') || '';
     out.hits.push(hit('gads', ccm ? q.get('tid') : 'AW-' + ads[3], ev, {
-      label, via: ccm ? 'ccm' : config ? 'config' : ads[1] || ads[2], items: has(ids), value: has(q.get('value')) && q.get('value') !== '0', currency: has(q.get('currency_code')), gcs: q.get('gcs') || '', gcd: q.get('gcd') || '',
+      ...(config ? { k: 'load' } : {}), label, via: ccm ? 'ccm' : ads[1] || ads[2], items: has(ids), value: has(q.get('value')) && q.get('value') !== '0', currency: has(q.get('currency_code')), gcs: q.get('gcs') || '', gcd: q.get('gcd') || '',
       ...clean({ label: short(label), item_ids: short(ids), value: num(q.get('value')), currency: short(q.get('currency_code')), gcs: short(q.get('gcs')), gcd: short(q.get('gcd')) }),
     }));
     return out;

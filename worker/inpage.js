@@ -18,6 +18,8 @@ export function connectedPixels() {
   }
   return out.filter((x) => x.id);
 }
+/** Google Tag Manager containers running here, however they were loaded. */
+export function containers() { return Object.keys(window.google_tag_manager || {}).filter((k) => /^GTM-[A-Z0-9]+$/.test(k)); }
 /** True while Shopify is holding marketing or analytics tags back because the visitor hasn't agreed yet. */
 export function consentHeld() { const c = window.Shopify?.customerPrivacy; try { return !!c && (c.marketingAllowed?.() === false || c.analyticsProcessingAllowed?.() === false); } catch { return false; } }
 export function cookieBanner(click) {

@@ -23,7 +23,10 @@ export function watchMetaCalls() {
   let now, seen; const ids = new Set(), plain = (v) => (v && typeof v === 'object' ? v : {});
   const note = (a) => {
     const [cmd] = a, single = /^trackSingle/.test(cmd), shop = cmd === 'trackShopify';
-    if (cmd === 'init') { ids.add(String(a[1])); return; }
+    if (cmd === 'init') {
+      ids.add(String(a[1])); // which matching fields the site filled in, by name only. The values stay in the page.
+      window.__signalAudit?.(JSON.stringify({ metaInit: String(a[1]).slice(0, 40), fields: Object.entries(plain(a[2])).filter(([k, v]) => v && /^(em|ph|fn|ln|ge|db|ct|st|zp|country|external_id)$/.test(k)).map(([k]) => k) })); return;
+    }
     if (!/^track(Single|Custom|SingleCustom|Shopify)?$/.test(cmd)) return;
     const i = single || shop ? 2 : 1, p = plain(a[i + 1]), o = plain(a[i + 2]);
     for (const id of single || shop ? [a[1]] : ids.size ? ids : ['']) window.__signalAudit?.(JSON.stringify({ meta: String(a[i]).slice(0, 60), id: String(id).slice(0, 40), eid: String(o.eventID || o.event_id || '').slice(0, 80), content_ids: p.content_ids ? JSON.stringify(p.content_ids).slice(0, 120) : p.contents ? JSON.stringify(p.contents).slice(0, 120) : '', content_type: String(p.content_type || '').slice(0, 30), value: p.value ?? null, currency: String(p.currency || '').slice(0, 8) }));

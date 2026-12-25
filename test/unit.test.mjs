@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseRequest, readGcd } from '../signal-audit/parse.js';
-import { audit } from '../signal-audit/audit.js';
+import { audit, gtmReport, lightView } from '../signal-audit/audit.js';
+import { readGtm, readMetaConfig } from '../signal-audit/gtm.js';
+import { enrich } from '../worker/enrich.js';
 
 const one = (u, b) => parseRequest(u, b).hits[0];
 test('Meta: multipart body', () => {
@@ -48,4 +50,38 @@ test('tags held back for cookie consent are never called missing', () => {
   assert.equal(a.score, null); assert.ok(!a.issues.some((i) => i.sev !== 'check' && i.sev !== 'minor'), JSON.stringify(a.issues.map((i) => i.title))); assert.ok(a.issues.some((i) => /waiting for cookie consent/.test(i.title)));
   assert.ok(!audit({ ...s, hits: [], loads: [] }).issues.some((i) => i.sev === 'critical'));
   assert.equal(typeof audit({ ...s, banner: { seen: true, accepted: true } }).score, 'number');
+});
+const gtmFile = (tags, rules, macros = []) => `// c\nvar data = {"resource": ${JSON.stringify({ version: '7', macros, tags, predicates: [], rules })},"runtime":[],"permissions":{"__cvt_1_2":{"inject_script":{"urls":["https:\\/\\/analytics.tiktok.com\\/i18n"]}}}};\nvar x="}";`;
+test('GTM: paused and untriggered tags are never counted as active', () => {
+  const g = readGtm(gtmFile([{ function: '__googtag', vtp_tagId: ['macro', 0] }, { function: '__paused', vtp_originalTagType: 'gaawe' }, { function: '__html', vtp_html: '<script>fbq("track","Lead")</script>' }, { function: '__cvt_1_2' }, { function: '__cl' }], [[['if', 0], ['add', 0, 3]]], [{ function: '__c', vtp_value: 'G-ABC1234' }]));
+  assert.deepEqual(g.tags.map((t) => [t.p, t.id, t.state]), [['ga4', 'G-ABC1234', 'live'], ['ga4', '', 'paused'], ['meta', '', 'idle'], ['tiktok', '', 'live']]);
+  const [c] = gtmReport(store({ gtm: [{ id: 'GTM-1', ...g }], hits: [hit('ga4', 'page', 'page_view', { id: 'G-ABC1234' }), hit('meta', 'page', 'PageView')] }));
+  assert.deepEqual([c.live, c.paused, c.idle], [2, 1, 1]); assert.deepEqual(c.rows.map((r) => r.status), ['Installed and fired', 'No trigger here, sent from elsewhere', 'Installed, not seen firing']);
+  assert.equal(readGtm('nonsense'), null);
+});
+test('Meta matching comes from the pixel settings file', () => {
+  const f = 'config.set("123", "automaticMatching", {"selectedMatchKeys":["em","ph"]});instance.optIn("123", "AutomaticMatching", true);';
+  assert.deepEqual(readMetaConfig(f, '123'), { on: true, keys: ['em', 'ph'] }); assert.equal(readMetaConfig(f, '999'), null); assert.equal(readMetaConfig('config.set("123", "x", {})', '123').on, false);
+  const card = (m) => audit(store({ hits: [hit('meta', 'page', 'PageView', { called: true })], metaMatch: m })).cards.find((c) => /matching/.test(c.title)).label;
+  assert.match(card([{ id: '123', on: true, keys: ['em'] }]), /is on/); assert.match(card([{ id: '123', on: false, keys: [] }]), /is off/); assert.equal(card([]), 'Not tested');
+});
+test('gtag.config is a sign of life, not a page view row', () => { const h = one('https://googleads.g.doubleclick.net/pagead/viewthroughconversion/5/?en=gtag.config'); assert.equal(h.k, 'load'); assert.equal(audit(store({ hits: [{ ...h, step: 'home', t: 1 }] })).grid.find((g) => g.p === 'gads').cells[0], 'seen'); });
+test('no Tag Manager on the site means no Tag Manager advice', () => {
+  const s = (loads) => audit(store({ type: 'lead', platform: '', steps: { home: 'ok', contact: 'ok', phone: 'none', email: 'ok', whatsapp: 'none', form: 'untested' }, loads, hits: [hit('ga4', 'page', 'page_view'), hit('ga4', 'page', 'page_view', { step: 'contact' })] })).issues.find((i) => /email link/.test(i.title));
+  const a = s([{ p: 'ga4', id: 'G-1' }]), b = s([{ p: 'gtm', id: 'GTM-1' }]);
+  assert.match(a.code, /gtag\('event', 'email_click'\)/); assert.doesNotMatch(a.todo.join(), /In Google Tag Manager/); assert.match(b.todo[0], /In Google Tag Manager \(GTM-1\)/); assert.equal(b.code, '');
+});
+test('sub-scores follow the issues of their own area', () => {
+  const r = audit(store({ hits: ['page', 'product', 'cart', 'checkout'].flatMap((k) => [hit('ga4', k, k), hit('meta', k, k, { eid: false })]), cookies: [{ name: '_ga', server: false, days: 400 }] })), sub = Object.fromEntries(r.subs.map((x) => [x.key, x.score]));
+  assert.deepEqual(sub, { ads: 94, analytics: 100, privacy: null, tech: 94 }); assert.equal(r.cookies[0].label, 'Cut to 7 days');
+});
+test('comparing uses only the pages opened on both sites', () => {
+  const r = audit(lightView(store({ hits: [hit('ga4', 'page', 'page_view'), hit('ga4', 'product', 'view_item'), hit('meta', 'page', 'PageView')] })));
+  assert.deepEqual(r.steps.map((x) => x[1]), ['home', 'product']); assert.ok(r.issues.some((i) => /product views/.test(i.title))); assert.ok(!r.issues.some((i) => /add-to-carts/.test(i.title)));
+});
+test('DNS: a tagging host is confirmed only when tracking used it', async () => {
+  const dns = { 'sgtm.a.com': [{ type: 5, data: 'x.stape.io.' }, { type: 1, data: '1.1.1.1' }], 'help.a.com': [{ type: 5, data: 'a.zendesk.com.' }] };
+  const get = async (u) => { const h = new URL(u); return new Response(h.hostname === 'cloudflare-dns.com' ? JSON.stringify({ Answer: dns[h.searchParams.get('name')] || [] }) : 'nothing'); };
+  const s = await enrich(store({ servers: [{ type: 'ga4', host: 'sgtm.a.com' }], subs: ['help.a.com', 'data.a.com'], loads: [{ p: 'gtm', id: 'GTM-1' }] }), get);
+  assert.deepEqual(s.dns.map((d) => [d.host, d.who]), [['sgtm.a.com', 'Stape']]); assert.equal(audit(s).routes[0].status, 'Confirmed'); assert.deepEqual(s.gtm, []); assert.ok(!('subs' in s));
 });
