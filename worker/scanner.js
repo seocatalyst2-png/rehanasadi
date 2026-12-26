@@ -1,11 +1,14 @@
 import puppeteer from '@cloudflare/puppeteer';
-import { parseRequest, baseDomain, kindOf } from '../signal-audit/parse.js';
-import { pageInfo, connectedPixels, containers, consentHeld, cookieBanner, findProduct, clickAdd, checkoutUrl, cartCount, pickOptions, contactPoints, clickContact } from './inpage.js';
+import { parseRequest, readResponse, unsent, baseDomain, kindOf } from '../signal-audit/parse.js';
+import { pageInfo, pageTimes, serverTools, connectedPixels, containers, consentHeld, cookieBanner, findProduct, clickAdd, checkoutUrl, cartCount, pickOptions, contactPoints, clickContact } from './inpage.js';
 import { watchBodies, watchDataLayer, watchMetaCalls } from './hooks.js';
+import { meter } from './meter.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COOKIES = /^(_ga($|_)|_gcl_|_fbp$|_fbc$|_ttp$|_tt_enable_cookie$|ttcsid|_pin_unauth$|_scid$|_uetsid$|_uetvid$|FPID$|FPLC$|FPAU$|_gid$)/;
 const SERVER_COOKIES = /^(FPID|FPLC|FPAU)$|stape/i;
+const BY_SERVER = /^_(ga|fbp|fbc)$/; // normally set by script, so one that comes with an answer from the site's own domain points to a server
+const LIKE_COLLECT = /^\/(g\/collect|mp\/collect|metrics|data|collect|tr)\/?$/;
 export class UserError extends Error {}
 export class LaunchError extends Error {} // no browser was opened, so nothing was used up
 
@@ -16,7 +19,7 @@ const pushKind = (name, ua) => (/^(product|cart|checkout)$/.test(ua) ? ua : (NAM
 
 export async function scan(binding, startUrl, opts, onStep, signal, debug = false) {
   const start = new URL(startUrl), t0 = Date.now(), used = () => Date.now() - t0;
-  const s = { site: start.hostname.replace(/^www\./, ''), url: start.href, startedAt: Date.now(), platform: '', type: 'store', steps: { home: 'untested', product: 'untested', cart: 'untested', checkout: 'untested', purchase: 'untested' }, notes: {}, hits: [], pushes: [], consent: [], loads: [], servers: [], subs: [], metaInit: [], cookies: [], banner: { seen: false, accepted: false }, blocked: 0, blockedPlatforms: [], remote: true };
+  const s = { site: start.hostname.replace(/^www\./, ''), url: start.href, startedAt: Date.now(), platform: '', type: 'store', steps: { home: 'untested', product: 'untested', cart: 'untested', checkout: 'untested', purchase: 'untested' }, notes: {}, hits: [], pushes: [], consent: [], loads: [], servers: [], subs: [], endpoints: [], metaInit: [], cookies: [], banner: { seen: false, accepted: false }, blocked: 0, blockedPlatforms: [], remote: true };
   if (debug) s.debug = [];
   let step = 'home', next = null, answered = false, last = Date.now(), net = Date.now(), added = false;
   const calls = []; // what the site asked Meta's tag to send
@@ -29,10 +32,14 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
     alive();
     const page = await browser.newPage(), httpCookies = new Set();
     page.setDefaultTimeout(15000); await page.setViewport({ width: 1280, height: 860 });
-    await page.setUserAgent((await browser.userAgent()) + ' SignalAudit/1.0');
+    const agent = await browser.userAgent(); s.headless = /Headless/.test(agent);
+    await page.setUserAgent(agent + ' SignalAudit/1.0');
+    let opened = 0; const server = (x) => { if (x && !s.servers.some((y) => y.host === x.host && y.type === x.type)) s.servers.push(x); };
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
+    const base0 = baseDomain(start.hostname), own = (h) => baseDomain(h) === base0;
     const record = (url, body, at = step, early = !answered, inPage = false) => {
       const r = parseRequest(url, body);
+      if (r.server && !['stape', 'elevar'].includes(r.server.type) && !own(r.server.host)) r.server = null; // only the site's own domain counts
       if (!r.hits.length && !r.loads.length && !r.server) return;
       if (r.hits.length) {
         const key = url + JSON.stringify(r.hits), i = inPage ? sent.indexOf(key) : -1;
@@ -64,25 +71,40 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
     await page.evaluateOnNewDocument(watchBodies); await page.evaluateOnNewDocument(watchDataLayer); await page.evaluateOnNewDocument(watchMetaCalls);
     // Web workers run pixels too (Shopify's do). Put the body watcher in before their code starts.
     const watchWorkers = (session) => session.on('sessionattached', (c) => {
-      watchWorkers(c);
+      watchWorkers(c); weigh.listen(c);
       const quiet = () => {}; // frames have their own watcher already; this only takes effect where none is present
       c.send('Runtime.addBinding', { name: '__signalAuditWorker' }).catch(quiet);
-      c.send('Runtime.evaluate', { expression: `if (typeof WorkerGlobalScope !== 'undefined') { globalThis.__signalAudit = globalThis.__signalAuditWorker; (${watchBodies})(); }` }).catch(quiet);
+      c.send('Runtime.evaluate', { expression: `if (typeof WorkerGlobalScope !== 'undefined') { globalThis.__signalAudit = globalThis.__signalAuditWorker; (${watchBodies})(); true; }`, returnByValue: true }).then((r) => {
+        if (r?.result?.value !== true) return;
+        // A worker's requests can miss the page's own list. They are read here too, and a copy we already have is dropped.
+        c.on('Network.requestWillBeSent', (e) => { const at = step, early = !answered; setTimeout(() => record(e.request.url, e.request.postData || '', at, early, true), 400); });
+        c.send('Network.enable').catch(quiet);
+      }).catch(quiet);
       c.on('Runtime.bindingCalled', (e) => { if (e.name === '__signalAuditWorker') heard(e.payload); });
     });
-    const base0 = baseDomain(start.hostname);
-    watchWorkers(await clientOf(page));
+    const client = await clientOf(page), weigh = meter();
+    watchWorkers(client); weigh.listen(client);
     page.on('request', (rq) => {
       net = Date.now(); if (rq.redirectChain().length) return;
       const body = rq.postData() || '';
       if (/cartLinesAdd|cartCreate/.test(body)) rq.cartAdd = true;
       if (/^(script|xhr|fetch|ping|other)$/.test(rq.resourceType()) && s.subs.length < 20) { try { const h = new URL(rq.url()).hostname; if (h !== start.hostname && baseDomain(h) === base0 && !/^(www|cdn\d*|static|assets?|images?|img|media|shop|store|checkout|account|m)\./.test(h) && h !== base0 && !s.subs.includes(h)) s.subs.push(h); } catch {} }
       if (debug && s.debug.length < 1500 && !/^(data|blob):|\.(png|jpe?g|webp|svg|woff2?|css|gif)(\?|$)/.test(rq.url())) { const u = new URL(rq.url()); s.debug.push({ step, m: rq.method(), u: u.hostname + u.pathname, q: [...u.searchParams.keys()].join(',').slice(0, 300), ev: u.searchParams.get('ev') || u.searchParams.get('en') || '', post: rq.hasPostData?.() || !!body, body: body.replace(/[\w.+-]+@[\w.-]+/g, '').slice(0, 1500) }); }
+      const collects = LIKE_COLLECT.test(new URL(rq.url(), start).pathname);
+      if (collects && own(new URL(rq.url()).hostname) && rq.resourceType() !== 'document' && s.endpoints.length < 10) { const u = new URL(rq.url()), e = u.hostname + u.pathname; if (!s.endpoints.includes(e)) s.endpoints.push(e); }
+      // Large or streamed bodies are left out of the event itself, so ask the browser for them.
+      if (!body && rq.hasPostData?.() && /\/(tr|g\/collect|collect|metrics|data)\/?$/.test(new URL(rq.url()).pathname) && rq.fetchPostData) { const at = step, early = !answered; rq.fetchPostData().catch(() => '').then((b) => record(rq.url(), b || '', at, early)); return; }
+      const cfg = /^https:\/\/connect\.facebook\.net\/signals\/config\/\d+\?(?:.*&)?v=([\d.]+)/.exec(rq.url()); if (cfg) s.metaVersion = cfg[1]; // its settings differ by version
       record(rq.url(), body);
     });
     // An event belongs to the page that sent it, so the step changes when the new page takes over, not when we ask for it.
     page.on('framenavigated', (f) => { if (next && f === page.mainFrame()) { step = next; next = null; } });
-    page.on('response', (rs) => { try { if (baseDomain(new URL(rs.url()).hostname) !== base0) return; const u = new URL(rs.url()); if (rs.status() < 400 && (rs.request().cartAdd || (/\/cart\/add|add[-_]?to[-_]?cart|\/cart\/add-item|checkout\/cart\/add/i.test(u.pathname + u.search) && !/\.(js|css|svg|png|webp)$/i.test(u.pathname.replace(/\/cart\/add\.js$/, ''))))) added = true; for (const l of (rs.headers()['set-cookie'] || '').split('\n')) if (l) httpCookies.add(l.split('=')[0].trim()); } catch {} });
+    page.on('response', (rs) => { try { if (baseDomain(new URL(rs.url()).hostname) !== base0) return; const u = new URL(rs.url()); if (rs.status() < 400 && (rs.request().cartAdd || (/\/cart\/add|add[-_]?to[-_]?cart|\/cart\/add-item|checkout\/cart\/add/i.test(u.pathname + u.search) && !/\.(js|css|svg|png|webp)$/i.test(u.pathname.replace(/\/cart\/add\.js$/, ''))))) added = true; for (const l of (rs.headers()['set-cookie'] || '').split('\n')) if (l) httpCookies.add(l.split('=')[0].trim());
+      const kind = rs.request().resourceType(), aside = u.hostname !== start.hostname && s.subs.includes(u.hostname);
+      if (kind !== 'document') server(readResponse(rs.url(), rs.headers()));
+      // Only scripts that could be a renamed Tag Manager file are opened: those on a side domain, and a few on the site itself.
+      if (kind === 'script' && rs.status() < 400 && opened < 12 && (aside || /[?&](id|st|l)=/.test(u.search) || /^\/[\w-]{1,24}(\/[\w-]{1,24})?\.js$/.test(u.pathname))) { opened++; rs.text().then((t) => server(readResponse(rs.url(), {}, t))).catch(() => {}); }
+    } catch {} });
 
     // Every platform we know is here has sent this kind of event, so there is no need to keep waiting.
     const complete = (k) => {
@@ -107,6 +129,8 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
     const home = new URL(page.url()); s.site = home.hostname.replace(/^www\./, ''); s.url = home.origin + home.pathname; s.steps.home = 'ok';
     s.banner.seen = !!(await run(cookieBanner, false));
     if (s.banner.seen && opts.accept) { answered = true; s.banner.accepted = !!(await run(cookieBanner, true)); await settle(2500, 5000); }
+    s.speed = { ...((await run(pageTimes)) || {}), ...weigh.total(start.hostname, s.servers.filter((x) => own(x.host) && x.type !== 'cookie').map((x) => x.host)) };
+    for (const t of (await run(serverTools)) || []) server({ type: t, host: s.site });
     s.consentHeld = !!(await run(consentHeld));
     for (const l of (await run(connectedPixels)) || []) if (!s.loads.some((x) => x.p === l.p && x.id === l.id)) s.loads.push({ p: l.p, id: l.id });
     for (const id of (await run(containers)) || []) if (!s.loads.some((x) => x.p === 'gtm' && x.id === id)) s.loads.push({ p: 'gtm', id });
@@ -171,13 +195,15 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
     }
 
     onStep('report'); await sleep(500);
-    if (!s.hits.some((h) => h.p === 'meta') && s.loads.some((l) => l.p === 'meta')) s.hits.push(...calls.map((c) => ({ ...c, early: c.early && s.banner.seen })));
+    // A real request always wins. What the site asked for is only listed where no request for it left the browser.
+    if (s.loads.some((l) => l.p === 'meta') || s.hits.some((h) => h.p === 'meta')) s.hits.push(...unsent(s.hits, calls).map((c) => ({ ...c, early: c.early && s.banner.seen })));
     if (debug) s.calls = calls;
     const base = baseDomain(home.hostname);
     for (const c of await page.browserContext().cookies()) {
       const d = c.domain.replace(/^\./, ''); if (d !== base && !d.endsWith('.' + base)) continue;
       if (!COOKIES.test(c.name) && !SERVER_COOKIES.test(c.name)) continue;
       if (SERVER_COOKIES.test(c.name) && !s.servers.some((x) => x.type === 'cookie')) s.servers.push({ type: 'cookie', host: c.name });
+      if (BY_SERVER.test(c.name) && (c.httpOnly || httpCookies.has(c.name))) server({ type: 'cookie', host: c.name });
       if (s.cookies.some((x) => x.name === c.name)) continue;
       s.cookies.push({ name: c.name, server: c.httpOnly || httpCookies.has(c.name), days: c.expires > 0 ? Math.round((c.expires - Date.now() / 1000) / 86400) : 0 });
     }

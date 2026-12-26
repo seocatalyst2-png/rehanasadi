@@ -1,16 +1,17 @@
 // npm test: checks the parser and the scoring without opening a browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRequest, readGcd } from '../signal-audit/parse.js';
-import { audit, gtmReport, lightView } from '../signal-audit/audit.js';
+import { parseRequest, readGcd, readResponse, unsent, vendorOf } from '../signal-audit/parse.js';
+import { audit, gtmReport, lightView, serverSide } from '../signal-audit/audit.js';
 import { readGtm, readMetaConfig } from '../signal-audit/gtm.js';
-import { enrich } from '../worker/enrich.js';
+import { enrich, lookUp, COMMON } from '../worker/enrich.js';
+import { sum } from '../worker/meter.js';
 
 const one = (u, b) => parseRequest(u, b).hits[0];
 test('Meta: multipart body', () => {
   const b = ['id', '9', 'ev', 'AddToCart', 'cd[content_ids]', '["A"]', 'eid', 'x', 'udff[em]', 'secret'].reduce((o, v, i, a) => (i % 2 ? o : o + `--B\r\nContent-Disposition: form-data; name="${v}"\r\n\r\n${a[i + 1]}\r\n`), '') + '--B--\r\n';
   const h = one('https://www.facebook.com/tr/', b);
-  assert.equal(h.ev, 'AddToCart'); assert.equal(h.id, '9'); assert.ok(h.items && h.eid && h.match); assert.equal(h.d.matching, 'em'); assert.ok(!JSON.stringify(h).includes('secret'));
+  assert.equal(h.ev, 'AddToCart'); assert.equal(h.id, '9'); assert.ok(h.items && h.eid && h.match); assert.equal(h.d.automatic_matching, 'em'); assert.equal(h.d.manual_matching, undefined); assert.ok(!JSON.stringify(h).includes('secret'));
 });
 test('Google Ads: ccm/collect, and a label never hides the event name', () => {
   assert.deepEqual([one('https://pagead2.googlesyndication.com/ccm/collect?tid=AW-1&en=page_view')].map((h) => [h.p, h.id, h.k]), [['gads', 'AW-1', 'page']]);
@@ -61,7 +62,7 @@ test('GTM: paused and untriggered tags are never counted as active', () => {
 });
 test('Meta matching comes from the pixel settings file', () => {
   const f = 'config.set("123", "automaticMatching", {"selectedMatchKeys":["em","ph"]});instance.optIn("123", "AutomaticMatching", true);';
-  assert.deepEqual(readMetaConfig(f, '123'), { on: true, keys: ['em', 'ph'] }); assert.equal(readMetaConfig(f, '999'), null); assert.equal(readMetaConfig('config.set("123", "x", {})', '123').on, false);
+  assert.deepEqual(readMetaConfig(f, '123'), { on: true, keys: ['em', 'ph'], botFilter: false, gateways: [] }); assert.equal(readMetaConfig(f, '999'), null); assert.equal(readMetaConfig('config.set("123", "x", {})', '123').on, false);
   const card = (m) => audit(store({ hits: [hit('meta', 'page', 'PageView', { called: true })], metaMatch: m })).cards.find((c) => /matching/.test(c.title)).label;
   assert.match(card([{ id: '123', on: true, keys: ['em'] }]), /is on/); assert.match(card([{ id: '123', on: false, keys: [] }]), /is off/); assert.equal(card([]), 'Not tested');
 });
@@ -80,8 +81,87 @@ test('comparing uses only the pages opened on both sites', () => {
   assert.deepEqual(r.steps.map((x) => x[1]), ['home', 'product']); assert.ok(r.issues.some((i) => /product views/.test(i.title))); assert.ok(!r.issues.some((i) => /add-to-carts/.test(i.title)));
 });
 test('DNS: a tagging host is confirmed only when tracking used it', async () => {
-  const dns = { 'sgtm.a.com': [{ type: 5, data: 'x.stape.io.' }, { type: 1, data: '1.1.1.1' }], 'help.a.com': [{ type: 5, data: 'a.zendesk.com.' }] };
+  const dns = { 'sgtm.a.com': [{ name: 'sgtm.a.com', type: 5, data: 'x.stape.io.' }, { type: 1, data: '1.1.1.1' }], 'help.a.com': [{ name: 'help.a.com', type: 5, data: 'a.zendesk.com.' }] };
   const get = async (u) => { const h = new URL(u); return new Response(h.hostname === 'cloudflare-dns.com' ? JSON.stringify({ Answer: dns[h.searchParams.get('name')] || [] }) : 'nothing'); };
   const s = await enrich(store({ servers: [{ type: 'ga4', host: 'sgtm.a.com' }], subs: ['help.a.com', 'data.a.com'], loads: [{ p: 'gtm', id: 'GTM-1' }] }), get);
   assert.deepEqual(s.dns.map((d) => [d.host, d.who]), [['sgtm.a.com', 'Stape']]); assert.equal(audit(s).routes[0].status, 'Confirmed'); assert.deepEqual(s.gtm, []); assert.ok(!('subs' in s));
+});
+
+// ---- v4 ----
+test('Meta /tr: image, form post and gateway requests, with manual and automatic fields kept apart', () => {
+  const get = one('https://www.facebook.com/tr/?id=1654768898112506&ev=PageView&eid=e9&ud[em]=aaaa1111&ud[external_id]=bbbb2222&udff[ph]=cccc3333');
+  assert.equal(get.ev, 'PageView'); assert.ok(!get.called && !get.own); assert.equal(get.d.event_id, 'e9'); assert.equal(get.d.manual_matching, 'em, external_id'); assert.equal(get.d.automatic_matching, 'ph');
+  assert.doesNotMatch(JSON.stringify(get), /aaaa1111|bbbb2222|cccc3333/);
+  const post = one('https://www.facebook.com/tr/', 'id=1&ev=ViewContent&ud%5Bfn%5D=x&ud%5Bzp%5D=y&cd%5Bvalue%5D=5'); assert.equal(post.d.manual_matching, 'fn, zp'); assert.equal(post.d.value, 5);
+  const gate = parseRequest('https://capi.shop.com/tr/?id=1654768898112506&ev=AddToCart'); assert.equal(gate.hits[0].own, true); assert.deepEqual(gate.server, { type: 'meta', host: 'capi.shop.com' });
+  assert.equal(parseRequest('https://shop.com/tr/?id=turkish').hits.length, 0);
+});
+test('Meta: "triggered" is only for events that never left the browser', () => {
+  const call = (ev, step, x = {}) => ({ p: 'meta', id: '1', ev, k: 'page', called: true, step, d: {}, ...x }), real = (ev, step, x = {}) => ({ p: 'meta', id: '1', ev, k: 'page', step, d: {}, ...x });
+  assert.deepEqual(unsent([real('PageView', 'home')], [call('PageView', 'home'), call('ViewContent', 'product')]).map((c) => c.ev), ['ViewContent']);
+  assert.equal(unsent([real('PageView', 'home')], [call('PageView', 'product')]).length, 1);
+  assert.equal(unsent([real('PageView', 'home', { id: '2' })], [call('PageView', 'home')]).length, 1);
+  assert.equal(unsent([real('AddToCart', 'checkout', { d: { event_id: 'e' } })], [call('AddToCart', 'cart', { d: { event_id: 'e' } })]).length, 0);
+  const a = (botFilter) => audit(store({ hits: [hit('meta', 'page', 'PageView', { called: true })], metaMatch: [{ id: '123', on: true, keys: ['em'], botFilter, gateways: [] }] })).issues.find((i) => /Meta receives/.test(i.title)).why;
+  assert.match(a(true), /pixel 123 have Meta's bot filter/); assert.doesNotMatch(a(false), /bot filter/);
+  assert.ok(!audit(store({ hits: [hit('meta', 'page', 'PageView')] })).issues.some((i) => /Meta receives|never left/.test(i.title)));
+});
+test('Meta settings file: bot filter and gateway servers', () => {
+  const f = 'config.set("123", "openbridge", {"endpoints":[{"targetDomain":"","endpoint":"https:\\/\\/capig.shop.com\\/"}]});instance.optIn("123","OpenBridge",true);instance.optIn("123", "BotBlocking", true);';
+  const m = readMetaConfig(f, '123'); assert.equal(m.botFilter, true); assert.deepEqual(m.gateways, ['capig.shop.com']);
+});
+test('advanced matching: automatic and manual are listed apart, with what is missing', () => {
+  const rows = (x) => audit(store({ loads: [{ p: 'meta', id: '123' }], ...x })).matchRows;
+  const [auto, man] = rows({ metaMatch: [{ id: '123', on: true, keys: ['em', 'ph'] }], metaInit: [{ id: '123', fields: ['external_id'] }], hits: [hit('meta', 'page', 'PageView', { d: { manual_matching: 'em, country' } })] });
+  assert.deepEqual([auto.status, auto.have], ['On', ['email', 'phone']]); assert.ok(auto.lack.includes('city'));
+  assert.deepEqual([man.status, man.have], ['Detected', ['customer ID', 'email', 'country']]); assert.ok(man.lack.includes('phone') && !man.lack.includes('email'));
+  assert.equal(rows({ metaMatch: [{ id: '123', on: false, keys: [] }] })[1].status, 'None passed'); assert.deepEqual(audit(store()).matchRows, []);
+});
+test('server-side requests: sGTM on any path, Stape, Zaraz, Snowplow, Elevar', () => {
+  const type = (u, b) => parseRequest(u, b).server?.type;
+  assert.equal(type('https://sgtm.shop.com/g/collect?v=2&tid=G-ABC1234&en=page_view'), 'ga4');
+  for (const p of ['metrics', 'data']) { const r = parseRequest(`https://www.shop.com/${p}?v=2&tid=G-ABC1234`, 'en=view_item&pr1=idA1'); assert.equal(r.server.type, 'ga4'); assert.equal(r.hits[0].own, true); assert.equal(r.hits[0].k, 'product'); }
+  assert.equal(type('https://www.shop.com/metrics', '{"cpu":1}'), undefined);
+  assert.equal(type('https://region1.google-analytics.com/g/collect?v=2&tid=G-ABC1234&en=page_view'), undefined);
+  assert.equal(type('https://eu.stape.io/x.js'), 'stape'); assert.equal(type('https://shop.com/cdn-cgi/zaraz/s.js?z=1'), 'zaraz'); assert.equal(type('https://sp.shop.com/com.snowplowanalytics.snowplow/tp2', '{}'), 'snowplow');
+  assert.equal(type('https://sgtm.shop.com/mp/collect?measurement_id=G-1'), 'mp'); assert.equal(type('https://shopify-gtm-suite.getelevar.com/shops/a/events.js'), 'elevar'); assert.equal(type('https://sgtm.shop.com/gtm.js?id=GTM-AB12'), 'gtm');
+});
+test('server-side answers: Stape headers and renamed Tag Manager files', () => {
+  const gtm = 'var data = {\n"resource": {\n  "version":"12",\n}};window.google_tag_manager=1';
+  assert.deepEqual(readResponse('https://load.shop.com/abcdwxyz.js?st=AB12', {}, gtm), { type: 'gtm', host: 'load.shop.com' });
+  assert.equal(readResponse('https://sst.shop.com/x', { 'x-stape-cache': 'HIT' }).type, 'stape'); assert.equal(readResponse('https://shop.com/app.js', { server: 'cloudflare' }, 'let a=1'), null);
+});
+test('server-side verdict: proof, installed tool, DNS only, nothing', () => {
+  const v = (x) => serverSide(store(x));
+  assert.equal(v({ servers: [{ type: 'cookie', host: 'FPID' }] }).level, 'strong'); assert.equal(v({ servers: [{ type: 'zaraz', host: 'a.com' }] }).level, 'tool'); assert.equal(v({ servers: [{ type: 'capig', host: 'capig.a.com' }] }).level, 'strong');
+  assert.equal(v({ dns: [{ host: 'sst.a.com', cname: ['x.stape.net'], who: 'Stape', tagging: true, used: false }] }).level, 'dns'); assert.equal(v({ dns: [{ host: 'data.a.com', cname: ['ghs.googlehosted.com'], who: 'Google Cloud', tagging: true, used: false }] }).level, 'none');
+  assert.match(v({ probes: 13 }).text, /13 common subdomain names/);
+});
+const doh = (dns) => async (u) => { const h = new URL(u); return new Response(h.hostname === 'cloudflare-dns.com' ? JSON.stringify({ Answer: (typeof dns === 'function' ? dns : (n) => dns[n])(h.searchParams.get('name')) || [] }) : 'nothing'); };
+test('DNS: aliases are followed in order, whatever order they arrive in', async () => {
+  const r = await lookUp('sgtm.a.com', doh({ 'sgtm.a.com': [{ name: 'b.stape.net.', type: 5, data: 'c.example.net.' }, { name: 'c.example.net', type: 1, data: '1.1.1.1' }, { name: 'sgtm.a.com', type: 5, data: 'b.stape.net.' }] }));
+  assert.deepEqual(r.cname, ['b.stape.net', 'c.example.net']); assert.equal(r.who, 'Stape');
+});
+test('DNS: common names are tried, and a domain that answers to everything proves nothing', async () => {
+  const s = await enrich(store({ subs: [] }), doh({ 'sst.a.com': [{ name: 'sst.a.com', type: 5, data: 'x.stape.net' }, { type: 1, data: '1.1.1.1' }], 'm.a.com': [{ type: 1, data: '2.2.2.2' }], 'metrics.a.com': [{ type: 1, data: '3.3.3.3' }] }));
+  assert.equal(s.probes, COMMON.length); assert.deepEqual(s.dns.map((d) => [d.host, d.who, d.used]), [['sst.a.com', 'Stape', false], ['metrics.a.com', '', false]]); assert.deepEqual(audit(s).routes.map((r) => r.status), ['Points to a tagging service', 'Name only']);
+  assert.deepEqual((await enrich(store({ subs: [] }), doh(() => [{ type: 1, data: '9.9.9.9' }]))).dns, []);
+});
+test('tag weight: only tracking counts, each request once', () => {
+  const q = (url, bytes, ms, from = 1, script = true) => ({ url, bytes, ms, from, script });
+  const t = sum([q('https://www.googletagmanager.com/gtm.js?id=GTM-1', 102400, 300), q('https://www.googletagmanager.com/gtm.js?id=GTM-1', 102400, 300), q('https://connect.facebook.net/en_US/fbevents.js', 51200, 900), q('https://a.com/app.js', 999999, 10), q('https://www.google-analytics.com/g/collect', 0, 50, 2, false), q('https://sgtm.a.com/x.js', 10240, 80)], 'a.com', ['sgtm.a.com']);
+  assert.deepEqual([t.requests, t.scripts, t.kb], [4, 3, 160]); assert.equal(t.top[0].who, 'Google Tag Manager'); assert.equal(t.slowest.who, 'Meta'); assert.equal(t.top[0].file, 'www.googletagmanager.com/gtm.js (GTM-1)');
+  assert.equal(vendorOf('https://www.google.com/recaptcha/api.js'), ''); assert.equal(vendorOf('https://fonts.googleapis.com/css'), '');
+  const s = audit(store({ speed: { dcl: 800, load: 5000, ...t, scripts: 25 } })).speed; assert.equal(s.label, 'Heavy'); assert.equal(s.rows.find((r) => r.k === 'load').tone, 'bad'); assert.equal(audit(store()).speed, null);
+});
+test('exposure is built from what was seen, and never touches the score', () => {
+  const hits = ['page', 'product', 'cart', 'checkout'].map((k) => hit('ga4', k, { page: 'page_view', product: 'view_item', cart: 'add_to_cart', checkout: 'begin_checkout' }[k])), js = [{ name: '_ga', server: false, days: 400 }];
+  const high = audit(store({ hits, cookies: js, consent: [] })), low = audit(store({ hits: hits.map((h) => ({ ...h, own: true })), servers: [{ type: 'ga4', host: 'sgtm.a.com' }], cookies: [{ name: 'FPID', server: true, days: 400 }], consent: ['ad_storage', 'analytics_storage', 'ad_user_data', 'ad_personalization'].map((k) => ({ cmd: 'default', values: { [k]: 'denied' } })) }));
+  assert.equal(high.exposure.level, 'High'); assert.equal(low.exposure.level, 'Low'); assert.match(low.exposure.factors[0].text, /4 of 4/); assert.equal(audit(store({ cookies: js })).exposure, null);
+  assert.equal(audit(store({ hits, speed: { scripts: 99, kb: 9999, load: 99999, requests: 999, top: [], slowest: null } })).score, audit(store({ hits })).score);
+});
+test('purchase sits apart: no column, no penalty, its own checklist', () => {
+  const r = audit(store({ loads: [{ p: 'gtm', id: 'GTM-1' }], gtm: [{ id: 'GTM-1', version: '1', tags: [{ p: 'ga4', type: 'x', id: '', ev: 'purchase', state: 'live', n: 1 }] }], hits: ['page', 'product', 'cart', 'checkout'].flatMap((k) => [hit('ga4', k, k), hit('meta', k, k)]) }));
+  assert.ok(!r.steps.some((x) => x[1] === 'purchase')); assert.equal(r.testable, 4); assert.equal(r.score, 100); assert.ok(!r.issues.some((i) => /purchase/i.test(i.title)));
+  assert.match(r.purchase.todo[0], /GTM-1/); assert.deepEqual(r.purchase.tags, ['Google Analytics']); assert.equal(audit(store({ type: 'lead', steps: { home: 'ok' } })).purchase, null);
 });

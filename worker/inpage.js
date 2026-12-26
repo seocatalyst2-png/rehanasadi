@@ -18,6 +18,16 @@ export function connectedPixels() {
   }
   return out.filter((x) => x.id);
 }
+/** How long this page took to load, in milliseconds, from the browser's own clock. */
+export function pageTimes() {
+  const n = performance.getEntriesByType('navigation')[0]; if (!n) return null;
+  const ms = (v) => (v > 0 ? Math.round(v) : null);
+  return { dcl: ms(n.domContentLoadedEventEnd), load: ms(n.loadEventEnd) };
+}
+/** Server-side tracking tools that leave a name in the page. */
+export function serverTools() {
+  return [window.zaraz && 'zaraz', (window.ElevarDataLayer || window.ElevarGtmSuite || window.ElevarInvalidateContext) && 'elevar'].filter(Boolean);
+}
 /** Google Tag Manager containers running here, however they were loaded. */
 export function containers() { return Object.keys(window.google_tag_manager || {}).filter((k) => /^GTM-[A-Z0-9]+$/.test(k)); }
 /** True while Shopify is holding marketing or analytics tags back because the visitor hasn't agreed yet. */

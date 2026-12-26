@@ -1,7 +1,7 @@
 // Turns a finished scan into a score, a list of issues and the report's tables. Pure functions, no browser access.
 import { PLATFORMS, readGcd } from './parse.js';
 export const COST = { critical: 25, warning: 10, minor: 3, check: 0 };
-const STORE = [['page', 'home', 'Home'], ['product', 'product', 'Product'], ['cart', 'cart', 'Add to cart'], ['checkout', 'checkout', 'Checkout'], ['purchase', 'purchase', 'Purchase']];
+const STORE = [['page', 'home', 'Home'], ['product', 'product', 'Product'], ['cart', 'cart', 'Add to cart'], ['checkout', 'checkout', 'Checkout']]; // purchase is never tested, so it has its own section and no part in the score
 const LIGHT = { store: ['home', 'product'], lead: ['home', 'contact'] }; // what we open on a site someone compares with
 const LEAD = [['page', 'home', 'Home'], ['page', 'contact', 'Contact page'], ['click', 'phone', 'Phone click'], ['click', 'email', 'Email click'], ['click', 'whatsapp', 'WhatsApp click'], ['form', 'form', 'Form sent']];
 const NAMES = {
@@ -101,6 +101,56 @@ export function consentMode(s) {
 // gcs is G1 followed by ads and analytics storage. 0 means denied, so the request sets and reads no cookies.
 function isDenied(h) { const m = /^G1([01])([01])/.exec(h.gcs || ''); return !!m && (h.p === 'gads' ? m[1] : m[2]) === '0'; }
 
+// ---- signs of server-side tracking ----
+const SIGN = { cookie: 'Cookie set by your server', stape: 'Stape', gtm: 'Google Tag Manager from your own domain', ga4: 'Analytics events to your own domain', meta: 'Meta events to your own domain', mp: 'Analytics server endpoint', snowplow: 'Snowplow collector', capig: 'Conversions API Gateway in the Meta pixel settings', zaraz: 'Cloudflare Zaraz', elevar: 'Elevar' };
+export const signName = (t) => SIGN[t] || 'Own-domain Analytics';
+/** strong: event traffic or a server cookie was seen. tool: the tool is installed, but its server events can't be seen from a browser. dns: only a DNS record points to it. */
+export function serverSide(s) {
+  const strong = s.servers.filter((x) => /^(cookie|stape|gtm|ga4|meta|mp|snowplow|capig)$/.test(x.type)), tool = s.servers.filter((x) => /^(zaraz|elevar)$/.test(x.type));
+  const dns = (s.dns || []).filter((d) => d.tagging && !d.used && d.who !== 'Google Cloud'), own = s.servers.filter((x) => /^(ga4|meta|gtm)$/.test(x.type)).map((x) => x.host);
+  const text = [...strong, ...tool].map((x) => `${signName(x.type)} (${x.host})`).join(', '), extra = dns.length ? ` DNS also points ${dns.map((d) => `${d.host} to ${d.who}`).join(', ')}, but no tracking used it in this scan.` : '';
+  const shop = s.platform === 'Shopify' && s.loads.some((l) => l.p === 'meta') ? ' Shopify\'s Meta app can also send server events, depending on its data-sharing setting. That doesn\'t show from outside.' : '';
+  if (strong.length || tool.length) return { level: strong.length ? 'strong' : 'tool', strong, tool, dns, own: uniq(own), label: strong.length ? 'Signs found' : 'Server-side tool installed', tone: 'good', text: `${text}.${strong.length ? '' : ' Whether it sends server events shows only in its own settings.'}${extra}` };
+  if (dns.length) return { level: 'dns', strong, tool, dns, own: [], label: 'Set up in DNS, not seen in use', tone: '', text: extra.trim().replace('DNS also', 'DNS') };
+  return { level: 'none', strong, tool, dns, own: [], label: 'Browser only, from what we see', tone: '', text: `No own tagging domain, Stape, Zaraz, Elevar or server cookie.${s.probes ? ` We also checked ${s.probes} common subdomain names in DNS.` : ''} A direct connection, such as Meta Conversions API, leaves no trace here.${shop}` };
+}
+
+// ---- what the tags weigh, and what browsers may block. Neither changes the score. ----
+export const WEIGHT = { scripts: [10, 20], kb: [300, 800], load: [2500, 4000], requests: [40, 80] };
+export function speedOf(s) {
+  const v = s.speed; if (!v) return null;
+  const at = (k, n) => (typeof n !== 'number' ? '' : n <= WEIGHT[k][0] ? 'good' : n <= WEIGHT[k][1] ? 'warn' : 'bad'), order = ['', 'good', 'warn', 'bad'];
+  const rows = [['scripts', 'Tracking scripts', v.scripts, ''], ['kb', 'Tracking script size', v.kb, ' KB'], ['requests', 'Tracking requests', v.requests, ''], ['load', 'Page load time', v.load, ' ms']].map(([k, title, n, unit]) => ({ k, title, n: n ?? null, unit, tone: at(k, n), limit: WEIGHT[k] }));
+  const worst = Math.max(...rows.filter((r) => r.k === 'scripts' || r.k === 'kb').map((r) => order.indexOf(r.tone)));
+  return { ...v, rows, tone: order[worst], label: v.scripts ? ['', 'Light', 'Moderate', 'Heavy'][worst] : 'No tracking scripts seen' };
+}
+export function exposure(s, server, cm, cookies) {
+  const events = s.hits.filter((h) => h.k !== 'load' && h.via !== 'config'), direct = events.filter((h) => !h.own).length, capped = cookies.filter((c) => c.risk), out = [];
+  if (!events.length) return null; // nothing to base an estimate on
+  const vendors = uniq(events.filter((h) => !h.own).map((h) => name(h.p)));
+  out.push(direct === events.length ? { hit: 2, title: 'Every event goes straight to the ad platforms', text: `All ${events.length} recorded events were addressed to ${list(vendors)}. Common ad blockers stop requests to these addresses.` }
+    : { hit: direct ? 1 : 0, title: direct ? 'Some events use your own domain' : 'Events use your own domain', text: `${events.length - direct} of ${events.length} recorded events went through ${server.own.join(', ') || 'your own domain'}. Ad blockers stop fewer of these, but not none.` });
+  out.push(capped.length ? { hit: 1, title: `${capped.length} of ${cookies.length} tracking cookies are set by JavaScript`, text: `Safari can delete these after 7 days: ${capped.map((c) => c.name).join(', ')}.` }
+    : { hit: 0, title: cookies.length ? 'No cookie falls under Safari\'s 7-day limit' : 'No tracking cookies seen', text: cookies.length ? 'They are set by a server or already expire within 7 days.' : 'There was nothing for Safari to shorten in this scan.' });
+  if (cm.status !== 'none') out.push(cm.status === 'v2' ? { hit: 0, title: 'Consent Mode v2 is set up', text: 'Google can model part of what is lost when a visitor declines cookies.' } : { hit: 1, title: cm.status === 'v1' ? 'Consent Mode has no v2 signals' : 'Consent Mode is not set up', text: 'Google gets no complete consent signal, so it can\'t model visitors in Europe who decline.' });
+  if (server.level !== 'none') out.push({ hit: 0, title: server.level === 'strong' ? 'Signs of server-side tracking' : server.label, text: server.text });
+  const n = out.reduce((a, x) => a + x.hit, 0);
+  return { factors: out, level: n >= 4 ? 'High' : n >= 2 ? 'Medium' : 'Low', tone: n >= 4 ? 'bad' : n >= 2 ? 'warn' : 'good' };
+}
+
+// ---- the one step we never do ----
+function purchase(s, found) {
+  if (s.type === 'lead') return null;
+  const gtm = uniq(s.loads.filter((l) => l.p === 'gtm').map((l) => l.id)), tags = (s.gtm || []).flatMap((c) => c.tags.filter((t) => t.state === 'live' && /^(purchase|complete_?payment)$/i.test(t.ev) && PLATFORMS[t.p]).map((t) => name(t.p)));
+  return { tags: uniq(tags), todo: [
+    gtm.length ? `Open ${gtm.join(', ')} in Google Tag Manager Preview, or your platform's own test tool, and place a test order.` : 'Place a test order with your platform\'s test payment method, with Google Tag Assistant open.',
+    `Check that one purchase event fires on the thank-you page${found.includes('ga4') ? ', and that Google Analytics DebugView shows it with a transaction ID, value and currency' : ', with an order ID, value and currency'}.`,
+    ...(found.includes('meta') ? ['In Meta Events Manager, open Test events. Purchase should arrive once, or as a Browser and Server pair with the same event ID.'] : []),
+    ...(found.includes('gads') ? ['In Google Ads, check that the purchase conversion records with the right value.'] : []),
+    'Reload the thank-you page. The purchase must not count again.',
+  ] };
+}
+
 export function audit(raw) {
   const s = { pushes: [], consent: [], loads: [], servers: [], cookies: [], notes: {}, type: 'store', ...raw }, lead = s.type === 'lead', STEPS = (lead ? LEAD : STORE).filter((x) => !s.light || LIGHT[lead ? 'lead' : 'store'].includes(x[1]));
   s.hits = s.hits.map((h) => (h.via === 'config' && h.k !== 'load' ? { ...h, ev: 'gtag.config', k: 'load' } : h)); // reports from before v3
@@ -112,7 +162,7 @@ export function audit(raw) {
   const held = !!s.consentHeld && !s.banner?.accepted;
   const isClick = (h) => h.k !== 'page' && h.k !== 'load' && !NOISE.test(h.ev);
   const cell = (p, [k, step]) => {
-    if (k === 'purchase' || k === 'form') return s.steps[step] === 'none' ? 'absent' : 'untested';
+    if (k === 'form') return s.steps[step] === 'none' ? 'absent' : 'untested';
     if (s.steps[step] === 'none') return 'absent';
     if (s.steps[step] !== 'ok') return 'untested';
     if (!found.includes(p)) return 'none';
@@ -158,9 +208,9 @@ export function audit(raw) {
       [`Open the site with ${HELPER[p] || 'the platform\'s own test tool'} and repeat the steps.`, p === 'meta' ? 'In Meta Events Manager, compare Browser and Server events for the last day.' : `Check recent events inside your ${n} account.`], `Tag ID: ${idsOf(p).join(', ') || 'not shown'}. Events seen: 0`);
   }
 
-  // Meta's tag doesn't send for automated visits, so its results come from what the site asked it to send.
-  const asked = live.some((h) => h.p === 'meta' && h.called);
-  if (asked) add('check', 'meta', 'Confirm that Meta receives your events', 'Meta filters automated visits', 'Meta\'s tag stays silent for automated browsers, and we don\'t disguise ours. "Triggered" means your website did its part and asked the tag to send the event. Whether it arrives shows only in your own browser or in Events Manager.',
+  // Events that never left the browser are listed as asked for, never as sent. The pixel's own settings say why.
+  const asked = live.some((h) => h.p === 'meta' && h.called), confirmed = live.filter((h) => h.p === 'meta' && !h.called && h.k !== 'load'), filtered = (s.metaMatch || []).filter((m) => m.botFilter).map((m) => m.id);
+  if (asked) add('check', 'meta', confirmed.length ? 'Some Meta events never left our browser' : 'Confirm that Meta receives your events', filtered.length ? 'Meta\'s bot filter is on' : 'asked for, not sent', `"Triggered" means your website asked Meta's tag to send the event, but no request to Meta left our browser. ${filtered.length ? `The public settings of pixel ${filtered.join(', ')} have Meta's bot filter switched on. It drops events from browsers that identify themselves as automated, and ours does. A normal visitor isn't affected.` : 'We can\'t tell from outside why it held back.'}${confirmed.length ? ` ${confirmed.length} other Meta event${confirmed.length > 1 ? 's' : ''} did leave as real requests.` : ''}`,
     ['Open Meta Events Manager and choose Test events.', 'Do each step yourself and check that the event shows up under Browser.'], uniq(live.filter((h) => h.called).map((h) => `${h.ev} (${h.id || 'no ID'})`)).join(', '));
 
   const pushedAt = (k) => uniq(s.pushes.filter((x) => x.k === k).map((x) => x.name));
@@ -250,7 +300,16 @@ export function audit(raw) {
     return { title, pushed, cells, verdict: pushed.length ? (miss ? 'The site did its part. Check the tag setup.' : seen ? 'Working' : 'Pushed, but no event was seen.') : seen ? (miss ? 'Some tags get this another way. The rest don\'t.' : 'Sent without the dataLayer, for example by an app.') : miss ? 'Start with the website: nothing was pushed.' : 'Nothing to compare.' };
   });
 
-  const matched = uniq(s.hits.filter((h) => h.p === 'meta' && h.match).flatMap((h) => (h.d?.matching || '').split(', ')).filter(Boolean)), metaSeen = live.some((h) => h.p === 'meta');
+  const sentKeys = (k) => uniq(s.hits.filter((h) => h.p === 'meta').flatMap((h) => (h.d?.[k] || '').split(', ')).filter(Boolean));
+  // Reports from before v4 kept both kinds of field in one list.
+  const autoSent = sentKeys('automatic_matching'), manualSent = sentKeys('manual_matching'), matched = uniq([...sentKeys('matching'), ...autoSent, ...manualSent]);
+  const KEYS = ['em', 'ph', 'fn', 'ln', 'ct', 'st', 'zp', 'country', 'external_id'], both = (a) => ({ have: a.map((k) => FIELDS[k] || k), lack: KEYS.filter((k) => !a.includes(k)).map((k) => FIELDS[k]) });
+  const manual = uniq([...inits, ...manualSent]), autoKeys = uniq([...match.filter((m) => m.on).flatMap((m) => m.keys), ...autoSent]);
+  const matchRows = !found.includes('meta') ? [] : [
+    { name: 'Automatic', how: 'Meta\'s tag reads form fields', ...both(autoKeys), status: autoKeys.length ? 'On' : match.length ? 'Off' : 'Not readable', tone: autoKeys.length ? 'good' : match.length ? 'warn' : '', proof: autoSent.length ? 'Seen in a request to Meta' : match.length ? 'From the pixel\'s public settings' : 'We couldn\'t read this pixel\'s settings' },
+    { name: 'Manual', how: 'Your site passes them to the pixel', ...both(manual), status: manual.length ? 'Detected' : 'None passed', tone: manual.length ? 'good' : '', proof: manualSent.length ? 'Seen in a request to Meta' : manual.length ? 'Passed when the pixel started' : 'Normal for a visitor who isn\'t signed in' },
+  ];
+  const metaSeen = live.some((h) => h.p === 'meta');
   const matching = () => {
     const c = (label, tone, text) => ({ title: 'Meta advanced matching', label, tone, text }), on = match.filter((m) => m.on), auto = on.length ? `Meta may match on ${plain(uniq(on.flatMap((m) => m.keys)))} (pixel ${on.map((m) => m.id).join(', ')}).` : '';
     const site = inits.length ? ` Your site also passed ${plain(inits)} itself.` : ' Your site passed no customer details itself, which is normal for a visitor who isn\'t signed in.';
@@ -260,8 +319,9 @@ export function audit(raw) {
     if (match.length) return c('Automatic matching is off', 'bad', `Pixel ${offPixels.map((m) => m.id).join(', ')} doesn't use details from your forms, and your site passed none itself.`);
     return c('Not tested', '', found.includes('meta') ? 'We couldn\'t read this pixel\'s settings. Check Event Match Quality in Events Manager.' : 'We found no Meta pixel to check.');
   };
+  const server = serverSide(s);
   const cards = [
-    { title: 'Server-side tracking', label: s.servers.length ? 'Signs found' : 'Browser only, from what we see', tone: s.servers.length ? 'good' : '', text: s.servers.length ? s.servers.map((x) => `${{ cookie: 'Server-set cookie', stape: 'Stape', gtm: 'Own-domain Google Tag Manager', ga4: 'Own-domain Analytics' }[x.type]} (${x.host})`).join(', ') + '.' : 'Nothing passed through your own tagging domain or Stape. A direct connection, such as Meta Conversions API, leaves no trace here.' },
+    { title: 'Server-side tracking', label: server.label, tone: server.tone, text: server.text },
     ...(lead ? [] : [{ title: 'Event IDs for deduplication', label: !social.length ? 'Not tested' : noEid.length ? `Missing on ${noEid.length} of ${social.length} events` : 'Present on every event', tone: !social.length ? '' : noEid.length ? 'bad' : 'good', text: !social.length ? 'We saw no Meta or TikTok shop events to check.' : 'Meta and TikTok need the same ID on the browser event and its server copy.' }]),
     matching(),
     { title: 'Google Consent Mode', label: cm.label, tone: cm.tone, text: cm.text },
@@ -283,14 +343,15 @@ export function audit(raw) {
     ...(whole.length ? [`${list(whole.map((g) => name(g.p)))} ${whole.length > 1 ? 'cover' : 'covers'} every step we ${lead ? 'could check' : 'tested'}.`] : []),
     ...(social.length && !noEid.length ? ['Every Meta and TikTok shop event carries an event ID.'] : []),
     ...(cm.status === 'v2' ? ['Google Consent Mode v2 is set up.'] : []),
-    ...(s.servers.length ? ['We saw signs of server-side tracking.'] : []),
+    ...(server.level === 'strong' ? ['We saw signs of server-side tracking.'] : []),
   ];
   const summary = { working, fix: issues.filter((i) => i.cost).slice(0, 3).map((i) => i.title), check: [...issues.filter((i) => !i.cost).slice(0, 3).map((i) => i.title), lead ? 'Form entries, which we never send' : 'Purchase, which we never make'] };
 
   // ---- server-side routing, from public DNS ----
-  const routes = (s.dns || []).map((d) => ({ ...d, status: d.used && d.tagging ? 'Confirmed' : d.used ? 'In use' : d.tagging ? 'Points to a tagging service' : 'Name only',
-    tone: d.used ? 'good' : '', text: d.used && d.tagging ? `Tracking went through this address, and DNS leads to ${d.who}.` : d.used ? `Tracking went through this address. ${d.who ? `It is hosted on ${d.who}.` : d.cname.length ? 'We don\'t know the host behind it.' : 'DNS shows no alias, which is normal behind a proxy such as Cloudflare.'}` : d.tagging ? `DNS leads to ${d.who}, but we saw no Google tag traffic we could read there.` : 'The name looks like tracking, but we saw no proof that it is.' }));
+  const routes = (s.dns || []).map((d) => ({ ...d, status: d.used && d.tagging ? 'Confirmed' : d.used ? 'In use' : d.who === 'Google Cloud' ? 'Hosted on Google Cloud' : d.tagging ? 'Points to a tagging service' : 'Name only',
+    tone: d.used ? 'good' : '', text: d.used && d.tagging ? `Tracking went through this address, and DNS leads to ${d.who}.` : d.used ? `Tracking went through this address. ${d.who ? `It is hosted on ${d.who}.` : d.cname.length ? 'We don\'t know the host behind it.' : 'DNS shows no alias, which is normal behind a proxy such as Cloudflare.'}` : d.who === 'Google Cloud' ? 'Server-side Tag Manager often runs there, but so do other things, and no tracking used it in this scan.' : d.tagging ? `DNS leads to ${d.who}, but we saw no Google tag traffic we could read there.` : 'The name looks like tracking, but we saw no proof that it is.' }));
   return {
+    purchase: purchase(s, found), matchRows, server, speed: speedOf(s), exposure: held ? null : exposure(s, server, cm, cookies),
     subs, summary, containers, cookies, routes, score, issues, problems, grid, found, silent, lost, compare, cards, consent: cm, type: s.type, steps: STEPS, counts: { critical: n('critical'), warning: n('warning'), minor: n('minor'), check: n('check') },
     tested: STEPS.filter((x) => s.steps[x[1]] === 'ok').length, testable: STEPS.filter((x) => s.steps[x[1]] !== 'none').length,
     word: score === null ? (nothing ? 'Nothing to score yet' : held ? 'No score: tags are waiting for consent' : 'No score: events couldn\'t be verified') : silent.length ? 'Score covers only the tags we could verify' : score >= 85 && !lead && STEPS.slice(1, 4).some((x) => s.steps[x[1]] !== 'ok') ? 'Healthy so far, but some steps weren\'t tested' : score >= 85 ? 'Your tracking looks healthy' : score >= 60 ? 'Your tracking has gaps' : 'Your tracking needs work',

@@ -19,6 +19,22 @@ const KINDS = [
 ];
 export const kindOf = (ev) => (KINDS.find(([, re]) => re.test(ev || '')) || ['other'])[0];
 
+// Who a tracking request belongs to. Used to weigh the tags a page loads, so it only lists tracking, never fonts, chat or the site's own code.
+const VENDORS = [
+  ['Google Tag Manager', /(^|\.)googletagmanager\.com$/], ['Google Analytics', /(^|\.)(google-analytics\.com|analytics\.google\.com)$/], ['Google Ads', /(^|\.)(doubleclick\.net|googleadservices\.com|googlesyndication\.com)$/],
+  ['Meta', /(^|\.)(facebook\.net|facebook\.com)$/], ['TikTok', /^analytics(-[a-z]+)?\.tiktok\.com$/], ['Pinterest', /^(ct\.pinterest\.com|s\.pinimg\.com)$/], ['Snapchat', /(^|\.)(sc-static\.net|tr6?\.snapchat\.com)$/],
+  ['Microsoft', /(^|\.)(bat\.bing\.(com|net)|clarity\.ms)$/], ['LinkedIn', /(^|\.)(ads\.linkedin\.com|licdn\.com)$/], ['X', /(^|\.)(ads-twitter\.com|analytics\.twitter\.com)$/], ['Reddit', /(^|\.)(redditstatic\.com|alb\.reddit\.com)$/],
+  ['Hotjar', /(^|\.)hotjar\.(com|io)$/], ['Criteo', /(^|\.)criteo\.(com|net)$/], ['Klaviyo', /(^|\.)klaviyo\.com$/], ['Segment', /(^|\.)segment\.(com|io)$/], ['Mixpanel', /(^|\.)(mixpanel\.com|mxpnl\.com)$/], ['Amplitude', /(^|\.)amplitude\.com$/],
+  ['Taboola', /(^|\.)taboola\.com$/], ['Outbrain', /(^|\.)outbrain\.com$/], ['FullStory', /(^|\.)fullstory\.com$/], ['Elevar', /(^|\.)getelevar\.com$/], ['Stape', /(^|\.)stape\.(io|net|ai)$/], ['Triple Whale', /(^|\.)triplewhale\.com$/], ['Northbeam', /(^|\.)northbeam\.io$/],
+];
+/** The tracking company behind a request, or an empty string. */
+export function vendorOf(url) {
+  let u; try { u = new URL(url); } catch { return ''; }
+  if (/(^|\.)google\.[a-z.]+$/.test(u.hostname)) return /^\/(ccm|pagead|rmkt|g)\//.test(u.pathname) ? 'Google Ads' : '';
+  if (/^\/cdn-cgi\/zaraz\//.test(u.pathname)) return 'Cloudflare Zaraz';
+  return (VENDORS.find(([, re]) => re.test(u.hostname)) || [''])[0];
+}
+
 const hit = (p, id, ev, x = {}) => ({ p, id: id || '', ev: ev || '', k: kindOf(ev), ...x });
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '' && String(v) !== '[]';
 const json = (s) => { try { return JSON.parse(s); } catch { return null; } };
@@ -54,16 +70,21 @@ export function parseRequest(url, body = '') {
   let u; try { u = new URL(url); } catch { return out; }
   const h = u.hostname, path = u.pathname, q = u.searchParams;
 
-  if (/(^|\.)facebook\.com$/.test(h) && /^\/tr\/?$/.test(path)) {
+  // Meta's own address, or a gateway on the site's own domain that takes the same request.
+  const atMeta = /(^|\.)facebook\.com$/.test(h);
+  if (/^\/tr\/?$/.test(path)) {
     const b = formFields(body);
     const g = (k) => q.get(k) ?? b.get(k);
+    if (!atMeta && !(/^\d{8,20}$/.test(g('id') || '') && g('ev'))) return out;
+    if (!atMeta) out.server = { type: 'meta', host: h };
+    // ud[...] holds what the website passed itself, udff[...] what Meta's tag read from a form. Names only: the values are personal data and are never kept.
+    const keys = (re) => short([...new Set([...q.keys(), ...b.keys()].map((k) => (re.exec(k) || [])[1]).filter(Boolean))].join(', '));
     const any = (re) => [...q.keys(), ...b.keys()].some((k) => re.test(k));
     if (g('ev')) out.hits.push(hit('meta', g('id'), g('ev'), {
       items: has(g('cd[content_ids]')) || has(g('cd[contents]')), value: has(g('cd[value]')), currency: has(g('cd[currency]')),
-      eid: has(g('eid')), match: any(/^(ud|udff)\[/),
+      eid: has(g('eid')), ...(atMeta ? {} : { own: true }), match: any(/^(ud|udff)\[/),
       ...clean({ event_id: short(g('eid')), content_ids: short(g('cd[content_ids]') ?? g('cd[contents]')), content_type: short(g('cd[content_type]')), value: num(g('cd[value]')), currency: short(g('cd[currency]')),
-        // Names of the matching fields only. Their values are personal data and are never kept.
-        matching: short([...new Set([...q.keys(), ...b.keys()].map((k) => (/^udf?f?\[(\w+)\]/.exec(k) || [])[1]).filter(Boolean))].join(', ')) }),
+        manual_matching: keys(/^ud\[(\w+)\]/), automatic_matching: keys(/^udff\[(\w+)\]/) }),
     }));
     return out;
   }
@@ -90,17 +111,20 @@ export function parseRequest(url, body = '') {
     return out;
   }
 
-  if (/\/g\/collect$/.test(path) && /^G-/.test(q.get('tid') || '')) {
+  // A server container can take Analytics events on any path, so the request is known by what it carries: version 2 and a G- ID.
+  const googleGa = /(^|\.)(google-analytics\.com|analytics\.google\.com|google\.com)$/.test(h);
+  if (/^G-/.test(q.get('tid') || '') && (/\/g\/collect$/.test(path) || (!google && !googleGa && q.get('v') === '2' && (q.has('en') || /(^|&|\n)en=/.test(body))))) {
     if (/doubleclick\.net$/.test(h)) return out; // audience copy of an event already counted
     const lines = body && /(^|&|\n)en=/.test(body) ? body.split(/\r?\n/).filter(Boolean) : [''];
     for (const l of lines) {
       const b = new URLSearchParams(l), g = (k) => b.get(k) ?? q.get(k);
       if (g('en')) out.hits.push(hit('ga4', q.get('tid'), g('en'), {
+        ...(googleGa ? {} : { own: true }),
         items: has(g('pr1')), value: has(g('epn.value')) || has(g('ep.value')), currency: has(g('cu')) || has(g('ep.currency')), gcs: q.get('gcs') || '', gcd: q.get('gcd') || '',
         ...clean({ items: new Set([...b.keys(), ...q.keys()].filter((k) => /^pr\d+$/.test(k))).size || undefined, first_item: short(((g('pr1') || '').match(/(?:^|~)id([^~]*)/) || [])[1]), value: num(g('epn.value') ?? g('ep.value')), currency: short(g('cu') ?? g('ep.currency')), transaction_id: short(g('ep.transaction_id')), gcs: short(q.get('gcs')), gcd: short(q.get('gcd')) }),
       }));
     }
-    if (!/(^|\.)(google-analytics\.com|analytics\.google\.com|google\.com)$/.test(h)) out.server = { type: 'ga4', host: h };
+    if (!googleGa) out.server = { type: 'ga4', host: h };
     return out;
   }
 
@@ -143,7 +167,27 @@ export function parseRequest(url, body = '') {
     if (/^G-/.test(id)) out.loads.push({ p: 'ga4', id });
   }
   if (/(^|\.)stape\.(io|net|ai)$/.test(h)) out.server = { type: 'stape', host: h };
+  else if (/(^|\.)getelevar\.com$/.test(h)) out.server = { type: 'elevar', host: h };
+  else if (/^\/cdn-cgi\/zaraz\//.test(path)) out.server = { type: 'zaraz', host: h };
+  else if (/^\/com\.snowplowanalytics\.(snowplow|iglu)\//.test(path)) out.server = { type: 'snowplow', host: h };
+  else if (/\/mp\/collect$/.test(path) && !googleGa) out.server = { type: 'mp', host: h };
   return out;
+}
+
+/** Signs of a tagging server in an answer from the site's own domain. */
+export function readResponse(url, headers = {}, source = '') {
+  let u; try { u = new URL(url); } catch { return null; }
+  const at = (type) => ({ type, host: u.hostname });
+  if (Object.entries(headers).some(([k, v]) => /^x-stape/i.test(k) || (/^(server|via|x-powered-by)$/i.test(k) && /\bstape\b/i.test(v)))) return at('stape');
+  // Custom loaders rename gtm.js, so the file is known by its content: Google's container data, served from the site's own domain.
+  if (/\bgoogle_tag_manager\b/.test(source) && /"resource":\s*\{\s*"version"/.test(source)) return at('gtm');
+  return null;
+}
+
+/** What the site asked Meta's tag to send, minus everything that really left the browser. */
+export function unsent(hits, calls) {
+  const real = hits.filter((h) => h.p === 'meta' && !h.called);
+  return calls.filter((c) => !real.some((h) => h.ev === c.ev && (!c.id || h.id === c.id) && ((c.d?.event_id && c.d.event_id === h.d?.event_id) || h.step === c.step)));
 }
 
 export function baseDomain(host) {

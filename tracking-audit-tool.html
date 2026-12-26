@@ -192,6 +192,7 @@
           <a href="/services">Services</a>
           <a href="/case-studies">Work</a>
           <a href="/about">About</a>
+          <a href="/tracking-audit-tool" class="active" aria-current="page">Free Checker</a>
           <a href="/audit">Audit</a>
         </nav>
 
@@ -218,6 +219,7 @@
         <a href="/services">Services</a>
         <a href="/case-studies">Work</a>
         <a href="/about">About</a>
+        <a href="/tracking-audit-tool" class="active" aria-current="page">Free Checker</a>
         <a href="/audit">Audit</a>
       </nav>
       <div class="mobile-nav-cta">
@@ -268,7 +270,7 @@
               <tr><th scope="row">Pinterest, Snapchat, Microsoft Ads and LinkedIn</th><td data-l="What we can see">Whether the tag sent events, and which. For LinkedIn, page views only</td><td data-l="Example finding">Only shown as seen or not seen</td><td data-l="What we can’t confirm">We don’t judge missing events or parameters on these platforms</td></tr>
               <tr><th scope="row">Google Tag Manager</th><td data-l="What we can see">Container ID, and which published tags are live, paused or seen firing</td><td data-l="Example finding">A tag is published but was not seen firing</td><td data-l="What we can’t confirm">Unpublished changes, preview mode and most custom code</td></tr>
               <tr><th scope="row">Consent and cookies</th><td data-l="What we can see">Google Consent Mode signals, tracking sent before the cookie choice, cookie lifetimes</td><td data-l="Example finding">Tracking starts before a visitor answers the banner</td><td data-l="What we can’t confirm">Whether your setup meets the law where you sell</td></tr>
-              <tr><th scope="row">Server-side signs</th><td data-l="What we can see">Events sent to a tagging address on your own domain or to Stape</td><td data-l="Example finding">Only browser tracking is visible</td><td data-l="What we can’t confirm">Server-to-platform delivery. A sign is not proof</td></tr>
+              <tr><th scope="row">Server-side signs</th><td data-l="What we can see">Events or tag files on your own domain, cookies set by your server, Stape, Zaraz and Elevar, and DNS records for common tagging names</td><td data-l="Example finding">Only browser tracking is visible</td><td data-l="What we can’t confirm">Server-to-platform delivery. A sign is not proof</td></tr>
           </tbody>
         </table>
       </div>
@@ -308,8 +310,8 @@
         <p class="tool-lead">This is a real Signal Audit report for a demo store we built for testing. The store has one deliberate fault.</p>
         <div class="tool-ex">
           <figure>
-            <picture><source media="(max-width:640px)" srcset="/assets/images/signal-audit-example-events.webp" width="900" height="711" /><img src="/assets/images/signal-audit-example-report.webp" width="1400" height="760" loading="lazy" decoding="async" alt="Signal Audit report for the demo store shop.example. The score is 90 out of 100. Google Analytics is marked Missing at the product step, and all other tested steps are marked Seen." /></picture>
-            <figcaption>Demo data: shop.example is a test store, and its IDs aren’t real. Purchase stays untested because the tool never buys anything. On live websites, Meta usually shows “Triggered” instead of “Seen”.</figcaption>
+            <picture><source media="(max-width:640px)" srcset="/assets/images/signal-audit-example-events.webp" width="900" height="873" /><img src="/assets/images/signal-audit-example-report.webp" width="1400" height="811" loading="lazy" decoding="async" alt="Signal Audit report for the demo store shop.example. The score is 90 out of 100. Google Analytics is marked Missing at the product step, and all other tested steps are marked Seen." /></picture>
+            <figcaption>Demo data: shop.example is a test store, and its IDs aren’t real. Purchase sits apart because the tool never buys anything. On many live websites, Meta shows “Triggered” instead of “Seen”.</figcaption>
           </figure>
           <div class="tool-card">
             <h3>Google Analytics didn’t get product views</h3>
@@ -355,7 +357,7 @@
           <details open><summary><h3>What is a free website tracking checker?</h3></summary><p>It’s a tool that opens your website and shows which analytics and ad tracking events it sends. Signal Audit does this in a real browser, scores what it finds and suggests what to fix.</p></details>
           <details><summary><h3>How can I check whether my website tracking is working?</h3></summary><p>Enter your address above and run an audit. You’ll see which events were sent at each step. Then confirm the important ones inside the platform, for example with Google Tag Assistant or Test events in Meta Events Manager.</p></details>
           <details><summary><h3>Can I check GA4 and Meta Pixel without logging into my accounts?</h3></summary><p>Yes. The audit needs only your website address. It shows what your website sends to GA4 and what it asks the Meta Pixel to send. It can’t show what your accounts recorded.</p></details>
-          <details><summary><h3>Why does Meta say “Triggered” and not “Seen”?</h3></summary><p>Meta’s tag usually stays silent for automated browsers, and we don’t disguise ours. “Triggered” means your website asked the tag to send the event. Confirm delivery under Test events in Meta Events Manager.</p></details>
+          <details><summary><h3>Why does Meta say “Triggered” and not “Seen”?</h3></summary><p>“Seen” means a real request to Meta left our browser. “Triggered” means your website asked Meta’s tag to send the event, but no request left. Many pixels have Meta’s bot filter switched on, which drops events from browsers that identify themselves as automated. Ours does, and we don’t disguise it. The report says when your pixel uses that filter. Confirm delivery under Test events in Meta Events Manager.</p></details>
           <details><summary><h3>Can a tracking audit identify missing or duplicate events?</h3></summary><p>Yes, for the steps it tested on Meta, Google Ads, TikTok and GA4. It reports an event as missing only after the step was done. It marks repeated events as possible duplicates, because only the platform knows what it counted.</p></details>
           <details><summary><h3>Does this tool work with Shopify stores?</h3></summary><p>Yes. It opens a product, adds it to the cart and opens checkout. Some stores block automated visits or hold tags until cookies are accepted, and then the report says what couldn’t be tested. See <a href="/shopify-ga4-tracking">Shopify GA4 tracking setup</a> for the full setup.</p></details>
           <details><summary><h3>Does the tool check Google Ads conversion tracking?</h3></summary><p>Partly. It finds your Google Ads tag and the page and shop events it sends. It never buys anything, so it can’t test your purchase conversion. Here is how <a href="/google-ads-conversion-tracking">Google Ads conversion tracking</a> is set up and tested.</p></details>
@@ -408,6 +410,7 @@
             <li><a href="/services">Services</a></li>
             <li><a href="/case-studies">Case Studies</a></li>
             <li><a href="/about">About</a></li>
+            <li><a href="/tracking-audit-tool">Free Tracking Checker</a></li>
             <li><a href="/audit">Contact &amp; Audit</a></li>
           </ul>
         </div>

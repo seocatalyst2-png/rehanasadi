@@ -16,16 +16,16 @@ export function watchBodies() {
 }
 
 /**
- * Meta's tag refuses to send for automated browsers, and says so in its own code. We don't get around that.
- * Instead we note what the website asked the tag to send, which is the part the site owner controls.
+ * Pixels with Meta's bot filter drop events when the browser says it is headless, as ours does. We don't get around that.
+ * So we also note what the website asked the tag to send. It is only used for events that never left the browser.
  */
 export function watchMetaCalls() {
   let now, seen; const ids = new Set(), plain = (v) => (v && typeof v === 'object' ? v : {});
   const note = (a) => {
     const [cmd] = a, single = /^trackSingle/.test(cmd), shop = cmd === 'trackShopify';
-    if (cmd === 'init') {
-      ids.add(String(a[1])); // which matching fields the site filled in, by name only. The values stay in the page.
-      window.__signalAudit?.(JSON.stringify({ metaInit: String(a[1]).slice(0, 40), fields: Object.entries(plain(a[2])).filter(([k, v]) => v && /^(em|ph|fn|ln|ge|db|ct|st|zp|country|external_id)$/.test(k)).map(([k]) => k) })); return;
+    if (cmd === 'init' || (cmd === 'set' && a[1] === 'userData')) {
+      if (cmd === 'init') ids.add(String(a[1])); // which matching fields the site filled in, by name only. The values stay in the page.
+      window.__signalAudit?.(JSON.stringify({ metaInit: cmd === 'init' ? String(a[1]).slice(0, 40) : [...ids][0] || 'set', fields: Object.entries(plain(a[2])).filter(([k, v]) => v && /^(em|ph|fn|ln|ge|db|ct|st|zp|country|external_id)$/.test(k)).map(([k]) => k) })); return;
     }
     if (!/^track(Single|Custom|SingleCustom|Shopify)?$/.test(cmd)) return;
     const i = single || shop ? 2 : 1, p = plain(a[i + 1]), o = plain(a[i + 2]);

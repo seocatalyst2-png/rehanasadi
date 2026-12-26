@@ -55,5 +55,8 @@ export function readMetaConfig(src, id) {
   if (!/^\d+$/.test(id) || !src.includes(`"${id}"`)) return null;
   const on = new RegExp(`optIn\\("${id}",\\s*"AutomaticMatching",\\s*true\\)`).test(src);
   const keys = (new RegExp(`config\\.set\\("${id}",\\s*"automaticMatching",\\s*\\{"selectedMatchKeys":\\[([^\\]]*)\\]`).exec(src)?.[1].match(/\w+/g) || []).slice(0, 15);
-  return { on: on && keys.length > 0, keys: on ? keys : [] };
+  // The pixel's own list of servers that get a copy of each event (Conversions API Gateway), and Meta's bot filter.
+  const gate = new RegExp(`config\\.set\\("${id}",\\s*"openbridge",\\s*(\\{.{0,2000}?\\})\\s*\\);`, 'i').exec(src)?.[1] || '';
+  const gateways = [...new Set([...gate.replace(/\\\//g, '/').matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)].map((m) => m[1].toLowerCase()))].slice(0, 3);
+  return { on: on && keys.length > 0, keys: on ? keys : [], botFilter: new RegExp(`optIn\\("${id}",\\s*"BotBlocking",\\s*true\\)`).test(src), gateways };
 }
