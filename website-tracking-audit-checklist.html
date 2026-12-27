@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E7CHCE0W9C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-E7CHCE0W9C');
+  </script>
+
+    <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Website Tracking Audit Checklist: GA4, Meta &amp; Google Ads</title>
+  <meta name="description" content="Audit your website tracking step by step. Check GA4, Meta Pixel, Google Ads, GTM, ecommerce events, consent, duplicates and data quality." />
+  <meta name="author" content="Rehan Asadi" />
+  <link rel="canonical" href="https://www.rehanasadi.com/website-tracking-audit-checklist" />
+
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.rehanasadi.com/website-tracking-audit-checklist" />
+  <meta property="og:title" content="Website Tracking Audit Checklist: GA4, Meta &amp; Google Ads" />
+  <meta property="og:description" content="Audit your website tracking step by step. Check GA4, Meta Pixel, Google Ads, GTM, ecommerce events, consent, duplicates and data quality." />
+  <meta property="og:image" content="https://www.rehanasadi.com/assets/images/tracking-audit/website-tracking-audit-checklist.webp" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="Website tracking audit workflow from browser events to verification." />
+  <meta property="article:published_time" content="2026-12-27" />
+  <meta property="article:modified_time" content="2026-12-27" />
+  <meta property="article:author" content="https://www.rehanasadi.com/about" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Website Tracking Audit Checklist: GA4, Meta &amp; Google Ads" />
+  <meta name="twitter:description" content="Audit your website tracking step by step. Check GA4, Meta Pixel, Google Ads, GTM, ecommerce events, consent, duplicates and data quality." />
+  <meta name="twitter:image" content="https://www.rehanasadi.com/assets/images/tracking-audit/website-tracking-audit-checklist.webp" />
+
+  <!-- Fonts & Stylesheets -->
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Rules this page uses from design-system.css and inner-pages.css, inlined so nothing blocks the first paint -->
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url(/assets/fonts/plus-jakarta-sans-latin.woff2) format('woff2')}@font-face{font-family:'DM Mono';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-mono-500-latin.woff2) format('woff2')}:root{--ds-bg: #FFFFFF;--ds-surface: #FFFFFF;--ds-surface-subtle: #F8FAFC;--ds-surface-muted: #F1F5F9;--ds-surface-dark: #0F172A;--ds-surface-card: #FFFFFF;--ds-surface-green-tint: #F2F8F5;--ds-border: #E5E7EB;--ds-border-subtle: #F3F4F6;--ds-border-strong: #CBD5E1;--ds-border-green: #D1E7DD;--ds-text: #0F172A;--ds-text-secondary: #475569;--ds-text-muted: #64748B;--ds-text-light: #94A3B8;--ds-text-inverse: #FFFFFF;--ds-accent: #155E49;--ds-accent-hover: #0F4736;--ds-accent-light: #EBF7F2;--ds-accent-border: #A7F3D0;--ds-accent-text: #0F5132;--ds-accent-tint: rgba(21,94,73,0.08);--ds-success: #16A34A;--ds-success-bg: #DCFCE7;--ds-success-text: #15803D;--ds-font-sans: 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--ds-font-mono: 'DM Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--ds-font-script: 'Caveat',cursive,sans-serif;--ds-text-xs: 0.75rem;--ds-text-sm: 0.875rem;--ds-text-base: 1rem;--ds-text-lg: 1.125rem;--ds-text-xl: 1.25rem;--ds-text-2xl: 1.5rem;--ds-text-3xl: 1.875rem;--ds-text-4xl: 2.25rem;--ds-text-5xl: 3rem;--ds-text-6xl: 3.75rem;--ds-radius-xs: 4px;--ds-radius-sm: 8px;--ds-radius-md: 12px;--ds-radius-lg: 16px;--ds-radius-xl: 20px;--ds-radius-full: 9999px;--ds-shadow-sm: 0 1px 2px 0 rgba(16,24,40,0.04);--ds-shadow-card: 0 1px 3px 0 rgba(16,24,40,0.06),0 1px 2px -1px rgba(16,24,40,0.04);--ds-shadow-md: 0 4px 8px -2px rgba(16,24,40,0.06),0 2px 4px -2px rgba(16,24,40,0.03);--ds-shadow-hover: 0 12px 24px -4px rgba(16,24,40,0.08),0 4px 6px -2px rgba(16,24,40,0.03);--ds-shadow-lg: 0 20px 30px -6px rgba(16,24,40,0.1),0 8px 10px -4px rgba(16,24,40,0.04);--ds-max-width: 1200px;--ds-container-px: 1.5rem;--ds-section-py: 5rem;--ds-section-py-sm: 3.5rem;}*,::before,::after{box-sizing: border-box;margin: 0px;padding: 0px;}html{scroll-behavior: smooth;text-size-adjust: 100%;}body{background-color: var(--ds-bg);color: var(--ds-text);font-family: var(--ds-font-sans);font-size: var(--ds-text-base);line-height: 1.6;-webkit-font-smoothing: antialiased;overflow-x: hidden;}img,svg,picture{display: block;max-width: 100%;}a{color: inherit;text-decoration: none;transition: color 0.15s;}button{font-family: inherit;border-width: medium;border-style: none;border-color: currentcolor;border-image: none;background: none;cursor: pointer;}.ds-container{width: 100%;max-width: var(--ds-max-width);margin-left: auto;margin-right: auto;padding-left: var(--ds-container-px);padding-right: var(--ds-container-px);}.btn{display: inline-flex;align-items: center;justify-content: center;gap: 0.5rem;font-family: var(--ds-font-sans);font-size: var(--ds-text-sm);font-weight: 600;line-height: 1;padding: 0.75rem 1.4rem;border-radius: var(--ds-radius-full);border: 1px solid transparent;transition: 0.18s;white-space: nowrap;text-decoration: none;}.btn-primary{background-color: var(--ds-accent);color: rgb(255,255,255);border-color: var(--ds-accent);box-shadow: rgba(21,94,73,0.15) 0px 1px 2px;}.btn-primary:hover{background-color: var(--ds-accent-hover);border-color: var(--ds-accent-hover);color: rgb(255,255,255);box-shadow: rgba(21,94,73,0.25) 0px 4px 12px;transform: translateY(-1px);}.btn-secondary{background-color: rgb(255,255,255);color: var(--ds-text);border-color: var(--ds-border);box-shadow: var(--ds-shadow-sm);}.btn-secondary:hover{background-color: var(--ds-surface-subtle);border-color: var(--ds-border-strong);color: var(--ds-text);transform: translateY(-1px);}.btn-icon-arrow{display: inline-block;transition: transform 0.18s;}.btn:hover .btn-icon-arrow{transform: translateX(3px);}.site-header{position: sticky;top: 0px;z-index: 1000;background-color: rgba(255,255,255,0.95);backdrop-filter: blur(12px);border-bottom: 1px solid var(--ds-border);}.site-header-inner{display: flex;align-items: center;justify-content: space-between;height: 72px;}.site-logo{font-size: 1.15rem;font-weight: 800;letter-spacing: -0.02em;color: var(--ds-text);display: inline-flex;align-items: center;}.site-logo span{color: var(--ds-accent);}.site-nav{display: flex;align-items: center;gap: 2rem;list-style: none;}.site-nav a{font-size: var(--ds-text-sm);font-weight: 500;color: var(--ds-text-secondary);transition: color 0.15s;}.site-nav a:hover,.site-nav a.active{color: var(--ds-text);font-weight: 600;}.nav-actions{display: flex;align-items: center;gap: 1rem;}.mobile-nav-toggle{display: none;padding: 0.5rem;color: var(--ds-text);border-radius: var(--ds-radius-sm);}.mobile-nav-toggle:focus-visible{outline: 2px solid var(--ds-accent);}.mobile-nav-drawer{display: none;background: rgb(255,255,255);border-bottom: 1px solid var(--ds-border);padding: 1.5rem;}.mobile-nav-drawer.is-open{display: block;}.site-footer{background-color: rgb(255,255,255);border-top: 1px solid var(--ds-border);padding: 4.5rem 0px 2.5rem;}.footer-top{display: grid;grid-template-columns: 1.8fr 1fr 1fr 1fr;gap: 3.5rem;margin-bottom: 3.5rem;}.footer-brand p{color: var(--ds-text-secondary);font-size: var(--ds-text-sm);line-height: 1.7;margin-top: 0.85rem;max-width: 320px;}.footer-links{list-style: none;display: flex;flex-direction: column;gap: 0.75rem;}.footer-links a{font-size: var(--ds-text-sm);color: var(--ds-text-secondary);transition: color 0.15s;}.footer-links a:hover{color: var(--ds-accent);}.footer-bottom{display: flex;align-items: center;justify-content: space-between;padding-top: 2rem;border-top: 1px solid var(--ds-border-subtle);font-size: var(--ds-text-xs);color: var(--ds-text-muted);}@media (max-width: 1024px){:root{--ds-section-py: 4rem;}.footer-top{grid-template-columns: 1fr 1fr;gap: 2.5rem;}}@media (max-width: 768px){:root{--ds-section-py: 3.5rem;--ds-container-px: 1.25rem;}.site-nav{display: none;}.mobile-nav-toggle{display: block;}.footer-top{grid-template-columns: 1fr;gap: 2rem;}.footer-bottom{flex-direction: column;gap: 1rem;text-align: center;}}.whatsapp-float-cta{position: fixed;bottom: 24px;right: 24px;z-index: 999;display: inline-flex;align-items: center;gap: 8px;background-color: rgb(37,211,102);color: rgb(255,255,255);padding: 10px 18px;border-radius: var(--ds-radius-full);font-size: var(--ds-text-xs);font-weight: 700;text-decoration: none;box-shadow: rgba(37,211,102,0.4) 0px 4px 14px;transition: transform 0.2s,box-shadow 0.2s;}.whatsapp-float-cta:hover{transform: translateY(-2px);box-shadow: rgba(37,211,102,0.5) 0px 6px 20px;color: rgb(255,255,255);}.wa-icon{width: 18px;height: 18px;min-width: 18px;min-height: 18px;display: flex;align-items: center;justify-content: center;flex-shrink: 0;}.wa-icon svg{fill: currentcolor;display: block;width: 18px !important;height: 18px !important;max-width: 18px !important;max-height: 18px !important;}@media (max-width: 768px){.whatsapp-float-cta{bottom: 16px;right: 16px;padding: 8px 14px;font-size: 11px;}}.site-nav a.active{color: var(--ds-text);font-weight: 700;position: relative;}.site-nav a.active::after{content: "";position: absolute;bottom: -6px;left: 0px;right: 0px;height: 2.5px;background-color: var(--ds-accent);border-radius: 2px;}</style>
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.rehanasadi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Website Tracking Audit Checklist",
+          "item": "https://www.rehanasadi.com/website-tracking-audit-checklist"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://www.rehanasadi.com/website-tracking-audit-checklist#article",
+      "headline": "Website Tracking Audit Checklist: Verify Tags, Events and Consent",
+      "description": "Audit your website tracking step by step. Check GA4, Meta Pixel, Google Ads, GTM, ecommerce events, consent, duplicates and data quality.",
+      "image": "https://www.rehanasadi.com/assets/images/tracking-audit/website-tracking-audit-checklist.webp",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://www.rehanasadi.com/website-tracking-audit-checklist",
+      "author": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/about"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/"
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    .guide-hero{padding:3.5rem 0 1.5rem;background:#fff;border-bottom:1px solid var(--ds-border,#e5e7eb)}
+    .guide-wrap{max-width:760px;margin:0 auto}
+    .guide-crumbs{font-size:.85rem;color:var(--ds-text-muted,#64748b);margin-bottom:1rem}
+    .guide-crumbs a{color:inherit}
+    .guide-hero h1{font-size:clamp(2rem,4vw,2.75rem);line-height:1.1;margin:0 0 1rem;color:var(--ds-text,#0f172a)}
+    .guide-lead{font-size:1.15rem;line-height:1.65;color:var(--ds-text-secondary,#334155);margin:0}
+    .guide-meta{margin-top:1.25rem;font-size:.9rem;color:var(--ds-text-muted,#64748b)}
+    .guide-body{padding:2.5rem 0 3.5rem;line-height:1.75;font-size:1.05rem;color:var(--ds-text-secondary,#334155)}
+    .guide-body h2{font-size:1.6rem;line-height:1.2;margin:2.5rem 0 1rem;color:var(--ds-text,#0f172a)}
+    .guide-body h3{font-size:1.2rem;margin:2rem 0 .6rem;color:var(--ds-text,#0f172a)}
+    .guide-body p{margin:0 0 1.1rem}
+    .guide-body ul,.guide-body ol{margin:0 0 1.25rem;padding-left:1.4rem}
+    .guide-body li{margin-bottom:.6rem}
+    .guide-body a{color:var(--ds-accent,#155E49);text-decoration:underline}
+    .guide-body code{font-size:.92em;background:#f1f5f9;padding:.1em .35em;border-radius:4px}
+    .guide-figure{margin:2rem 0;border:1px solid var(--ds-border,#e5e7eb);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+    .guide-figure img{display:block;width:100%;height:auto}
+    .guide-figure figcaption{padding:.85rem 1.1rem;font-size:.9rem;color:var(--ds-text-muted,#475569)}
+    .guide-shot{background:#f8fafc}
+    .guide-shot img{width:auto;max-width:100%;margin:0 auto;background:#fff}
+    .guide-howto{margin:-.75rem 0 1.5rem;padding:.9rem 1.1rem;border-left:3px solid var(--ds-accent,#155E49);background:#f8fafc;border-radius:0 10px 10px 0}
+    .guide-howto p{margin:0 0 .6rem}
+    .guide-howto p:last-child{margin-bottom:0}
+    .guide-note{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0}
+    .guide-cta{margin-top:2.5rem;padding:1.5rem 1.75rem;border-radius:16px;background:#0F4736;color:#fff}
+    .guide-cta h2{color:#fff;margin:0 0 .5rem;font-size:1.35rem}
+    .guide-cta p{margin:0 0 1rem;color:#e2f3ec}
+    .guide-cta a.btn{color:#0F4736;background:#fff;text-decoration:none}
+    .guide-sources{font-size:.9rem;color:var(--ds-text-muted,#64748b);margin-top:2rem}
+    .guide-hero{border-bottom:0;padding-bottom:0}
+    .guide-body{padding-top:1.5rem}
+    .guide-body section{padding:0;scroll-margin-top:90px}
+    .guide-body h2{font-size:1.75rem;margin-top:3rem}
+    .guide-body .guide-cta h3{color:#fff;margin:0 0 .5rem;font-size:1.35rem}
+    .guide-note p:last-child{margin-bottom:0}
+    .ar-fig,.ar-wide{margin:2rem 0;width:min(960px,calc(100vw - 3rem));position:relative;left:50%;transform:translateX(-50%)}
+    .ar-fig img{display:block;width:100%;height:auto;border:1px solid var(--ds-border,#e5e7eb);border-radius:14px}
+    .ar-fig figcaption{max-width:760px;margin:.75rem auto 0;font-size:.92rem;line-height:1.55;color:#475569}
+    .ar-hero{margin:2rem 0 0;width:100%;left:0;transform:none}
+    .ar-toc{border:1px solid var(--ds-border,#e5e7eb);background:#F2F8F5;border-radius:14px;padding:1.25rem 1.5rem;margin:0 0 1rem}
+    .ar-toc h2{font-size:1.1rem;margin:0 0 .75rem}
+    .ar-toc ol{list-style:none;margin:0;padding:0;columns:2;column-gap:2rem;font-size:.98rem;line-height:1.4}
+    .ar-toc li{margin:0;break-inside:avoid}
+    .ar-toc a{display:block;padding:.4rem 0;text-decoration:none}
+    .ar-toc a:hover{text-decoration:underline}
+    .ar-short{background:#fff;border:1px solid var(--ds-border,#e5e7eb);border-radius:14px;padding:1.1rem 1.25rem 1.1rem 2.5rem!important}
+    .ar-short li:last-child{margin:0}
+    .ar-table{margin:1.5rem 0 1.75rem;border:1px solid var(--ds-border,#e5e7eb);border-radius:14px;overflow:hidden;background:#fff}
+    .ar-table table,.ar-list table{width:100%;border-collapse:collapse;font-size:.95rem;line-height:1.5}
+    .ar-table caption,.ar-list caption{text-align:left;font-weight:700;color:#0F172A;padding:.9rem 1.1rem;background:#fff}
+    .ar-table th,.ar-table td{text-align:left;vertical-align:top;padding:.8rem 1.1rem;border-top:1px solid var(--ds-border,#e5e7eb);overflow-wrap:break-word}
+    .ar-table thead th{background:#F2F8F5;color:#0F172A;font-size:.88rem}
+    .ar-table tbody th{font-weight:600;color:#0F172A}
+    .ar-table code{font-size:.88em;overflow-wrap:anywhere}
+    .ar-wide code{overflow-wrap:break-word}
+    .ar-b{display:inline-block;font-size:.8rem;font-weight:700;border-radius:6px;padding:.1rem .5rem;white-space:nowrap}
+    .ar-b.crit{background:#FEE2E2;color:#991B1B}.ar-b.imp{background:#FEF3C7;color:#78350F}.ar-b.obs{background:#E0F2FE;color:#075985}.ar-b.unv{background:#E2E8F0;color:#334155}
+    .guide-body pre{background:#0F172A;color:#E2E8F0;border-radius:14px;padding:1.1rem 1.25rem;overflow-x:auto;font-size:.88rem;line-height:1.6;margin:0 0 1.5rem}
+    .guide-body pre code{background:none;padding:0;color:inherit;font-size:1em}
+    .ar-tools{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin:1rem 0}
+    .ar-tools span{font-size:.92rem;color:#155E49;font-weight:600}
+    .ar-list{border:1px solid var(--ds-border,#e5e7eb);border-radius:14px;overflow:hidden;background:#fff}
+    .ar-list thead th{text-align:left;padding:.6rem .9rem;font-size:.88rem;color:#475569}
+    .ar-list .grp th{text-align:left;background:#F2F8F5;color:#0F172A;font-weight:700;padding:.7rem .9rem}
+    .ar-list td{border-top:1px solid var(--ds-border,#e5e7eb);vertical-align:middle;padding:0}
+    .ar-list .ck{width:3.5rem;text-align:center}
+    .ar-list input{width:22px;height:22px;accent-color:#155E49;margin:0;vertical-align:middle}
+    .ar-list label{display:block;padding:.75rem .9rem .75rem 0;cursor:pointer}
+    .ar-list .nt{display:none}
+    .ar-faq details{border-top:1px solid var(--ds-border,#e5e7eb)}
+    .ar-faq details:last-child{border-bottom:1px solid var(--ds-border,#e5e7eb)}
+    .ar-faq summary{cursor:pointer;padding:1rem 0;display:flex;justify-content:space-between;gap:1rem;list-style:none}
+    .ar-faq summary::-webkit-details-marker{display:none}
+    .ar-faq summary::after{content:"+";font-size:1.4rem;line-height:1.2;color:#155E49}
+    .ar-faq details[open] summary::after{content:"\2212"}
+    .ar-faq summary h3{margin:0;font-size:1.08rem;line-height:1.4}
+    .ar-second{margin-top:1.25rem!important}
+    .ar-rel{padding:3rem 0;border-top:1px solid var(--ds-border,#e5e7eb)}
+    .ar-rel.tint{background:#F2F8F5}
+    .ar-rel h2{font-size:1.6rem;margin:0 0 1.25rem;color:#0F172A}
+    .ar-rel h2,.ar-cards{max-width:1080px;margin-left:auto;margin-right:auto}
+    .ar-cards{list-style:none;padding:0;margin-top:0;margin-bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+    .ar-cards li{position:relative;background:#fff;border:1px solid var(--ds-border,#e5e7eb);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+    .ar-cards li:hover{border-color:#155E49}
+    .ar-cards img{display:block;width:100%;height:auto;border-bottom:1px solid var(--ds-border,#e5e7eb)}
+    .ar-cards div{padding:1.15rem 1.25rem 1.35rem}
+    .ar-cards h3{font-size:1.08rem;line-height:1.35;margin:0 0 .5rem}
+    .ar-cards a{color:#0F172A;text-decoration:none}
+    .ar-cards a::after{content:"";position:absolute;inset:0}
+    .ar-cards li:hover a{color:#155E49;text-decoration:underline}
+    .ar-cards a:focus-visible{outline:none}
+    .ar-cards li:focus-within{outline:3px solid #155E49;outline-offset:2px}
+    .ar-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#EBF7F2;color:#155E49;margin-bottom:.9rem}
+    .guide-body a:focus-visible,.guide-body summary:focus-visible,.guide-body input:focus-visible,.guide-body button:focus-visible{outline:3px solid #155E49;outline-offset:2px;border-radius:4px}
+    .guide-body .guide-cta a:focus-visible{outline-color:#fff}
+    .ar-cards p{margin:0;font-size:.96rem;line-height:1.55;color:#475569}
+    @media(max-width:760px){
+      .ar-toc ol{columns:1}
+      .ar-fig,.ar-wide{width:100%;left:0;transform:none}
+      .ar-fig img{max-width:560px;margin:0 auto}
+      .ar-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      .ar-table table,.ar-table tbody,.ar-table tr,.ar-table th,.ar-table td,.ar-table caption{display:block}
+      .ar-table tbody tr{border-top:1px solid var(--ds-border,#e5e7eb);padding:.85rem 1.1rem}
+      .ar-table tbody th,.ar-table tbody td{border:0;padding:.2rem 0}
+      .ar-table tbody th{font-size:1.02rem}
+      .ar-table tbody td::before{content:attr(data-l) ": ";font-weight:600;color:#0F172A}
+      .ar-table tbody td:empty::after{content:"\2014";color:#64748b}
+      .ar-cards{grid-template-columns:1fr}
+      .ar-tools .btn{width:100%;justify-content:center}
+    }
+    @media print{
+      body.ar-printing>*:not(main),body.ar-printing main>*:not(article),body.ar-printing .guide-hero,body.ar-printing .ar-toc,body.ar-printing .guide-wrap>section:not(#checklist),body.ar-printing #checklist>p,.ar-tools{display:none!important}
+      .guide-body{padding:0}
+      .guide-wrap{max-width:none}
+      .ar-list{border:0;font-size:.85rem}
+      .ar-list .nt{display:table-cell;width:32%;border-left:1px solid #cbd5e1}
+      .ar-list label{padding:.35rem .5rem .35rem 0}
+      .ar-list tr,.ar-table tr,.ar-fig{break-inside:avoid}
+      .ar-list .grp{break-after:avoid}
+    }
+  </style>
+
+  <link rel="stylesheet" href="/assets/lead-form.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/assets/lead-form.css"></noscript>
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. SHARED SITE HEADER
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="ds-container">
+      <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="Rehan Asadi Home">
+          rehan<span>.</span>asadi
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Work</a>
+          <a href="/about">About</a>
+          <a href="/tracking-audit-tool">Free Checker</a>
+          <a href="/audit">Audit</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20tracking%20audit%20checklist%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener">
+            Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+          </a>
+          <button class="mobile-nav-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Navigation -->
+  <div class="mobile-nav-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-nav-inner">
+      <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+        <a href="/services">Services</a>
+        <a href="/case-studies">Work</a>
+        <a href="/about">About</a>
+        <a href="/tracking-audit-tool">Free Checker</a>
+        <a href="/audit">Audit</a>
+      </nav>
+      <div class="mobile-nav-cta">
+        <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20tracking%20audit%20checklist%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener" style="width: 100%; justify-content: center;">
+          Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <article>
+      <header class="guide-hero"><div class="ds-container"><div class="guide-wrap">
+        <nav class="guide-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Website Tracking Audit Checklist</span></nav>
+        <h1>Website Tracking Audit Checklist: Verify Tags, Events and Consent</h1>
+        <p class="guide-lead">Use this checklist to find out which events your website really sends, whether they reach the right accounts, and which gaps to fix first. It covers GA4, Meta Pixel, Google Ads, Tag Manager, consent and server-side tracking, for online stores and lead generation sites.</p>
+        <p class="guide-meta">By <a href="/about">Rehan Asadi</a>, tracking and measurement specialist. Published <time datetime="2026-12-27">27 December 2026</time>.</p>
+        <figure class="ar-fig ar-hero"><picture><source media="(max-width:760px)" srcset="/assets/images/tracking-audit/website-tracking-audit-checklist-mobile.webp" width="750" height="960" /><img src="/assets/images/tracking-audit/website-tracking-audit-checklist.webp" width="1200" height="675" alt="Website tracking audit workflow from browser events to verification." fetchpriority="high" /></picture><figcaption>The core of every check: do the action, watch the request, then compare it with your plan. Synthetic example.</figcaption></figure>
+      </div></div></header>
+      <div class="guide-body"><div class="ds-container"><div class="guide-wrap">
+<nav class="ar-toc" aria-labelledby="toc-title"><h2 id="toc-title">In this checklist</h2><ol><li><a href="#quick-answer">What a tracking audit is</a></li><li><a href="#plan">Before you start: the measurement plan</a></li><li><a href="#step-1">Step 1: Inventory your tags</a></li><li><a href="#step-2">Step 2: Data layer and firing logic</a></li><li><a href="#step-3">Step 3: GA4 events</a></li><li><a href="#step-4">Step 4: Meta Pixel and Google Ads</a></li><li><a href="#step-5">Step 5: Ecommerce funnel</a></li><li><a href="#step-6">Step 6: Lead generation</a></li><li><a href="#step-7">Step 7: Duplicate and missing events</a></li><li><a href="#step-8">Step 8: Consent, cookies and privacy</a></li><li><a href="#step-9">Step 9: Server-side and attribution</a></li><li><a href="#step-10">Step 10: Report, fix and retest</a></li><li><a href="#checklist">The full checklist</a></li><li><a href="#faq">Common questions</a></li></ol></nav>
+<section id="quick-answer">
+<h2>What is a website tracking audit?</h2>
+<p>A website tracking audit checks whether your site sends the right events, with the right details, to the right accounts, and only when consent allows it. It compares what should happen for each important action with what you can prove did happen.</p>
+<p>That matters because an installed tag isn&rsquo;t the same as useful data. A page can load Meta&rsquo;s and Google&rsquo;s code perfectly and still never report an add to cart, or report every sale twice. Ad platforms then learn from the wrong signals, and your reports disagree with your orders.</p>
+<p><strong>The short version:</strong></p>
+<ol class="ar-short">
+<li>Write down which actions matter and which event each one should send.</li>
+<li>List every tag, pixel, container and app that could send events.</li>
+<li>Do each action yourself and record the data layer push and the browser request.</li>
+<li>Check the event&rsquo;s name, account ID and details against your plan.</li>
+<li>Repeat with cookies accepted and with cookies rejected.</li>
+<li>Confirm in each platform&rsquo;s account that the event arrived.</li>
+<li>Rate the findings, fix the worst first and repeat the same test.</li>
+</ol>
+<h3>What you can check without account access</h3>
+<div class="ar-table"><table><caption>What a public check can and can&rsquo;t prove</caption><thead><tr><th scope="col">Question</th><th scope="col">Without access</th><th scope="col">With authorized access</th></tr></thead><tbody><tr><th scope="row">Is a tag present?</th><td data-l="Without access">Yes, if it loads in the browser</td><td data-l="With authorized access">Yes, including paused and unpublished tags</td></tr><tr><th scope="row">Did the browser send an event?</th><td data-l="Without access">Yes, for the actions you test</td><td data-l="With authorized access">Yes</td></tr><tr><th scope="row">Did the platform accept it?</th><td data-l="Without access">No</td><td data-l="With authorized access">Yes, in DebugView, Test events or tag diagnostics</td></tr><tr><th scope="row">Was it counted as a conversion?</th><td data-l="Without access">No</td><td data-l="With authorized access">Yes, in that platform&rsquo;s reports</td></tr><tr><th scope="row">Do server events arrive?</th><td data-l="Without access">No. You may see hints, not proof</td><td data-l="With authorized access">Yes, in server logs and the receiving account</td></tr></tbody></table></div>
+<h3>The four levels of evidence</h3>
+<p>Most audit mistakes come from treating one kind of proof as another. Write the level next to every finding.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/tracking-audit/tracking-audit-evidence-levels-mobile.svg" width="640" height="980" /><img src="/assets/images/tracking-audit/tracking-audit-evidence-levels.svg" width="1200" height="470" alt="Four distinct levels of tracking audit evidence." loading="lazy" decoding="async" /></picture><figcaption>Each level proves only itself. A tag in the page doesn&rsquo;t prove a request, and a request doesn&rsquo;t prove that the platform recorded anything. The last level requires authorized account access.</figcaption></figure>
+<ol>
+<li><strong>Detected tag:</strong> the code or library is in the page.</li>
+<li><strong>Source callback:</strong> the site pushed to the data layer, or called a function such as <code>gtag()</code> or <code>fbq()</code>.</li>
+<li><strong>Browser request:</strong> a network request with that event left the browser for the platform&rsquo;s address.</li>
+<li><strong>Account receipt:</strong> the event appears in the right property, pixel or conversion action.</li>
+</ol>
+<p>If you couldn&rsquo;t check a level, call it <strong>unverified</strong>. That isn&rsquo;t a pass, and it isn&rsquo;t a failure either.</p>
+</section>
+
+<section id="plan">
+<h2>Before you start: write the measurement plan</h2>
+<p>You can&rsquo;t call an event wrong until you&rsquo;ve written down what right looks like. Start with business goals, then list the few actions that show progress toward them.</p>
+<ul>
+<li><strong>Ecommerce goals</strong> usually follow the funnel: product view, add to cart, checkout, purchase and refund.</li>
+<li><strong>Lead generation goals</strong> usually follow contact quality: form success, call connected, qualified lead and closed sale.</li>
+</ul>
+<div class="ar-table ar-wide"><table><caption>Sample measurement plan (example values)</caption><thead><tr><th scope="col">Action</th><th scope="col">Expected event</th><th scope="col">Platform and ID</th><th scope="col">Required parameters</th><th scope="col">Evidence needed</th></tr></thead><tbody><tr><th scope="row">Views a product</th><td data-l="Expected event"><code>view_item</code></td><td data-l="Platform and ID">GA4, <code>G-EXAMPLE1</code></td><td data-l="Required parameters"><code>items</code> with an ID or name, plus <code>currency</code> if <code>value</code> is sent</td><td data-l="Evidence needed">Data layer push, request, DebugView</td></tr><tr><th scope="row">Adds to cart</th><td data-l="Expected event"><code>AddToCart</code></td><td data-l="Platform and ID">Meta Pixel, <code>1234567890</code></td><td data-l="Required parameters"><code>contents</code> if you run catalog ads</td><td data-l="Evidence needed">Request, Test events</td></tr><tr><th scope="row">Completes an order</th><td data-l="Expected event"><code>purchase</code></td><td data-l="Platform and ID">GA4, <code>G-EXAMPLE1</code></td><td data-l="Required parameters"><code>transaction_id</code>, <code>value</code>, <code>currency</code>, <code>items</code></td><td data-l="Evidence needed">DebugView, matching order record</td></tr><tr><th scope="row">Sends the quote form</th><td data-l="Expected event"><code>generate_lead</code></td><td data-l="Platform and ID">GA4, <code>G-EXAMPLE1</code></td><td data-l="Required parameters">Form name, if you report on it</td><td data-l="Evidence needed">Request after success, CRM test entry</td></tr></tbody></table></div>
+<p>Record the test conditions too: the date, page addresses, browser, device, country, consent choice and whether you were signed in. Without them nobody can repeat your result.</p>
+<div class="guide-note"><p><strong>Auditing before you launch ads?</strong> Check the landing page, the one conversion you plan to bid on and its consent behavior first. An agency taking over an account should also ask who owns each tag and container before changing anything.</p></div>
+</section>
+
+<section id="step-1">
+<h2>Step 1: Inventory every tracking technology</h2>
+<p>List everything that can send an event, where it&rsquo;s loaded from and who owns it. Open your browser&rsquo;s developer tools, choose the Network tab, reload the page and filter by the names below.</p>
+<div class="ar-table"><table><caption>What to look for in the Network tab</caption><thead><tr><th scope="col">Technology</th><th scope="col">Look for</th><th scope="col">ID to record</th></tr></thead><tbody><tr><th scope="row">Google Tag Manager</th><td data-l="Look for"><code>gtm.js</code></td><td data-l="ID to record"><code>GTM-&hellip;</code></td></tr><tr><th scope="row">Google Analytics 4</th><td data-l="Look for"><code>gtag/js</code>, then <code>/g/collect</code></td><td data-l="ID to record">Measurement ID, <code>G-&hellip;</code></td></tr><tr><th scope="row">Google Ads</th><td data-l="Look for"><code>gtag/js</code>, then <code>viewthroughconversion</code> or <code>conversion</code></td><td data-l="ID to record">Conversion ID <code>AW-&hellip;</code> and the conversion label</td></tr><tr><th scope="row">Meta Pixel</th><td data-l="Look for"><code>fbevents.js</code>, then <code>facebook.com/tr</code></td><td data-l="ID to record">Numeric pixel ID</td></tr></tbody></table></div>
+<p>In every row the first file is the library and the second request is the event. Seeing the library alone is level 1 evidence.</p>
+<p>Then look for the same ID loaded more than once. Common sources are:</p>
+<ul>
+<li>code pasted into the theme or template</li>
+<li>a tag inside Google Tag Manager</li>
+<li>a Shopify app, a Shopify customer events pixel or a WordPress plugin</li>
+<li>an old agency&rsquo;s container that nobody removed</li>
+</ul>
+<p>Two loaders for one ID are a lead to follow, not a verdict. Step 7 shows how to confirm whether they really double an event.</p>
+</section>
+
+<section id="step-2">
+<h2>Step 2: Check the data layer and firing logic</h2>
+<p>The data layer is a list your site writes to, so Tag Manager knows what just happened. A tag fires when a push matches its trigger, and its variables read their values from the same list. <a href="https://developers.google.com/tag-platform/tag-manager/datalayer" target="_blank" rel="noopener">Google&rsquo;s data layer guide</a> notes two details that cause many faults: names are case-sensitive, and values last only for the current page.</p>
+<p>Do one action and follow it all the way through. Here is a synthetic example of a shopper adding a mug:</p>
+<pre tabindex="0" aria-label="Example data layer push"><code>dataLayer.push({
+  event: 'add_to_cart',
+  ecommerce: {
+    currency: 'USD',
+    value: 18.00,
+    items: [{
+      item_id: 'MUG-01',
+      item_name: 'Example mug',
+      price: 18.00,
+      quantity: 1
+    }]
+  }
+});</code></pre>
+<div class="ar-table"><table><caption>The same action in the outgoing GA4 request (example, redacted)</caption><thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">What it tells you</th></tr></thead><tbody><tr><th scope="row"><code>tid</code></th><td data-l="Value"><code>G-EXAMPLE1</code></td><td data-l="What it tells you">The property&rsquo;s measurement ID</td></tr><tr><th scope="row"><code>en</code></th><td data-l="Value"><code>add_to_cart</code></td><td data-l="What it tells you">The event name</td></tr><tr><th scope="row"><code>pr1</code></th><td data-l="Value"><code>idMUG-01~nmExample mug~pr18&hellip;</code></td><td data-l="What it tells you">The first item&rsquo;s ID, name and price</td></tr><tr><th scope="row"><code>cu</code></th><td data-l="Value"><code>USD</code></td><td data-l="What it tells you">The currency</td></tr><tr><th scope="row"><code>cid</code></th><td data-l="Value"><em>redacted</em></td><td data-l="What it tells you">A browser identifier. Leave it out of your report</td></tr></tbody></table></div>
+<p>These short field names come from watching live requests. Google doesn&rsquo;t document them as a fixed reference, so confirm the final event in DebugView.</p>
+<h3>When the push happens but no request follows</h3>
+<p>A push is level 2 evidence. The request can still be missing because:</p>
+<ul>
+<li>no trigger listens for that exact event name</li>
+<li>the value is pushed after the tag has already fired</li>
+<li>consent is denied and the tag waits</li>
+<li>a script error, content blocker or bot filter stops it</li>
+</ul>
+<p><a href="https://support.google.com/tagmanager/answer/6107056" target="_blank" rel="noopener">Tag Manager&rsquo;s Preview mode</a> answers most of these questions. It shows which tags fired, what triggered them or held them back, and the data they processed. You need access to the container for that. The published container file is public, but it won&rsquo;t show you unpublished changes, version notes or why someone built a trigger that way. If the setup itself is the problem, see how I approach <a href="/google-tag-manager-consultant">Tag Manager and data layer work</a>.</p>
+</section>
+
+<section id="step-3">
+<h2>Step 3: Audit your GA4 events</h2>
+<ol>
+<li><strong>Start Tag Assistant</strong> or Tag Manager Preview, which turns on debug mode for your own browser.</li>
+<li><strong>Do one action at a time</strong> and note the exact minute.</li>
+<li><strong>Check the request.</strong> Filter the Network tab by <code>collect</code> and compare <code>tid</code> with the measurement ID in your plan.</li>
+<li><strong>Open DebugView</strong> in the GA4 property and click the event to read its parameters. <a href="https://support.google.com/analytics/answer/7201382" target="_blank" rel="noopener">DebugView</a> covers the last 30 minutes.</li>
+<li><strong>Check the standard reports later.</strong> <a href="https://developers.google.com/analytics/devguides/collection/ga4/troubleshoot" target="_blank" rel="noopener">Google suggests allowing 24 to 48 hours</a>, so an empty report right after a test proves nothing.</li>
+</ol>
+<p>Look closely at these details:</p>
+<ul>
+<li><strong>Names.</strong> Use Google&rsquo;s recommended names exactly. <code>add_to_basket</code> is collected, but not as an ecommerce event.</li>
+<li><strong>Items.</strong> Each item needs <code>item_id</code> or <code>item_name</code>.</li>
+<li><strong>Value and currency.</strong> <a href="https://developers.google.com/analytics/devguides/collection/ga4/ecommerce" target="_blank" rel="noopener">Set <code>currency</code> whenever you send <code>value</code></a>.</li>
+<li><strong>Transaction ID.</strong> It must be unique per order and never empty. GA4 <a href="https://support.google.com/analytics/answer/12313109" target="_blank" rel="noopener">treats purchases with an empty ID as duplicates of each other</a>.</li>
+</ul>
+<div class="guide-note"><p><strong>Not observed or not tested?</strong> If you added a product to the cart and saw no <code>add_to_cart</code>, write &ldquo;not observed in this test&rdquo;. If you never reached that step, write &ldquo;not tested&rdquo;. Only the first one is a finding.</p></div>
+<p>If events reach DebugView but key events still look wrong, work through <a href="/ga4-not-tracking-conversions">why GA4 isn&rsquo;t tracking conversions</a>. For a rebuild of the property itself, there&rsquo;s <a href="/ga4-consultant">GA4 consulting</a>.</p>
+</section>
+
+<section id="step-4">
+<h2>Step 4: Audit Meta Pixel and Google Ads</h2>
+<h3>Meta Pixel</h3>
+<p>Expect <code>PageView</code> on each page, then <code>ViewContent</code>, <code>AddToCart</code>, <code>InitiateCheckout</code> and <code>Purchase</code> on a store. A lead site would use <code>Lead</code> or <code>Contact</code> instead. Check the pixel ID on every request to <code>facebook.com/tr</code>.</p>
+<p><a href="https://developers.facebook.com/documentation/meta-pixel/reference" target="_blank" rel="noopener">Meta&rsquo;s reference</a> requires <code>value</code> and <code>currency</code> on <code>Purchase</code>. On the earlier events they&rsquo;re optional. Catalog ads add their own rule: <code>AddToCart</code> needs <code>contents</code>, while <code>ViewContent</code> and <code>Purchase</code> need <code>contents</code> or <code>content_ids</code>. So a missing value on <code>AddToCart</code> is a possible improvement, not an error.</p>
+<p>To confirm receipt, open Test events in Meta Events Manager and repeat the action.</p>
+<h3>Google Ads</h3>
+<p>Each conversion action has a conversion ID and its own label. Compare both with the values in the Google Ads account, because a tag with last year&rsquo;s label still fires and simply feeds the wrong action. <a href="https://support.google.com/google-ads/answer/9148089" target="_blank" rel="noopener">Google Ads tag diagnostics</a> shows the status of each action and can take 24 to 48 hours to update after a fix. If the labels are a mess, that&rsquo;s what <a href="/google-ads-conversion-tracking">Google Ads conversion tracking work</a> sorts out.</p>
+<h3>One action, several requests</h3>
+<div class="ar-table"><table><caption>Which repeats are a problem?</caption><thead><tr><th scope="col">What you see after one add to cart</th><th scope="col">Verdict</th></tr></thead><tbody><tr><th scope="row">One request each to GA4, Meta and Google Ads</th><td data-l="Verdict">Expected. Three platforms each get their own copy</td></tr><tr><th scope="row">Requests to two GA4 properties with different IDs</th><td data-l="Verdict">Check the plan. It may be intended, or left over</td></tr><tr><th scope="row">Two <code>AddToCart</code> requests to the same pixel, a moment apart</th><td data-l="Verdict">Duplicate candidate. Go to step 7</td></tr><tr><th scope="row">Two requests to the same pixel after two clicks</th><td data-l="Verdict">Expected. The action happened twice</td></tr></tbody></table></div>
+<p>Don&rsquo;t apply one platform&rsquo;s rules to another. GA4&rsquo;s <code>items</code>, Meta&rsquo;s <code>contents</code> and a Google Ads label do different jobs.</p>
+</section>
+
+<section id="step-5">
+<h2>Step 5: Audit the ecommerce funnel</h2>
+<p>Walk through the store once as a shopper. Fill in the last two columns as you go, and paste the table into your own document if that&rsquo;s easier.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/tracking-audit/ecommerce-tracking-audit-funnel-mobile.svg" width="640" height="1060" /><img src="/assets/images/tracking-audit/ecommerce-tracking-audit-funnel.svg" width="1200" height="450" alt="Ecommerce event tracking checklist from product view through checkout." loading="lazy" decoding="async" /></picture><figcaption>The first four steps can be tested on a live store without ordering. Purchase stays &ldquo;not tested&rdquo; in a public audit and needs a test order that you control.</figcaption></figure>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" data-copy="ar-sheet">Copy worksheet</button><span role="status"></span></div>
+<div id="ar-sheet">
+<div class="ar-table ar-wide sheet"><table><caption>Ecommerce funnel worksheet</caption><thead><tr><th scope="col">Step</th><th scope="col">Expected event (GA4 / Meta)</th><th scope="col">Parameters to check</th><th scope="col">Actual evidence</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row">Product view</th><td data-l="Expected event (GA4 / Meta)"><code>view_item</code> / <code>ViewContent</code></td><td data-l="Parameters to check">Item or variant ID, price, currency</td><td data-l="Actual evidence"></td><td data-l="Status">Not tested</td></tr><tr><th scope="row">Add to cart</th><td data-l="Expected event (GA4 / Meta)"><code>add_to_cart</code> / <code>AddToCart</code></td><td data-l="Parameters to check">Same ID as the product view, quantity, value, currency</td><td data-l="Actual evidence"></td><td data-l="Status">Not tested</td></tr><tr><th scope="row">View cart</th><td data-l="Expected event (GA4 / Meta)"><code>view_cart</code> / no standard Meta event</td><td data-l="Parameters to check">All items in the cart, value, currency</td><td data-l="Actual evidence"></td><td data-l="Status">Not tested</td></tr><tr><th scope="row">Begin checkout</th><td data-l="Expected event (GA4 / Meta)"><code>begin_checkout</code> / <code>InitiateCheckout</code></td><td data-l="Parameters to check">Items, value, currency</td><td data-l="Actual evidence"></td><td data-l="Status">Not tested</td></tr><tr><th scope="row">Purchase</th><td data-l="Expected event (GA4 / Meta)"><code>purchase</code> / <code>Purchase</code></td><td data-l="Parameters to check">Unique order ID, value, currency, items</td><td data-l="Actual evidence"></td><td data-l="Status">Not tested</td></tr></tbody></table></div>
+</div>
+<ul>
+<li><strong>IDs must match your product feed.</strong> If the feed uses variant IDs and the event sends the parent product ID, catalog ads can&rsquo;t join them.</li>
+<li><strong>Decide what value means.</strong> Choose with or without tax and shipping, then use the same rule on every platform.</li>
+<li><strong>Never place real orders on a store you don&rsquo;t own.</strong> Use a development store or a test payment method on your own store.</li>
+</ul>
+<h3>If the store runs on Shopify</h3>
+<p>A Shopify customer event is a source callback, so it&rsquo;s level 2 evidence. A successful callback in <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/custom-pixels/testing" target="_blank" rel="noopener">Shopify&rsquo;s Pixel Helper</a> says your pixel code ran. It doesn&rsquo;t say GA4, Meta or Google Ads received anything.</p>
+<p>Two more behaviors look like faults and aren&rsquo;t:</p>
+<ul>
+<li>On stores with Checkout Extensibility, <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_started" target="_blank" rel="noopener"><code>checkout_started</code> fires every time</a> a shopper enters checkout. A second event may be a shopper who went back to the cart.</li>
+<li><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_completed" target="_blank" rel="noopener"><code>checkout_completed</code> fires once per checkout</a>, on the first upsell page if there is one. It doesn&rsquo;t fire at all if that page never loads.</li>
+</ul>
+<p>There&rsquo;s more on this in <a href="/shopify-ga4-tracking">Shopify GA4 tracking</a>.</p>
+<h3>An order isn&rsquo;t the same as revenue</h3>
+<p>A purchase event records that an order was placed. It doesn&rsquo;t know about later cancellations, returns or unpaid orders. Cash on delivery makes the gap larger, because the money arrives days later or not at all. Send a <code>refund</code> event with the original <code>transaction_id</code> where you can, and compare revenue with your order system, not with the pixel.</p>
+</section>
+
+<section id="step-6">
+<h2>Step 6: Audit lead generation</h2>
+<p>Lead sites often record the easiest signal and call it a lead. Treat these as separate outcomes:</p>
+<div class="ar-table"><table><caption>Five outcomes that are often mixed up</caption><thead><tr><th scope="col">Outcome</th><th scope="col">What it proves</th><th scope="col">Where to confirm it</th></tr></thead><tbody><tr><th scope="row">Click on a phone, email or WhatsApp link</th><td data-l="What it proves">Someone pressed the link</td><td data-l="Where to confirm it">Browser request</td></tr><tr><th scope="row">Form success</th><td data-l="What it proves">The form was accepted, not only submitted</td><td data-l="Where to confirm it">Success message or thank-you page, plus a test entry</td></tr><tr><th scope="row">Call connected or message received</th><td data-l="What it proves">A real contact happened</td><td data-l="Where to confirm it">Phone system or WhatsApp Business</td></tr><tr><th scope="row">Qualified lead</th><td data-l="What it proves">Sales agreed that it fits</td><td data-l="Where to confirm it">CRM status</td></tr><tr><th scope="row">Closed sale</th><td data-l="What it proves">Money was agreed</td><td data-l="Where to confirm it">CRM or invoice</td></tr></tbody></table></div>
+<p><strong>Example (hypothetical):</strong> a clinic counts every click on its phone number as a conversion. The tag works perfectly. But some visitors press the number by accident, and others call after hours and reach nobody. Google Ads then looks for more people who press the link, not for people who book. The event is technically correct and still a weak bidding signal.</p>
+<p>A public check can show the click event. It can&rsquo;t show that a call connected, a CRM entry was made or a sale was credited to an ad. Test real submissions only on forms you own, with clearly marked test details, and delete the entries afterwards. If the CRM and GA4 disagree, compare them with <a href="/guides/ga4-conversions-dont-match-crm">this guide to GA4 and CRM mismatches</a>.</p>
+</section>
+
+<section id="step-7">
+<h2>Step 7: Find duplicate and missing events</h2>
+<p>A duplicate means one action, one destination ID and the same event sent more than once. Before you report it, rule out a second click, a page reload and a second platform.</p>
+<div class="ar-table ar-wide"><table><caption>Diagnostic table</caption><thead><tr><th scope="col">Symptom</th><th scope="col">Possible cause</th><th scope="col">Evidence to collect</th><th scope="col">Fix</th><th scope="col">Retest</th></tr></thead><tbody><tr><th scope="row">Two page views on one load</th><td data-l="Possible cause">The same ID in the theme and in Tag Manager, or a single-page app that sends its own</td><td data-l="Evidence to collect">Two requests with the same <code>tid</code> and page, and what started each one</td><td data-l="Fix">Keep one loader</td><td data-l="Retest">Reload once and count one request</td></tr><tr><th scope="row">No <code>add_to_cart</code></th><td data-l="Possible cause">The site pushes nothing, or no trigger matches</td><td data-l="Evidence to collect">Data layer after the click, Preview mode</td><td data-l="Fix">Add the push or correct the trigger name</td><td data-l="Retest">Add one item again</td></tr><tr><th scope="row">Wrong value or item ID</th><td data-l="Possible cause">Price sent as text with a symbol, or a parent ID instead of the variant</td><td data-l="Evidence to collect">Parameters next to the product page</td><td data-l="Fix">Send a number and the feed&rsquo;s ID format</td><td data-l="Retest">Test a product with variants</td></tr><tr><th scope="row">Conversion tag doesn&rsquo;t fire</th><td data-l="Possible cause">Wrong label, trigger on an old thank-you page, or denied consent</td><td data-l="Evidence to collect">Tag Assistant with consent accepted</td><td data-l="Fix">Update the label or the trigger</td><td data-l="Retest">Complete one test conversion</td></tr><tr><th scope="row">One order counted twice</th><td data-l="Possible cause">Thank-you page reloaded, or two purchase tags</td><td data-l="Evidence to collect">Same <code>transaction_id</code> in two requests</td><td data-l="Fix">Fire once per order and send the ID to every platform</td><td data-l="Retest">Reload the thank-you page</td></tr><tr><th scope="row">Events drop after a banner change</th><td data-l="Possible cause">Consent update never reaches the tags</td><td data-l="Evidence to collect">Consent tab in Tag Assistant, before and after accepting</td><td data-l="Fix">Repair the banner&rsquo;s consent update</td><td data-l="Retest">Repeat accept and reject</td></tr></tbody></table></div>
+<p>A transaction ID limits the damage, but it isn&rsquo;t a cure. GA4 uses it to remove repeated purchases, and Google Ads ignores a repeat <a href="https://support.google.com/google-ads/answer/6386790" target="_blank" rel="noopener">within the same conversion action</a>. Two requests in the browser therefore don&rsquo;t prove that a sale was counted twice. Only the account can show that. Fix the cause either way.</p>
+</section>
+
+<section id="step-8">
+<h2>Step 8: Check consent, cookies and privacy</h2>
+<p>Use a fresh private window for each run, so an old choice doesn&rsquo;t affect the result.</p>
+<ol>
+<li><strong>Before any choice.</strong> Load the page and don&rsquo;t touch the banner. Note which requests leave and which cookies appear.</li>
+<li><strong>Accept.</strong> Check that consent updates and that the waiting tags now fire.</li>
+<li><strong>Reject.</strong> Start again and reject. Check that tags follow the rule you intended.</li>
+<li><strong>Next page.</strong> Check that the choice is remembered.</li>
+</ol>
+<p>For Google tags, <a href="https://developers.google.com/tag-platform/security/guides/consent-debugging" target="_blank" rel="noopener">the Consent tab in Tag Assistant</a> shows the default and the update. Consent Mode v2 uses four signals: <code>ad_storage</code>, <code>analytics_storage</code>, <code>ad_user_data</code> and <code>ad_personalization</code>. The default has to be set before any tag uses it.</p>
+<div class="ar-table"><table><caption>Basic and advanced Consent Mode</caption><thead><tr><th scope="col">Situation</th><th scope="col">Basic</th><th scope="col">Advanced</th></tr></thead><tbody><tr><th scope="row">Before a choice</th><td data-l="Basic">Google tags don&rsquo;t load</td><td data-l="Advanced">Tags load with consent denied by default</td></tr><tr><th scope="row">After a rejection</th><td data-l="Basic">Nothing is sent to Google</td><td data-l="Advanced">Measurements without cookies are sent</td></tr><tr><th scope="row">In your audit</th><td data-l="Basic">Any Google Analytics or Google Ads request before consent is a finding</td><td data-l="Advanced">A request alone isn&rsquo;t a finding. Check its consent state</td></tr></tbody></table></div>
+<p><a href="https://developers.google.com/tag-platform/security/concepts/consent-mode" target="_blank" rel="noopener">Consent Mode</a> passes on a choice. It doesn&rsquo;t provide the banner, and an audit like this can&rsquo;t tell you whether your setup is lawful. Ask a privacy professional about that.</p>
+<h3>Cookie lifetime: configured or effective?</h3>
+<p>A cookie can be set to last 400 days and still disappear sooner. <a href="https://webkit.org/tracking-prevention/" target="_blank" rel="noopener">Safari&rsquo;s tracking prevention</a> deletes cookies created by JavaScript after seven days without interaction with the site. Record the configured expiry, and note separately which browsers may shorten it.</p>
+<p>Keep personal data out of your evidence. Don&rsquo;t record email addresses, phone numbers, cookie values, passwords or API keys, and don&rsquo;t ask anyone to send them to you.</p>
+</section>
+
+<section id="step-9">
+<h2>Step 9: Review server-side tracking and attribution</h2>
+<h3>What the browser can show</h3>
+<p>With server-side Tag Manager, the browser often sends events to an address on your own domain, such as <code>sgtm.example.com</code>. You can see that first hop. You can&rsquo;t see the second one, from the server to GA4, Meta or Google Ads, because it never touches the browser. The absence of a first-party address doesn&rsquo;t prove that no server events exist either.</p>
+<div class="ar-table"><table><caption>Three separate Meta checks</caption><thead><tr><th scope="col">Check</th><th scope="col">Question</th><th scope="col">Where</th></tr></thead><tbody><tr><th scope="row">Deduplication</th><td data-l="Question">Do the browser and server copies share one event name and event ID?</td><td data-l="Where">Events Manager. Meta matches copies <a href="https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events" target="_blank" rel="noopener">within 48 hours</a> of the first</td></tr><tr><th scope="row">Receipt</th><td data-l="Question">Did Meta accept the server event?</td><td data-l="Where">Test events, and the server&rsquo;s own logs</td></tr><tr><th scope="row">Event Match Quality</th><td data-l="Question">How well can Meta match events to people?</td><td data-l="Where">Events Manager. A high score doesn&rsquo;t prove that events are complete or correct</td></tr></tbody></table></div>
+<p>For the details, read <a href="/guides/meta-capi-deduplication-event-id">how <code>event_id</code> stops double counting</a>. If you need it built, see <a href="/meta-capi-setup">Meta CAPI setup</a> and <a href="/server-side-tracking-setup">server-side tracking setup</a>.</p>
+<p>Not every site needs a tagging server. Fix broken browser events first, because a server forwards bad data just as faithfully as good data.</p>
+<h3>Attribution checks</h3>
+<ul>
+<li><strong>Test the click IDs.</strong> Open a landing page with <code>?gclid=test123</code> and test UTM values. Follow every redirect and check that they survive.</li>
+<li><strong>Cross domains.</strong> If checkout or booking runs on another domain, set up <a href="https://support.google.com/analytics/answer/10071811" target="_blank" rel="noopener">cross-domain measurement</a> and check that the session continues.</li>
+<li><strong>Clean UTMs.</strong> Use one spelling per source, and never put UTMs on internal links.</li>
+</ul>
+<p>These checks show that the information survives. They don&rsquo;t make two platforms agree, because each one credits conversions by its own rules.</p>
+</section>
+
+<section id="step-10">
+<h2>Step 10: Write the report, fix and retest</h2>
+<p>A good finding lets someone else see what you saw. Give each one a severity based on business impact and on how sure you are. Skip overall scores that nobody can explain.</p>
+<div class="ar-table"><table><caption>Severity levels</caption><thead><tr><th scope="col">Severity</th><th scope="col">Use it when</th><th scope="col">Example</th></tr></thead><tbody><tr><th scope="row"><span class="ar-b crit">Critical</span></th><td data-l="Use it when">A main conversion is missing, doubled or sent to the wrong account, and you have evidence</td><td data-l="Example">One test order sent two purchases to one property</td></tr><tr><th scope="row"><span class="ar-b imp">Important</span></th><td data-l="Use it when">Data is usable but incomplete or misleading</td><td data-l="Example">Item IDs don&rsquo;t match the product feed</td></tr><tr><th scope="row"><span class="ar-b obs">Observation</span></th><td data-l="Use it when">Worth improving, with no proven harm</td><td data-l="Example">An unused container still loads</td></tr><tr><th scope="row"><span class="ar-b unv">Not tested / Unverified</span></th><td data-l="Use it when">You couldn&rsquo;t reach the step or the account</td><td data-l="Example">Purchase, server events</td></tr></tbody></table></div>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/tracking-audit/tracking-audit-example-report-mobile.webp" width="750" height="966" /><img src="/assets/images/tracking-audit/tracking-audit-example-report.webp" width="1200" height="560" alt="Example tracking audit report with evidence and fix recommendations." loading="lazy" decoding="async" /></picture><figcaption>Synthetic example data, not a real client. The same findings follow as text.</figcaption></figure>
+<div class="ar-table ar-wide"><table><caption>Example findings (synthetic data)</caption><thead><tr><th scope="col">Observed evidence</th><th scope="col">Expected result</th><th scope="col">Impact</th><th scope="col">Recommended fix</th><th scope="col">Confidence</th><th scope="col">Retest status</th></tr></thead><tbody><tr><th scope="row">One add to cart, two <code>AddToCart</code> requests to pixel 1234567890, 0.3 seconds apart <span class="ar-b crit">Critical</span></th><td data-l="Expected result">One request</td><td data-l="Impact">Cart events may be overstated. Events Manager has to confirm it</td><td data-l="Recommended fix">Remove the theme copy and keep the app&rsquo;s pixel</td><td data-l="Confidence">High, repeated 3 times</td><td data-l="Retest status">Passed</td></tr><tr><th scope="row"><code>view_item</code> is in the data layer, no GA4 request follows <span class="ar-b imp">Important</span></th><td data-l="Expected result">One <code>view_item</code> request</td><td data-l="Impact">GA4 may be missing product views. Check the property</td><td data-l="Recommended fix">Add a trigger for <code>view_item</code></td><td data-l="Confidence">High</td><td data-l="Retest status">Waiting for the fix</td></tr><tr><th scope="row"><code>add_to_cart</code> has <code>value</code> but no <code>currency</code> <span class="ar-b imp">Important</span></th><td data-l="Expected result">Both fields</td><td data-l="Impact">Revenue figures may be unreliable</td><td data-l="Recommended fix">Add the store currency</td><td data-l="Confidence">High</td><td data-l="Retest status">Failed, still missing</td></tr><tr><th scope="row">Purchase not placed <span class="ar-b unv">Not tested</span></th><td data-l="Expected result">One purchase per order</td><td data-l="Impact">Unknown</td><td data-l="Recommended fix">Place a test order on your own store</td><td data-l="Confidence">None yet</td><td data-l="Retest status">Not tested</td></tr></tbody></table></div>
+<h3>What to fix first</h3>
+<ol>
+<li>Conversions that your ads bid on.</li>
+<li>Events sent to the wrong account, or sent before consent when they shouldn&rsquo;t be.</li>
+<li>Missing steps earlier in the funnel.</li>
+<li>Details that improve matching and reporting.</li>
+</ol>
+<p>Change one thing at a time. Then repeat the same test with the same page, browser and consent choice, and add the new evidence next to the old. Tell the team the date of each fix, since a sudden drop in conversions may just be the end of double counting.</p>
+</section>
+
+<section id="checklist">
+<h2>The complete tracking audit checklist</h2>
+<p>This works on its own during an audit. Tick items as you go. Your ticks stay in this browser and aren&rsquo;t sent anywhere.</p>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" id="ar-print">Print checklist</button><button type="button" class="btn btn-secondary" data-copy="ar-list">Copy for a spreadsheet</button><span role="status"></span></div>
+<div class="ar-list" id="ar-list"><table><caption>Website tracking audit checklist, 35 checks</caption><thead><tr><th scope="col">Done</th><th scope="col">Check</th><th scope="col" class="nt">Evidence or notes</th></tr></thead><tbody><tr class="grp"><th scope="colgroup" colspan="3">Plan</th></tr><tr><td class="ck"><input type="checkbox" id="ck1" /></td><td><label for="ck1">Goals and key actions are written down</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck2" /></td><td><label for="ck2">Each action has an expected event, platform, account ID and required parameters</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck3" /></td><td><label for="ck3">Test date, device, browser, country and consent choice are recorded</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">1. Inventory</th></tr><tr><td class="ck"><input type="checkbox" id="ck4" /></td><td><label for="ck4">Every GTM, GA4, Google Ads and Meta ID is listed with its source and owner</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck5" /></td><td><label for="ck5">IDs match the accounts the business uses today</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck6" /></td><td><label for="ck6">IDs loaded from more than one place are marked for step 7</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">2. Data layer</th></tr><tr><td class="ck"><input type="checkbox" id="ck7" /></td><td><label for="ck7">Each key action pushes the expected event once</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck8" /></td><td><label for="ck8">Names, letter case and values match the plan</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck9" /></td><td><label for="ck9">Pushes with no request are explained in Preview mode</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">3. GA4</th></tr><tr><td class="ck"><input type="checkbox" id="ck10" /></td><td><label for="ck10">Requests carry the right measurement ID</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck11" /></td><td><label for="ck11">Recommended event names are used exactly</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck12" /></td><td><label for="ck12"><code>items</code>, <code>value</code> and <code>currency</code> are correct where they apply</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck13" /></td><td><label for="ck13">Events appear in DebugView</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">4. Meta and Google Ads</th></tr><tr><td class="ck"><input type="checkbox" id="ck14" /></td><td><label for="ck14">Each Meta event reaches the right pixel and appears in Test events</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck15" /></td><td><label for="ck15">Google Ads conversion ID and label match the account</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck16" /></td><td><label for="ck16">Google Ads tag diagnostics show no open problem</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">5. Ecommerce</th></tr><tr><td class="ck"><input type="checkbox" id="ck17" /></td><td><label for="ck17">Product view, add to cart, view cart and checkout are tested</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck18" /></td><td><label for="ck18">Item IDs match the product feed</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck19" /></td><td><label for="ck19">A test order on a store you control sends one purchase, with a unique order ID</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck20" /></td><td><label for="ck20">Cancellations and refunds have a plan</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">6. Leads</th></tr><tr><td class="ck"><input type="checkbox" id="ck21" /></td><td><label for="ck21">Form events fire on success, not on the button click</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck22" /></td><td><label for="ck22">Clicks, contacts, qualified leads and sales are kept apart</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck23" /></td><td><label for="ck23">A marked test lead reached the CRM and was deleted</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">7. Duplicates and gaps</th></tr><tr><td class="ck"><input type="checkbox" id="ck24" /></td><td><label for="ck24">One action sends one event per platform ID</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck25" /></td><td><label for="ck25">Reloading the thank-you page doesn&rsquo;t add a purchase</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck26" /></td><td><label for="ck26">Missing events are separated from untested steps</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">8. Consent and privacy</th></tr><tr><td class="ck"><input type="checkbox" id="ck27" /></td><td><label for="ck27">Before a choice, accept and reject were each tested in a fresh window</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck28" /></td><td><label for="ck28">All four Consent Mode v2 signals have a default and an update</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck29" /></td><td><label for="ck29">Reports contain no personal data or secrets</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">9. Server and attribution</th></tr><tr><td class="ck"><input type="checkbox" id="ck30" /></td><td><label for="ck30">Server events are confirmed in the receiving account or logs</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck31" /></td><td><label for="ck31">Browser and server copies share an event name and event ID</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck32" /></td><td><label for="ck32">UTMs and <code>gclid</code> survive redirects and domain changes</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">10. Report and retest</th></tr><tr><td class="ck"><input type="checkbox" id="ck33" /></td><td><label for="ck33">Each finding has evidence, impact, fix, severity and confidence</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck34" /></td><td><label for="ck34">Untested and unverified items are listed openly</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck35" /></td><td><label for="ck35">Each fix was retested the same way, with a date</label></td><td class="nt" aria-label="Notes"></td></tr></tbody></table></div>
+</section>
+
+<section id="tools">
+<h2>Check the browser side for free, then go deeper if you need to</h2>
+<p>You can do every browser check above by hand. To get a head start, the free checker opens your site in a real browser and records the tracking events it sends. On a store it views a product, adds it to the cart and opens checkout. On a lead site it tries the contact links. You get the events per platform, the likely issues and the evidence behind them.</p>
+<p>Only scan a site you own or have permission to audit, because it&rsquo;s a real visit that can show up in your reports. It never buys anything or submits a form, and it can&rsquo;t see inside your accounts. Purchase, server events and account receipt stay on your own list.</p>
+<div class="guide-cta">
+<h3>Free Website Tracking Checker</h3>
+<p>See which events your site sends to GA4, Meta, Google Ads and TikTok. No sign-up.</p>
+<a href="/tracking-audit-tool" class="btn">Check my website <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+</div>
+<p class="ar-second">Need the parts a browser can&rsquo;t show? With access that you approve, a <a href="/audit">professional tracking audit</a> covers purchases, server events, deduplication and what each account really received.</p>
+</section>
+<section id="faq" class="ar-faq"><h2>Common questions</h2><details><summary><h3>What is a website tracking audit checklist?</h3></summary><p>It&rsquo;s a list of checks that compares the events your website should send with the events you can prove it sends. A complete one covers tags, the data layer, each platform, consent, duplicates and retesting.</p></details><details><summary><h3>Can I audit tracking without admin access?</h3></summary><p>Partly. From a browser you can see which tags load, which events leave and what details they carry. You need authorized access to confirm that a platform received an event, counted it or got a server copy.</p></details><details><summary><h3>How do I check if GA4 and Meta Pixel events are firing?</h3></summary><p>Do the action with your browser&rsquo;s Network tab open. Filter by <code>collect</code> for GA4 and <code>facebook.com/tr</code> for Meta. Then confirm receipt in GA4 DebugView and in Test events in Meta Events Manager.</p></details><details><summary><h3>How do I find duplicate conversion events?</h3></summary><p>Do the action once and count the requests with the same event name and the same account ID. Two within a moment of each other are a duplicate candidate. For purchases, look for the same order ID twice, then reload the thank-you page and check that nothing new is sent.</p></details><details><summary><h3>What is the difference between browser events and server-side events?</h3></summary><p>A browser event is sent from the visitor&rsquo;s device, so you can watch it in developer tools. A server-side event is sent from a server to the platform, so you can only confirm it in server logs or the receiving account.</p></details><details><summary><h3>Can a free checker confirm a purchase or Meta CAPI delivery?</h3></summary><p>No. A responsible public checker doesn&rsquo;t place real orders, and Conversions API events never pass through the browser. Use a test order on your own store and Test events in Meta Events Manager.</p></details><details><summary><h3>How often should I retest tracking?</h3></summary><p>Retest after every change that can touch it: a new theme, checkout, app, consent banner or tag. Also check your main conversion before a campaign starts. Between changes, a regular check that fits your ad spend is enough.</p></details><details><summary><h3>What evidence should a tracking audit report include?</h3></summary><p>For each finding, include the page, the action, the time, the consent choice, the event and account ID you saw, and what you expected. Add the impact, the fix, your confidence and the retest result. Leave out personal data.</p></details></section>
+<section id="next">
+<h2>Start with one conversion</h2>
+<p>Don&rsquo;t try to audit everything in one sitting. Pick the conversion your ads depend on, follow it through all four levels of evidence and write down where the proof stops. That one line usually tells you what to do next.</p>
+</section>
+      </div></div></div>
+    </article>
+    <section class="ar-rel tint" aria-labelledby="rel-a"><div class="ds-container"><h2 id="rel-a">Related articles</h2><ul class="ar-cards"><li><img src="/assets/images/tracking-audit/server-side-tracking-guide-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/how-to-set-up-server-side-tracking">How to Set Up Server-Side Tracking with GTM and Stape</a></h3><p>Eight steps from an empty server container to tested events in GA4 and Meta.</p></div></li><li><img src="/assets/images/tracking-audit/ga4-crm-mismatch-guide-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/ga4-conversions-dont-match-crm">Why GA4 Conversions Don&rsquo;t Match Your CRM or Shopify Orders</a></h3><p>Find out whether the gap comes from tracking, attribution or the way leads are counted.</p></div></li><li><img src="/assets/images/tracking-audit/meta-capi-deduplication-guide-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/meta-capi-deduplication-event-id">Meta CAPI Deduplication: How event_id Stops Double Counting</a></h3><p>Stop browser and server events from being counted twice with one shared ID.</p></div></li></ul></div></section>
+    <section class="ar-rel" aria-labelledby="rel-s"><div class="ds-container"><h2 id="rel-s">Related tracking services</h2><ul class="ar-cards"><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/></svg></span><h3><a href="/audit">Tracking Audit</a></h3><p>A full check of your tracking, with account access you approve, and a prioritized fix list.</p></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><h3><a href="/ga4-consultant">GA4 Consultant</a></h3><p>Property setup, events, key events and ecommerce reports you can rely on.</p></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9zM9 12h6"/></svg></span><h3><a href="/google-tag-manager-consultant">Google Tag Manager Consultant</a></h3><p>Clean containers, a proper data layer and triggers that fire when they should.</p></div></li></ul></div></section>
+    <div data-lead-form-slot></div>
+  </main>
+
+  <!-- =========================================================================
+       11. SHARED SITE FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="ds-container">
+      <div class="footer-top">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <a href="/" class="site-logo">
+            rehan<span>.</span>asadi
+          </a>
+          <p>
+            Tracking today. Smarter decisions tomorrow. GA4, GTM, and Server-Side tracking specialist.
+          </p>
+          <div class="footer-badge" style="margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--ds-accent);">
+            <span class="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--ds-success); display: inline-block;"></span> Available for New Projects
+          </div>
+        </div>
+
+        <!-- Navigation Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/case-studies">Case Studies</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/tracking-audit-tool">Free Tracking Checker</a></li>
+            <li><a href="/audit">Contact &amp; Audit</a></li>
+          </ul>
+        </div>
+
+        <!-- Services Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Services</div>
+          <ul class="footer-links">
+            <li><a href="/ga4-consultant">GA4 Consultant</a></li>
+            <li><a href="/google-tag-manager-consultant">Google Tag Manager</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side Tracking</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-conversion-tracking">Google Ads Tracking</a></li>
+            <li><a href="/services#shopify">Shopify Tracking</a></li>
+            <li><a href="/services#retainer">Retainer Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Guides Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Guides</div>
+          <ul class="footer-links">
+            <li><a href="/shopify-ga4-tracking">Shopify GA4 Fix</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side GTM</a></li>
+            <li><a href="/ga4-not-tracking-conversions">GA4 Troubleshooting</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-for-doctors-guide">Doctors Ads Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rehan Asadi. All rights reserved. Clean data. Confident scaling.</p>
+        <div class="footer-meta-links" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Proof</a>
+          <a href="https://linkedin.com/in/rehanasadi" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/Iamrehan__" target="_blank" rel="noopener">X</a>
+          <a href="https://www.instagram.com/measurewithrehan" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp CTA Button -->
+  <a class="whatsapp-float-cta" href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20want%20to%20discuss%20GA4%20setup." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+    <span class="wa-icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M13.601 2.326A7.854 7.854 0 0 0 6.546 14.8L6 16.8l2.048-.537a7.854 7.854 0 1 0 5.553-13.937zm4.423 11.36c-.186.523-.996.978-1.39 1.043-.36.058-.821.082-1.325-.08-.306-.099-.699-.229-1.206-.447-2.123-.918-3.509-3.061-3.616-3.205-.106-.143-.864-1.15-.864-2.194 0-1.044.548-1.558.743-1.77.194-.212.424-.266.566-.266.142 0 .283.001.407.007.131.006.306-.05.478.363.186.449.63 1.551.686 1.664.056.114.093.247.018.39-.074.143-.111.231-.222.354-.112.123-.236.274-.337.368-.112.111-.228.231-.099.453.13.223.576.949 1.235 1.537.848.757 1.563.991 1.785 1.102.223.111.353.093.484-.056.13-.149.557-.649.706-.871.149-.223.298-.186.502-.112.205.075 1.299.612 1.522.723.223.112.372.168.427.261.056.093.056.539-.13 1.062z"></path></svg>
+    </span>
+    <span class="wa-text">Chat on WhatsApp</span>
+  </a>
+
+  <!-- Mobile Drawer Toggle Script -->
+  <script>
+    (function() {
+      var toggle = document.getElementById('mobile-toggle');
+      var drawer = document.getElementById('mobile-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function() {
+          var expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', !expanded);
+          drawer.hidden = expanded;
+        });
+      }
+    })();
+  </script>
+  <script src="/assets/lead-form.js" defer></script>
+  <script>
+  (function(){
+    var boxes=[].slice.call(document.querySelectorAll('#ar-list input')),key='tracking-audit-checklist';
+    try{var saved=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach(function(b){b.checked=saved.indexOf(b.id)>-1;});}catch(e){}
+    boxes.forEach(function(b){b.addEventListener('change',function(){
+      try{localStorage.setItem(key,JSON.stringify(boxes.filter(function(x){return x.checked;}).map(function(x){return x.id;})));}catch(e){}
+    });});
+    document.getElementById('ar-print').addEventListener('click',function(){document.body.classList.add('ar-printing');window.print();});
+    window.addEventListener('afterprint',function(){document.body.classList.remove('ar-printing');});
+    document.querySelectorAll('[data-copy]').forEach(function(btn){btn.addEventListener('click',function(){
+      var status=btn.parentNode.querySelector('[role=status]');
+      var text=[].map.call(document.querySelectorAll('#'+btn.getAttribute('data-copy')+' tr'),function(r){
+        return [].map.call(r.cells,function(c){var i=c.querySelector('input');return i?(i.checked?'Done':'Open'):c.textContent.trim();}).join('\t');
+      }).join('\n');
+      var ok=function(){status.textContent='Copied. Paste it into a spreadsheet.';},no=function(){status.textContent='Copying was blocked. Select the table and copy it by hand.';};
+      if(navigator.clipboard)navigator.clipboard.writeText(text).then(ok,no);else no();
+    });});
+  })();
+  </script>
+</body>
+</html>
