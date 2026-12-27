@@ -223,7 +223,7 @@
 <p>Three details explain most mapping mistakes:</p>
 <ul>
 <li><strong>Shopify&rsquo;s event is only the start.</strong> When <code>product_<wbr>added_<wbr>to_<wbr>cart</code> runs, an app or custom pixel still has to turn it into a request for each platform.</li>
-<li><strong>Google Ads has two separate jobs.</strong> A conversion action counts a result. <a href="https://support.google.com/google-ads/answer/7305793" target="_blank" rel="noopener">Dynamic remarketing</a> collects product IDs for ads. Finding one doesn&rsquo;t confirm the other.</li>
+<li><strong>Google Ads has two separate jobs.</strong> A conversion action counts a result. <a href="https://support.google.com/google-ads/answer/7305793" target="_blank" rel="noopener">Dynamic remarketing</a> collects product IDs for ads. Finding one doesn&rsquo;t confirm the other. If the conversion action stays silent, work through <a href="/guides/google-ads-conversion-tag-not-firing">Google Ads conversion tag not firing</a>.</li>
 <li><strong>A gap can be filled with a custom event.</strong> A store may send Meta its own <code>Remove<wbr>From<wbr>Cart</code>. That&rsquo;s allowed, but it&rsquo;s not one of Meta&rsquo;s standard events, so don&rsquo;t report its absence as an error.</li>
 </ul>
 <h3>If the store runs on WooCommerce</h3>

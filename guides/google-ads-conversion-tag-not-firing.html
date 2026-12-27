@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E7CHCE0W9C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-E7CHCE0W9C');
+  </script>
+
+    <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Ads Conversion Tag Not Firing? How to Fix It</title>
+  <meta name="description" content="Google Ads conversion tag not firing? Test the trigger, conversion ID, label and request step by step, then check status and attribution in Google Ads." />
+  <meta name="author" content="Rehan Asadi" />
+  <link rel="canonical" href="https://www.rehanasadi.com/guides/google-ads-conversion-tag-not-firing" />
+
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.rehanasadi.com/guides/google-ads-conversion-tag-not-firing" />
+  <meta property="og:title" content="Google Ads Conversion Tag Not Firing? How to Fix It" />
+  <meta property="og:description" content="Google Ads conversion tag not firing? Test the trigger, conversion ID, label and request step by step, then check status and attribution in Google Ads." />
+  <meta property="og:image" content="https://www.rehanasadi.com/assets/images/google-ads-tag-testing/google-ads-conversion-tag-testing.webp" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="Illustration of a conversion tag test: an order confirmation, a conversion tag with placeholder ID and label, and a diagnosis with the Google Ads account not verified." />
+  <meta property="article:published_time" content="2026-12-28" />
+  <meta property="article:modified_time" content="2026-12-28" />
+  <meta property="article:author" content="https://www.rehanasadi.com/about" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Google Ads Conversion Tag Not Firing? How to Fix It" />
+  <meta name="twitter:description" content="Google Ads conversion tag not firing? Test the trigger, conversion ID, label and request step by step, then check status and attribution in Google Ads." />
+  <meta name="twitter:image" content="https://www.rehanasadi.com/assets/images/google-ads-tag-testing/google-ads-conversion-tag-testing.webp" />
+
+  <!-- Fonts & Stylesheets -->
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Rules this page uses from design-system.css and inner-pages.css, inlined so nothing blocks the first paint -->
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url(/assets/fonts/plus-jakarta-sans-latin.woff2) format('woff2')}@font-face{font-family:'DM Mono';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-mono-500-latin.woff2) format('woff2')}:root{--ds-bg: #FFFFFF;--ds-surface: #FFFFFF;--ds-surface-subtle: #F8FAFC;--ds-surface-muted: #F1F5F9;--ds-surface-dark: #0F172A;--ds-surface-card: #FFFFFF;--ds-surface-green-tint: #F2F8F5;--ds-border: #E5E7EB;--ds-border-subtle: #F3F4F6;--ds-border-strong: #CBD5E1;--ds-border-green: #D1E7DD;--ds-text: #0F172A;--ds-text-secondary: #475569;--ds-text-muted: #64748B;--ds-text-light: #94A3B8;--ds-text-inverse: #FFFFFF;--ds-accent: #155E49;--ds-accent-hover: #0F4736;--ds-accent-light: #EBF7F2;--ds-accent-border: #A7F3D0;--ds-accent-text: #0F5132;--ds-accent-tint: rgba(21,94,73,0.08);--ds-success: #16A34A;--ds-success-bg: #DCFCE7;--ds-success-text: #15803D;--ds-font-sans: 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--ds-font-mono: 'DM Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--ds-font-script: 'Caveat',cursive,sans-serif;--ds-text-xs: 0.75rem;--ds-text-sm: 0.875rem;--ds-text-base: 1rem;--ds-text-lg: 1.125rem;--ds-text-xl: 1.25rem;--ds-text-2xl: 1.5rem;--ds-text-3xl: 1.875rem;--ds-text-4xl: 2.25rem;--ds-text-5xl: 3rem;--ds-text-6xl: 3.75rem;--ds-radius-xs: 4px;--ds-radius-sm: 8px;--ds-radius-md: 12px;--ds-radius-lg: 16px;--ds-radius-xl: 20px;--ds-radius-full: 9999px;--ds-shadow-sm: 0 1px 2px 0 rgba(16,24,40,0.04);--ds-shadow-card: 0 1px 3px 0 rgba(16,24,40,0.06),0 1px 2px -1px rgba(16,24,40,0.04);--ds-shadow-md: 0 4px 8px -2px rgba(16,24,40,0.06),0 2px 4px -2px rgba(16,24,40,0.03);--ds-shadow-hover: 0 12px 24px -4px rgba(16,24,40,0.08),0 4px 6px -2px rgba(16,24,40,0.03);--ds-shadow-lg: 0 20px 30px -6px rgba(16,24,40,0.1),0 8px 10px -4px rgba(16,24,40,0.04);--ds-max-width: 1200px;--ds-container-px: 1.5rem;--ds-section-py: 5rem;--ds-section-py-sm: 3.5rem;}*,::before,::after{box-sizing: border-box;margin: 0px;padding: 0px;}html{scroll-behavior: smooth;text-size-adjust: 100%;}body{background-color: var(--ds-bg);color: var(--ds-text);font-family: var(--ds-font-sans);font-size: var(--ds-text-base);line-height: 1.6;-webkit-font-smoothing: antialiased;overflow-x: hidden;}img,svg,picture{display: block;max-width: 100%;}a{color: inherit;text-decoration: none;transition: color 0.15s;}button{font-family: inherit;border-width: medium;border-style: none;border-color: currentcolor;border-image: none;background: none;cursor: pointer;}.ds-container{width: 100%;max-width: var(--ds-max-width);margin-left: auto;margin-right: auto;padding-left: var(--ds-container-px);padding-right: var(--ds-container-px);}.btn{display: inline-flex;align-items: center;justify-content: center;gap: 0.5rem;font-family: var(--ds-font-sans);font-size: var(--ds-text-sm);font-weight: 600;line-height: 1;padding: 0.75rem 1.4rem;border-radius: var(--ds-radius-full);border: 1px solid transparent;transition: 0.18s;white-space: nowrap;text-decoration: none;}.btn-primary{background-color: var(--ds-accent);color: rgb(255,255,255);border-color: var(--ds-accent);box-shadow: rgba(21,94,73,0.15) 0px 1px 2px;}.btn-primary:hover{background-color: var(--ds-accent-hover);border-color: var(--ds-accent-hover);color: rgb(255,255,255);box-shadow: rgba(21,94,73,0.25) 0px 4px 12px;transform: translateY(-1px);}.btn-secondary{background-color: rgb(255,255,255);color: var(--ds-text);border-color: var(--ds-border);box-shadow: var(--ds-shadow-sm);}.btn-secondary:hover{background-color: var(--ds-surface-subtle);border-color: var(--ds-border-strong);color: var(--ds-text);transform: translateY(-1px);}.btn-icon-arrow{display: inline-block;transition: transform 0.18s;}.btn:hover .btn-icon-arrow{transform: translateX(3px);}.site-header{position: sticky;top: 0px;z-index: 1000;background-color: rgba(255,255,255,0.95);backdrop-filter: blur(12px);border-bottom: 1px solid var(--ds-border);}.site-header-inner{display: flex;align-items: center;justify-content: space-between;height: 72px;}.site-logo{font-size: 1.15rem;font-weight: 800;letter-spacing: -0.02em;color: var(--ds-text);display: inline-flex;align-items: center;}.site-logo span{color: var(--ds-accent);}.site-nav{display: flex;align-items: center;gap: 2rem;list-style: none;}.site-nav a{font-size: var(--ds-text-sm);font-weight: 500;color: var(--ds-text-secondary);transition: color 0.15s;}.site-nav a:hover,.site-nav a.active{color: var(--ds-text);font-weight: 600;}.nav-actions{display: flex;align-items: center;gap: 1rem;}.mobile-nav-toggle{display: none;padding: 0.5rem;color: var(--ds-text);border-radius: var(--ds-radius-sm);}.mobile-nav-toggle:focus-visible{outline: 2px solid var(--ds-accent);}.mobile-nav-drawer{display: none;background: rgb(255,255,255);border-bottom: 1px solid var(--ds-border);padding: 1.5rem;}.mobile-nav-drawer.is-open{display: block;}.site-footer{background-color: rgb(255,255,255);border-top: 1px solid var(--ds-border);padding: 4.5rem 0px 2.5rem;}.footer-top{display: grid;grid-template-columns: 1.8fr 1fr 1fr 1fr;gap: 3.5rem;margin-bottom: 3.5rem;}.footer-brand p{color: var(--ds-text-secondary);font-size: var(--ds-text-sm);line-height: 1.7;margin-top: 0.85rem;max-width: 320px;}.footer-links{list-style: none;display: flex;flex-direction: column;gap: 0.75rem;}.footer-links a{font-size: var(--ds-text-sm);color: var(--ds-text-secondary);transition: color 0.15s;}.footer-links a:hover{color: var(--ds-accent);}.footer-bottom{display: flex;align-items: center;justify-content: space-between;padding-top: 2rem;border-top: 1px solid var(--ds-border-subtle);font-size: var(--ds-text-xs);color: var(--ds-text-muted);}@media (max-width: 1024px){:root{--ds-section-py: 4rem;}.footer-top{grid-template-columns: 1fr 1fr;gap: 2.5rem;}}@media (max-width: 768px){:root{--ds-section-py: 3.5rem;--ds-container-px: 1.25rem;}.site-nav{display: none;}.mobile-nav-toggle{display: block;}.footer-top{grid-template-columns: 1fr;gap: 2rem;}.footer-bottom{flex-direction: column;gap: 1rem;text-align: center;}}.whatsapp-float-cta{position: fixed;bottom: 24px;right: 24px;z-index: 999;display: inline-flex;align-items: center;gap: 8px;background-color: rgb(37,211,102);color: rgb(255,255,255);padding: 10px 18px;border-radius: var(--ds-radius-full);font-size: var(--ds-text-xs);font-weight: 700;text-decoration: none;box-shadow: rgba(37,211,102,0.4) 0px 4px 14px;transition: transform 0.2s,box-shadow 0.2s;}.whatsapp-float-cta:hover{transform: translateY(-2px);box-shadow: rgba(37,211,102,0.5) 0px 6px 20px;color: rgb(255,255,255);}.wa-icon{width: 18px;height: 18px;min-width: 18px;min-height: 18px;display: flex;align-items: center;justify-content: center;flex-shrink: 0;}.wa-icon svg{fill: currentcolor;display: block;width: 18px !important;height: 18px !important;max-width: 18px !important;max-height: 18px !important;}@media (max-width: 768px){.whatsapp-float-cta{bottom: 16px;right: 16px;padding: 8px 14px;font-size: 11px;}}.site-nav a.active{color: var(--ds-text);font-weight: 700;position: relative;}.site-nav a.active::after{content: "";position: absolute;bottom: -6px;left: 0px;right: 0px;height: 2.5px;background-color: var(--ds-accent);border-radius: 2px;}</style>
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.rehanasadi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Google Ads Tag Not Firing",
+          "item": "https://www.rehanasadi.com/guides/google-ads-conversion-tag-not-firing"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://www.rehanasadi.com/guides/google-ads-conversion-tag-not-firing#article",
+      "headline": "Google Ads Conversion Tag Not Firing? Test, Diagnose and Fix It",
+      "description": "Google Ads conversion tag not firing? Test the trigger, conversion ID, label and request step by step, then check status and attribution in Google Ads.",
+      "image": "https://www.rehanasadi.com/assets/images/google-ads-tag-testing/google-ads-conversion-tag-testing.webp",
+      "datePublished": "2026-12-28T02:38:00+05:00",
+      "dateModified": "2026-12-28T02:38:00+05:00",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://www.rehanasadi.com/guides/google-ads-conversion-tag-not-firing",
+      "author": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/about"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/"
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/assets/article.css" />
+  <noscript><style>.ar-nav{position:static!important}.ar-nav-in{display:block!important;position:static!important;max-height:none!important}.ar-progress,.ar-tools{display:none}</style></noscript>
+
+  <link rel="stylesheet" href="/assets/lead-form.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/assets/lead-form.css"></noscript>
+</head>
+<body data-no-lead-popup>
+
+  <!-- =========================================================================
+       1. SHARED SITE HEADER
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="ds-container">
+      <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="Rehan Asadi Home">
+          rehan<span>.</span>asadi
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Work</a>
+          <a href="/about">About</a>
+          <a href="/tracking-audit-tool">Free Checker</a>
+          <a href="/audit">Audit</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20Google%20Ads%20conversion%20tag%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener">
+            Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+          </a>
+          <button class="mobile-nav-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Navigation -->
+  <div class="mobile-nav-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-nav-inner">
+      <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+        <a href="/services">Services</a>
+        <a href="/case-studies">Work</a>
+        <a href="/about">About</a>
+        <a href="/tracking-audit-tool">Free Checker</a>
+        <a href="/audit">Audit</a>
+      </nav>
+      <div class="mobile-nav-cta">
+        <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20Google%20Ads%20conversion%20tag%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener" style="width: 100%; justify-content: center;">
+          Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main class="ar-page" id="top">
+    <article>
+      <header class="guide-hero"><div class="ds-container"><div class="ar-hero-in"><div>
+        <nav class="guide-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Google Ads Tag Not Firing</span></nav>
+        <h1>Google Ads Conversion Tag Not Firing? Test, Diagnose and Fix It</h1>
+        <p class="guide-lead">Find out whether the tag stays silent or the conversion just doesn&rsquo;t show up in Google Ads. With five test methods, a fix for 12 common symptoms and a checklist you can print.</p>
+        <ul class="ar-stats"><li><strong>12</strong> symptoms</li><li><strong>24</strong> checks</li><li>About <strong>23 min</strong> read</li></ul>
+        <div class="ar-actions"><a href="#checklist" class="btn btn-primary">Jump to the checklist</a><a href="/tracking-audit-tool" class="btn btn-secondary">Run Free Tracking Check</a></div>
+        <p class="guide-meta">By <a href="/about">Rehan Asadi</a>, tracking and measurement specialist. Published <time datetime="2026-12-28">28 December 2026</time>.</p>
+        </div>
+        <figure class="ar-hero"><picture><source media="(min-width:761px) and (max-width:999px)" srcset="/assets/images/google-ads-tag-testing/google-ads-conversion-tag-testing.webp" width="1200" height="675" /><img src="/assets/images/google-ads-tag-testing/google-ads-conversion-tag-testing-mobile.webp" width="750" height="960" alt="Illustration of a conversion tag test: an order confirmation, a conversion tag with placeholder ID and label, and a diagnosis with the Google Ads account not verified." fetchpriority="high" /></picture><figcaption>The tag works up to the request. The account still has to confirm it. Illustration with placeholder data.</figcaption></figure>
+      </div></div></header>
+      <div class="ds-container"><div class="ar-layout">
+<nav class="ar-nav" aria-label="Sections of this article"><button type="button" class="ar-nav-btn" aria-expanded="false" aria-controls="ar-nav-in"><b>Jump to section</b><span class="ar-nav-now"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ar-nav-in" id="ar-nav-in"><p class="ar-nav-t">In this guide</p><ol><li><a href="#quick-answer">Quick answer</a></li><li><a href="#what-is-broken">What is actually broken?</a></li><li><a href="#prepare">Before you test</a></li><li><a href="#methods">Five ways to test</a></li><li><a href="#fixes">Symptoms and fixes</a></li><li><a href="#id-label">Conversion ID and label</a></li><li><a href="#shop-lead">Shop and lead tests</a></li><li><a href="#remarketing">Conversion or remarketing?</a></li><li><a href="#account">Attribution and settings</a></li><li><a href="#consent">Consent and enhanced data</a></li><li><a href="#duplicates">Possible duplicates</a></li><li><a href="#report">Example report</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#faq">Common questions</a></li></ol><div class="ar-nav-x"><a href="#checklist" class="ar-nav-m">Full checklist</a><a href="/tracking-audit-tool">Free checker</a><a href="#top">Back to top</a></div></div></nav>
+<div class="guide-body">
+<section id="quick-answer">
+<h2>Is the tag not firing, or is the conversion not showing?</h2>
+<p><strong>Do the action once on a site you&rsquo;re allowed to test, with Chrome&rsquo;s Network tab open. If no request with your conversion label leaves the browser, the tag didn&rsquo;t fire or something stopped it. If it leaves with the right ID and label, the tag fired. Then look in the account at the status, goal settings, attribution and reporting time.</strong></p>
+<p>Check in this order, because each answer decides where to look next:</p>
+<ol>
+<li><strong>Source.</strong> Does this conversion come from a Google Ads tag or from GA4? A GA4 import has no Ads conversion tag of its own.</li>
+<li><strong>Action.</strong> Did the sale, form or call really succeed?</li>
+<li><strong>Trigger.</strong> Did the tag run on that success?</li>
+<li><strong>Request.</strong> Did it leave the browser with the right ID and label?</li>
+<li><strong>Account.</strong> Does the conversion action in Google Ads show the test?</li>
+</ol>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/google-ads-tag-testing/google-ads-conversion-diagnostic-flow-mobile.svg" width="640" height="1332" /><img src="/assets/images/google-ads-tag-testing/google-ads-conversion-diagnostic-flow.svg" width="1200" height="548" alt="Two routes to a Google Ads conversion. Direct tag: success action, trigger, request with ID and label, then the conversion action in the account. GA4 import: success action, GA4 event, key event, then the imported conversion action. The account step needs access in both." loading="lazy" decoding="async" /></picture><figcaption>White boxes can be checked in the browser. Dark boxes need access to GA4 or Google Ads.</figcaption></figure>
+</section>
+
+<section id="what-is-broken">
+<h2>What is actually broken? Four levels of evidence</h2>
+<p>&ldquo;The tag is there&rdquo; and &ldquo;the conversion was counted&rdquo; are different claims. Decide which one you can prove before you change anything.</p>
+<div class="ar-table"><table><caption>What each level proves</caption><thead><tr><th scope="col">Evidence</th><th scope="col">What you saw</th><th scope="col">What it doesn&rsquo;t prove</th></tr></thead><tbody><tr><th scope="row">1. Tag found</th><td data-l="What you saw">The Google tag or an <code>AW-</code> ID on the page</td><td data-l="What it doesn&rsquo;t prove">That any conversion is set up</td></tr><tr><th scope="row">2. Trigger or event seen</th><td data-l="What you saw">The purchase or form event, or a tag marked as fired</td><td data-l="What it doesn&rsquo;t prove">That a request reached Google</td></tr><tr><th scope="row">3. Request sent</th><td data-l="What you saw">A browser request with your conversion ID and label</td><td data-l="What it doesn&rsquo;t prove">That Google Ads accepted or credited it</td></tr><tr><th scope="row">4. Account verified</th><td data-l="What you saw">The conversion action in Google Ads, seen with permission</td><td data-l="What it doesn&rsquo;t prove">That every future conversion will be credited to an ad</td></tr></tbody></table></div>
+<p>A &ldquo;fired&rdquo; tag in Tag Manager is level 2. A 200 response in the Network tab is level 3. Neither tells you that an advertiser got credit for a sale.</p>
+<h3>Direct tag or GA4 import?</h3>
+<p>A conversion action can get its data in different ways. With a direct website conversion, the browser sends a Google Ads request with a label. With an import, GA4 receives the event and <a href="https://support.google.com/google-ads/answer/2375435" target="_blank" rel="noopener">Google Ads takes it from the linked property</a>. In that second case, no separate Ads conversion request on the website is normal.</p>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>Don&rsquo;t add a second tag just because you can&rsquo;t see one.</strong> If the action is imported from GA4, test the GA4 event with the <a href="/guides/how-to-test-ga4-events">GA4 event testing guide</a>. A new direct tag for the same sale can leave you with two conversions for one order.</p></div>
+</section>
+
+<section id="prepare">
+<h2>Before you test: six things to write down</h2>
+<ul>
+<li><strong>The conversion action.</strong> Its exact name in Google Ads, and its source.</li>
+<li><strong>The success condition.</strong> For example &ldquo;order confirmed&rdquo;, not &ldquo;checkout button clicked&rdquo;.</li>
+<li><strong>The expected ID and label,</strong> if it&rsquo;s a direct website conversion.</li>
+<li><strong>The test conditions.</strong> Page, browser, cookie choice and time.</li>
+<li><strong>What your tools can see.</strong> Embedded forms and Shopify pixels may be out of view.</li>
+<li><strong>Permission.</strong> Use your own site or one you&rsquo;re authorized to test.</li>
+</ul>
+<p>You don&rsquo;t need to click a real ad. It costs money, and it isn&rsquo;t needed to see whether the tag fires. Don&rsquo;t place real orders, send unsolicited forms or type anyone&rsquo;s personal details either.</p>
+</section>
+
+<section id="methods">
+<h2>How to test a Google Ads conversion tag: five methods</h2>
+<p>Start with the first method if you have access to the Google Ads account. Without it, go straight to the Network tab.</p>
+
+<h3>Method 1: Google Tag Assistant from Google Ads</h3>
+<p>This is Google&rsquo;s own Google Ads conversion tag test. It connects the browser and the account, so it can verify the exact conversion action. <a href="https://support.google.com/google-ads/answer/10989978" target="_blank" rel="noopener">Google&rsquo;s current instructions</a> are:</p>
+<ol>
+<li>In Google Ads, open <strong>Goals</strong>, then <strong>Summary</strong>, and select <strong>All conversions</strong>.</li>
+<li>Find the conversion action, hover over its status and select <strong>Troubleshoot</strong>.</li>
+<li>In Tag Assistant, enter your home page or landing page. Don&rsquo;t start on the thank-you page.</li>
+<li>Select <strong>Connect</strong> and do the conversion on your site.</li>
+<li>Select <strong>Finish</strong>. If nothing was detected, select <strong>I thought I already triggered it</strong> to see why.</li>
+</ol>
+<p>Verified actions update in Google Ads after about 30 minutes. They then say &ldquo;No recent conversions&rdquo;. For a test, that&rsquo;s fine: the tag is verified, and no real conversion has come in yet.</p>
+<p>Without account access, you can still open Tag Assistant on its own. Select your <code>AW-</code> ID and look at <a href="https://support.google.com/tagmanager/answer/15212503" target="_blank" rel="noopener"><strong>Hits Sent</strong></a>, which shows where each hit went. A detected Google tag alone is level 1.</p>
+
+<h3>Method 2: Tag Manager Preview</h3>
+<ol>
+<li>Check the container ID on the page. An old container from a former agency is a common surprise.</li>
+<li>Select <strong>Preview</strong>, connect, and do the action once.</li>
+<li>Click the event on the left. Is your conversion tag under <strong>Tags Fired</strong>?</li>
+<li>If it isn&rsquo;t, open the tag and compare each trigger condition with the real values.</li>
+<li>If it is, check the ID, label, value and transaction ID, then look for the request in the Network tab.</li>
+</ol>
+<p>Preview shows <a href="https://support.google.com/tagmanager/answer/6107056" target="_blank" rel="noopener">your current draft as if it were already published</a>. Your visitors get the last published version. So a tag that works in Preview and nowhere else is often a change nobody published.</p>
+<p>Preview also has blind spots. <a href="https://support.google.com/tagmanager/answer/10039345" target="_blank" rel="noopener">Google says you need its Chrome extension</a> to detect a Google tag inside an iframe, and it advises <a href="https://support.google.com/google-ads/answer/9148089" target="_blank" rel="noopener">against firing conversion tags in one</a> at all. On Shopify, <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/custom-pixels/gtm-tutorial" target="_blank" rel="noopener">the &ldquo;Troubleshoot tag&rdquo; feature doesn&rsquo;t detect tags in a custom pixel</a>. Use the method in <a href="/guides/shopify-pixel-testing">my Shopify pixel guide</a> there. If the whole container looks wrong, that&rsquo;s a job for a <a href="/google-tag-manager-consultant">Google Tag Manager consultant</a>.</p>
+
+<h3>Method 3: Chrome&rsquo;s Network tab</h3>
+<ol>
+<li>Open DevTools before you start, because Chrome <a href="https://developer.chrome.com/docs/devtools/network/reference/" target="_blank" rel="noopener">records requests only while it&rsquo;s open</a>. Tick <strong>Preserve log</strong>, so the thank-you page doesn&rsquo;t clear the list.</li>
+<li>Filter by <code>pagead/<wbr>conversion</code>, which covers <a href="https://support.google.com/google-ads/answer/6386790" target="_blank" rel="noopener">the address in Google&rsquo;s own instructions</a>.</li>
+<li>Do the action once and note the time.</li>
+<li>Open the request. The number in the address is the conversion ID. Under <strong>Payload</strong>, look for <code>label</code>, <code>value</code>, <code>currency_<wbr>code</code> and <code>oid</code>, the transaction ID.</li>
+</ol>
+<p>That makes the Network tab a free Google Ads conversion ID checker and conversion label checker. Compare both with the account, character by character.</p>
+<p>If the filter shows nothing, clear it and search for the ID number without <code>AW-</code>. Addresses and fields depend on consent, routing and the tag version. A site with server-side tagging may use its own domain. A red or canceled request means it may never have arrived, so the result is inconclusive until you repeat it without blockers.</p>
+<h4>What the current Google tag sent in a closed test</h4>
+<p>This is a synthetic test. Google&rsquo;s real tag ran on a local page with a placeholder ID, an invented label and invented orders. Every measurement request was intercepted before it could reach Google, so no account received anything. Tested in December 2026:</p>
+<div class="ar-table"><table><caption><span class="ar-ex">Example</span> Synthetic local test with intercepted requests</caption><thead><tr><th scope="col">What was tested</th><th scope="col">What left the browser</th><th scope="col">What to learn from it</th></tr></thead><tbody><tr><th scope="row">Google tag only, no conversion</th><td data-l="What left the browser">Four requests to Google addresses, none with a label</td><td data-l="What to learn from it">Activity on page load isn&rsquo;t a conversion</td></tr><tr><th scope="row">ID and label as planned</th><td data-l="What left the browser"><code>/pagead/<wbr>conversion/</code> with the label, value and order ID</td><td data-l="What to learn from it">This is the request to look for</td></tr><tr><th scope="row">Label differs from the one in the test plan</th><td data-l="What left the browser">The same request with the other label</td><td data-l="What to learn from it">The browser shows no error. You have to compare it with the intended label</td></tr><tr><th scope="row">Label left out</th><td data-l="What left the browser"><code>en=conversion</code> to remarketing addresses, no label</td><td data-l="What to learn from it">The event name alone can fool you</td></tr><tr><th scope="row">As planned, but the first address failed</th><td data-l="What left the browser">A second request to another Google address</td><td data-l="What to learn from it">Two lines can be one conversion</td></tr><tr><th scope="row">Ad storage denied</th><td data-l="What left the browser">The conversion went to another Google domain, with <code>gcs=G100</code></td><td data-l="What to learn from it">Filter by the path, not only by the domain</td></tr></tbody></table></div>
+<p>This shows what one version of the tag sends. It can&rsquo;t show what Google Ads does with it.</p>
+
+<h3>Method 4: Google Ads diagnostics</h3>
+<p>Three different things are easy to mix up here:</p>
+<ul>
+<li><strong>Conversion action status</strong> tells you about one conversion action. You&rsquo;ll find it under <strong>Goals</strong>, then <strong>Summary</strong>.</li>
+<li><strong><a href="https://support.google.com/google-ads/answer/14681508" target="_blank" rel="noopener">Tag Diagnostics</a></strong> rates the Google tag on your site, from &ldquo;Excellent&rdquo; to &ldquo;Urgent&rdquo;. It also lists untagged landing pages and security rules that block tags.</li>
+<li><strong>Recorded conversions</strong> are the numbers in your reports. A good status doesn&rsquo;t promise any.</li>
+</ul>
+<p>Click the conversion action and confirm its source first. Then read the status, the count setting, and whether the action is primary or secondary. Google&rsquo;s help pages currently describe two sets of status names, and Google Ads help itself still uses &ldquo;Unverified&rdquo; and &ldquo;Tag inactive&rdquo; on some pages. The <a href="https://support.google.com/google-ads/troubleshooter/13455130" target="_blank" rel="noopener">troubleshooting page</a> says that some details may not be visible in every account yet. Use the words you see in your own account.</p>
+<div class="ar-table"><table><caption>Conversion action statuses in Google&rsquo;s documentation</caption><thead><tr><th scope="col">Status</th><th scope="col">Described in</th><th scope="col">What Google says it means</th><th scope="col">What to check first</th></tr></thead><tbody><tr><th scope="row">Active</th><td data-l="Described in"><a href="https://support.google.com/google-ads/troubleshooter/13455130" target="_blank" rel="noopener">Google Ads</a></td><td data-l="What Google says it means">Everything is working as intended</td><td data-l="What to check first">Value, count and duplicates</td></tr><tr><th scope="row">Needs attention</th><td data-l="Described in"><a href="https://support.google.com/google-ads/troubleshooter/13455130" target="_blank" rel="noopener">Google Ads</a></td><td data-l="What Google says it means">Something needs fixing, but recording hasn&rsquo;t stopped entirely</td><td data-l="What to check first">The alert under &ldquo;View details&rdquo;</td></tr><tr><th scope="row">Misconfigured</th><td data-l="Described in"><a href="https://support.google.com/google-ads/troubleshooter/13455130" target="_blank" rel="noopener">Google Ads</a></td><td data-l="What Google says it means">Recording stopped because of a setup error or a broken tag</td><td data-l="What to check first">ID, label and trigger</td></tr><tr><th scope="row">Awaiting conversions</th><td data-l="Described in"><a href="https://support.google.com/google-ads/troubleshooter/13455130" target="_blank" rel="noopener">Google Ads</a></td><td data-l="What Google says it means">No conversions in the last 7 days. The action may be new, campaigns paused or traffic low</td><td data-l="What to check first">Campaigns and traffic, then a test</td></tr><tr><th scope="row">Recording conversions</th><td data-l="Described in"><a href="https://support.google.com/sa360/answer/9780742" target="_blank" rel="noopener">Search Ads 360</a></td><td data-l="What Google says it means">Tag seen, conversions in the last 7 days</td><td data-l="What to check first">Value, count and duplicates</td></tr><tr><th scope="row">No recent conversions</th><td data-l="Described in"><a href="https://support.google.com/sa360/answer/9780742" target="_blank" rel="noopener">Search Ads 360</a></td><td data-l="What Google says it means">Tag seen, no conversions in the last 7 days</td><td data-l="What to check first">Campaigns and traffic, then a test</td></tr><tr><th scope="row">Tag inactive</th><td data-l="Described in"><a href="https://support.google.com/sa360/answer/9780742" target="_blank" rel="noopener">Search Ads 360</a></td><td data-l="What Google says it means">Tag no longer seen, no conversions in the last 7 days</td><td data-l="What to check first">Recent changes to the site or thank-you page</td></tr><tr><th scope="row">Unverified</th><td data-l="Described in"><a href="https://support.google.com/sa360/answer/9780742" target="_blank" rel="noopener">Search Ads 360</a></td><td data-l="What Google says it means">Google hasn&rsquo;t verified the tag on your site yet</td><td data-l="What to check first">Run Method 1</td></tr></tbody></table></div>
+<p>A Google Ads conversion tag inactive message can have a real cause, such as a new thank-you page without a tag. But low traffic or a week without conversions doesn&rsquo;t mean that tracking is broken. Google says that <a href="https://support.google.com/google-ads/answer/9148089" target="_blank" rel="noopener">with very low traffic or few conversions, these alerts can sometimes be false positives</a>. If Google Ads conversion tracking needs attention, read the alert before you touch the code. For Google Ads sitewide tagging, Tag Diagnostics is a better checker than opening pages one by one.</p>
+<div class="ar-table"><table><caption>Google&rsquo;s time estimates, one process at a time</caption><thead><tr><th scope="col">Process</th><th scope="col">Google&rsquo;s estimate</th><th scope="col">Source</th></tr></thead><tbody><tr><th scope="row">Status update after you finish a Tag Assistant session started from Google Ads</th><td data-l="Google&rsquo;s estimate">About 30 minutes</td><td data-l="Source"><a href="https://support.google.com/google-ads/answer/10989978" target="_blank" rel="noopener">Tag Assistant for conversion actions</a></td></tr><tr><th scope="row">Diagnostic dashboard and tracking status after you change your tags</th><td data-l="Google&rsquo;s estimate">24 to 48 hours</td><td data-l="Source"><a href="https://support.google.com/google-ads/answer/9148089" target="_blank" rel="noopener">Sitewide tagging</a></td></tr><tr><th scope="row">Conversion data in Google Ads after you import a GA4 key event</th><td data-l="Google&rsquo;s estimate">Up to 24 hours</td><td data-l="Source"><a href="https://support.google.com/google-ads/answer/2375435" target="_blank" rel="noopener">GA4 events in Google Ads</a></td></tr><tr><th scope="row">Conversion reports</th><td data-l="Google&rsquo;s estimate">3 to 24 hours</td><td data-l="Source"><a href="https://support.google.com/google-ads/answer/12674892" target="_blank" rel="noopener">Conversion tracking status</a></td></tr><tr><th scope="row">Conversion reports, before comparing with Google Analytics</th><td data-l="Google&rsquo;s estimate">Up to 24 to 48 hours</td><td data-l="Source"><a href="https://support.google.com/google-ads/answer/6270625" target="_blank" rel="noopener">Conversion tracking data</a></td></tr></tbody></table></div>
+<p>Each figure belongs to its own process. None of them says that your test will show up as a conversion from an ad.</p>
+
+<h3>Method 5: Signal Audit</h3>
+<p>My free scanner opens your site in a real browser and lists the Google Ads requests it sees, with the conversion ID, the label when one is sent, and the value. It helps you spot a Google Ads conversion tag that&rsquo;s missing on product, cart or contact pages. It never buys anything or sends a form, so it can&rsquo;t test a completed purchase or lead. It also can&rsquo;t see your account, attribution or enhanced conversion matches.</p>
+<div class="guide-cta">
+<h3>Free Website Tracking Checker</h3>
+<p>See which Google Ads requests your public pages send. No login needed.</p>
+<a href="/tracking-audit-tool" class="btn">Check my website <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+</div>
+<p class="ar-second">You can also <a href="/signal-audit/">open the scanner on its own</a>.</p>
+</section>
+
+<section id="fixes">
+<h2>Google Ads conversion tag not firing: symptoms and fixes</h2>
+<p>Find your first broken stage in the tree, then use the matching row in the table. Fix one thing, repeat the same test, and only then look at the next.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/google-ads-tag-testing/google-ads-tag-not-firing-decision-tree-mobile.svg" width="640" height="1608" /><img src="/assets/images/google-ads-tag-testing/google-ads-tag-not-firing-decision-tree.svg" width="1200" height="892" alt="Decision tree. Imported from GA4: test the GA4 event. Action did not succeed: fix the test first. Tag did not run: check the trigger, the published version and the Google tag. No request: check consent, blockers and iframes. Wrong ID or label: correct the tag. All yes: check the account and attribution." loading="lazy" decoding="async" /></picture><figcaption>Stop at the first &ldquo;no&rdquo;. The text and table below give the same steps.</figcaption></figure>
+<div class="ar-table ar-wide sheet"><table><caption>Troubleshooting table</caption><thead><tr><th scope="col">Symptom</th><th scope="col">Evidence to collect</th><th scope="col">Likely causes</th><th scope="col">Diagnostic step</th><th scope="col">Fix</th><th scope="col">Retest</th></tr></thead><tbody><tr><th scope="row">1. No Google tag or AW ID</th><td data-l="Evidence to collect">Page source, Tag Assistant, consent choice</td><td data-l="Likely causes">Snippet missing on this template, wrong container, or basic consent mode</td><td data-l="Diagnostic step">Open three page types after accepting cookies</td><td data-l="Fix">Add the tag to the missing templates</td><td data-l="Retest">The same three pages</td></tr><tr><th scope="row">2. Google tag found, no conversion request</th><td data-l="Evidence to collect">Time of the action, Network log</td><td data-l="Likely causes">No conversion tag, or it waits for an event that never comes</td><td data-l="Diagnostic step">Search the log for your ID and label</td><td data-l="Fix">Fire the tag on the real success event</td><td data-l="Retest">One successful action</td></tr><tr><th scope="row">3. ID or label doesn&rsquo;t match</th><td data-l="Evidence to collect">Both values from the intended conversion action and the request</td><td data-l="Likely causes">Copied from another action, or a typo</td><td data-l="Diagnostic step">Compare them side by side</td><td data-l="Fix">Copy the pair again from &ldquo;Tag setup&rdquo;</td><td data-l="Retest">Request shows the right label</td></tr><tr><th scope="row">4. Tag not fired in Tag Manager</th><td data-l="Evidence to collect">Event name, trigger conditions, variables</td><td data-l="Likely causes">Wrong case or URL, empty variable, unpublished change</td><td data-l="Diagnostic step">Open the tag in Preview and read the failed condition</td><td data-l="Fix">Correct the condition and publish</td><td data-l="Retest">Preview, then the live site</td></tr><tr><th scope="row">5. Works in Preview only</th><td data-l="Evidence to collect">Live and draft version numbers</td><td data-l="Likely causes">Not published, another container, different consent</td><td data-l="Diagnostic step">Repeat in a private window without Preview</td><td data-l="Fix">Publish the tested version</td><td data-l="Retest">Private window</td></tr><tr><th scope="row">6. Request sent, status still bad</th><td data-l="Evidence to collect">Exact status, last change, account ID</td><td data-l="Likely causes">Update delay, wrong account, or simply low traffic</td><td data-l="Diagnostic step">Run Method 1 from that conversion action</td><td data-l="Fix">Follow the alert. If nothing is wrong, wait</td><td data-l="Retest">Status again, 24 to 48 hours after a tag change</td></tr><tr><th scope="row">7. Action comes from GA4</th><td data-l="Evidence to collect">Conversion source, linked property</td><td data-l="Likely causes">Nothing wrong with the Ads tag, because there isn&rsquo;t one</td><td data-l="Diagnostic step">Test the event in GA4 DebugView</td><td data-l="Fix">Repair the GA4 event, key event or link</td><td data-l="Retest">GA4 first, then the imported action</td></tr><tr><th scope="row">8. Event works, no conversion in reports</th><td data-l="Evidence to collect">Click date, conversion window, columns</td><td data-l="Likely causes">No ad click, secondary action, delay</td><td data-l="Diagnostic step">Look in &ldquo;All conv.&rdquo; and at the click date</td><td data-l="Fix">Often none. It&rsquo;s attribution, not the tag</td><td data-l="Retest">Compare again after the delay</td></tr><tr><th scope="row">9. Wrong value or currency</th><td data-l="Evidence to collect">Order total, request, action settings</td><td data-l="Likely causes">Text such as <code>$36.00</code>, default value, tax included</td><td data-l="Diagnostic step">Compare one test order with the request</td><td data-l="Fix">Send a number and the right currency</td><td data-l="Retest">Two orders with different totals</td></tr><tr><th scope="row">10. Two requests for one action</th><td data-l="Evidence to collect">Label, order ID and time of both</td><td data-l="Likely causes">Page reload, two tags, or GA4 plus a direct tag</td><td data-l="Diagnostic step">Do it once, then reload the page</td><td data-l="Fix">Confirm the cause, then remove the extra source or add a unique order ID</td><td data-l="Retest">One action, one reload</td></tr><tr><th scope="row">11. Test interrupted</th><td data-l="Evidence to collect">Cookie choice, blocker, redirect, iframe</td><td data-l="Likely causes">The observation is incomplete</td><td data-l="Diagnostic step">Use a clean profile with &ldquo;Preserve log&rdquo; on</td><td data-l="Fix">None until you have a complete test</td><td data-l="Retest">Same action, full log</td></tr><tr><th scope="row">12. Click ID gets lost</th><td data-l="Evidence to collect">Address after the redirect, <code>_gcl_<wbr>aw</code> cookie</td><td data-l="Likely causes">Redirect drops it, other domain, no linker</td><td data-l="Diagnostic step">Open the page with an invented <code>gclid</code> value on a test site</td><td data-l="Fix">Keep the parameter, set up cross-domain linking</td><td data-l="Retest">The value survives to the last page</td></tr></tbody></table></div>
+<p>For row 12, use a made-up value such as <code>TEST123</code> only on a staging site or with the tag blocked from sending. Never paste a real visitor&rsquo;s click ID into a report.</p>
+<p>None of these fixes asks you to reinstall every Google tag, switch off the cookie banner or change your bidding.</p>
+</section>
+
+<section id="id-label">
+<h2>How to check the Google Ads conversion ID and label</h2>
+<p>The <strong>conversion ID</strong> says which Google Ads account. The <strong>conversion label</strong> says which conversion action in it. Google puts it this way: <a href="https://support.google.com/tagmanager/answer/6105160" target="_blank" rel="noopener">the ID is unique per account, the label is unique per action</a>. Together they&rsquo;re the destination, written as <code>AW-ID/<wbr>LABEL</code> in <a href="https://developers.google.com/tag-platform/devguides/conversions" target="_blank" rel="noopener">the event&rsquo;s <code>send_to</code> field</a>.</p>
+<p>To find both, open <strong>Goals</strong>, then <strong>Summary</strong>, click the action, and choose <strong>Use Google Tag Manager</strong> in the &ldquo;Tag setup&rdquo; section. If there&rsquo;s no label, the action may have been created automatically. <a href="https://support.google.com/google-ads/answer/12674892" target="_blank" rel="noopener">Google says those can&rsquo;t be connected to Tag Manager conversion tags</a>, and you need a manual conversion action.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/google-ads-tag-testing/google-ads-conversion-id-label-example-mobile.webp" width="750" height="1134" /><img src="/assets/images/google-ads-tag-testing/google-ads-conversion-id-label-example.webp" width="1200" height="620" alt="Annotated synthetic conversion request, intercepted before it reached Google, with a placeholder ID and label, value 36, currency USD and order ID TEST-1001. The account receipt is marked not verified." loading="lazy" decoding="async" /></picture><figcaption>Synthetic request from the local test. It was intercepted and never reached Google. All values are placeholders.</figcaption></figure>
+<pre tabindex="0" aria-label="Illustrative list of the parts of a Google Ads conversion, not runnable code"><code>ILLUSTRATION, NOT CODE TO COPY
+Action       order confirmed
+Destination  AW-•••••••••/LABEL
+Value        36.00, a number
+Currency     USD
+Order ID     new for each order</code></pre>
+<p>Value and currency belong there when the conversion has an amount. Send a transaction ID for orders. It should be unique per order, and <a href="https://support.google.com/google-ads/answer/6386790" target="_blank" rel="noopener">it must not identify the customer</a>. If Tag Manager&rsquo;s value field is empty, <a href="https://support.google.com/tagmanager/answer/6105160" target="_blank" rel="noopener">it sends 0</a>.</p>
+<p>So an <code>AW-</code> ID on your homepage only tells you that the account&rsquo;s tag is present. It says nothing about the label, because the label is sent with the conversion.</p>
+</section>
+
+<section id="shop-lead">
+<h2>Testing a shop and testing a lead form</h2>
+<h3>Ecommerce purchases</h3>
+<p>Test the purchase only in a test environment the owner has approved. Then check four things: the label belongs to the purchase action, the value fits your own definition, the currency is right, and the order ID is new. Reload the confirmation page. If the same order ID leaves the browser again, note a duplicate candidate. Google says <a href="https://support.google.com/google-ads/answer/6386790" target="_blank" rel="noopener">a second conversion with the same ID isn&rsquo;t counted</a> for the same conversion action, but only the account can confirm what happened to yours.</p>
+<p>A click on &ldquo;Checkout&rdquo; isn&rsquo;t a sale. In a public check without a test order, write &ldquo;Not tested&rdquo; next to Purchase. For product, cart, refund and revenue checks, use the <a href="/guides/ecommerce-event-tracking-audit">ecommerce tracking audit guide</a>.</p>
+<h3>Leads, calls and messages</h3>
+<div class="ar-table"><table><caption>What a lead event really proves</caption><thead><tr><th scope="col">Event</th><th scope="col">What it proves</th><th scope="col">What it misses</th></tr></thead><tbody><tr><th scope="row">Click on the form button</th><td data-l="What it proves">Somebody clicked</td><td data-l="What it misses">The form may have shown an error</td></tr><tr><th scope="row">Successful form submission</th><td data-l="What it proves">The site accepted the form</td><td data-l="What it misses">Whether anyone received it</td></tr><tr><th scope="row">Thank-you page opened</th><td data-l="What it proves">The page loaded</td><td data-l="What it misses">Direct visits and reloads look the same</td></tr><tr><th scope="row">Click on a phone number or chat link</th><td data-l="What it proves">An app or dialer was opened</td><td data-l="What it misses">Whether a call or chat happened</td></tr><tr><th scope="row">Lead in the CRM</th><td data-l="What it proves">The business received it</td><td data-l="What it misses">Which ad brought it, unless you store that</td></tr><tr><th scope="row">Qualified lead</th><td data-l="What it proves">Somebody reviewed it</td><td data-l="What it misses">It happens later, outside the website</td></tr></tbody></table></div>
+<p>Fire the conversion when the form reports success. If you use <a href="https://support.google.com/google-ads/answer/6331304" target="_blank" rel="noopener">click tracking</a>, remember that it counts the click. Test with a staging form or a test mode that shows the success message without sending anything. If the CRM and your reports disagree, read <a href="/guides/ga4-conversions-dont-match-crm">why conversions don&rsquo;t match your CRM</a>.</p>
+</section>
+
+<section id="remarketing">
+<h2>Conversion tag or remarketing tag?</h2>
+<p>All three signals below can use the same <code>AW-</code> ID, which is why audits mix them up.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/google-ads-tag-testing/google-ads-conversion-vs-remarketing-mobile.svg" width="640" height="1254" /><img src="/assets/images/google-ads-tag-testing/google-ads-conversion-vs-remarketing.svg" width="1200" height="552" alt="Three separate signals from one website: the sitewide Google tag on every page, remarketing events with product IDs, and the conversion action with a label. Only the account can confirm what was recorded." loading="lazy" decoding="async" /></picture><figcaption>One ID, three jobs. Seeing one of them doesn&rsquo;t confirm the others.</figcaption></figure>
+<ul>
+<li><strong>The Google tag</strong> loads on every page. It stores click information and routes events.</li>
+<li><strong>Remarketing events</strong> describe what people looked at, so ads can show those products.</li>
+<li><strong>The conversion action</strong> records a result. For a direct website conversion, that&rsquo;s the request with your label.</li>
+</ul>
+<p>For a Google Ads remarketing tag test, look at the event and its items. <a href="https://support.google.com/google-ads/answer/7305793" target="_blank" rel="noopener">Google&rsquo;s list of dynamic remarketing events</a> contains <code>view_<wbr>search_<wbr>results</code>, <code>view_<wbr>item_<wbr>list</code>, <code>view_<wbr>item</code>, <code>add_<wbr>to_<wbr>cart</code> and <code>purchase</code>. Every event should have items, and <code>value</code> is optional. For a shop, the item ID has to match the product feed. Travel and flight sites use other fields.</p>
+<p>That page doesn&rsquo;t list currency among the Google Ads remarketing event parameters. So a product view without <code>currency</code> is no proof of a broken conversion tag. Check currency on the conversion that carries money. Two different <code>AW-</code> IDs aren&rsquo;t an error either, if the business really uses two accounts.</p>
+</section>
+
+<section id="account">
+<h2>When the tag works but no conversion appears</h2>
+<p>Google Ads reports conversions that follow an interaction with an ad. Your own test had no ad click, so don&rsquo;t expect it in the campaign report. These settings explain most of the other gaps:</p>
+<ul>
+<li><strong>Auto-tagging and click IDs.</strong> <a href="https://support.google.com/google-ads/answer/1752125" target="_blank" rel="noopener">Auto-tagging</a> adds a GCLID to the landing page address. On iOS, you may see <a href="https://support.google.com/google-ads/answer/10417364" target="_blank" rel="noopener">WBRAID or GBRAID</a> instead. If a redirect removes the parameter, the conversion can lose its link to the click.</li>
+<li><strong>Conversion Linker.</strong> In Tag Manager, this tag stores click information in cookies on your domain. Google says <a href="https://support.google.com/tagmanager/answer/7549390" target="_blank" rel="noopener">you don&rsquo;t need a separate linker tag</a> if the container loads a Google tag or a Destination tag for the relevant destination on every page. If any part of that isn&rsquo;t true, use the linker on every page where ad visitors may land. <a href="https://support.google.com/google-ads/answer/9148089" target="_blank" rel="noopener">Google&rsquo;s sitewide tagging advice</a> to enable the linker belongs to that context. Don&rsquo;t remove an existing linker tag until you&rsquo;ve checked what the container really loads and how links to other domains work.</li>
+<li><strong>Conversion window.</strong> The default is <a href="https://support.google.com/google-ads/answer/3123169" target="_blank" rel="noopener">30 days after a click</a>. A later sale isn&rsquo;t recorded for that click.</li>
+<li><strong>Click date.</strong> Google Ads <a href="https://support.google.com/google-ads/answer/12674892" target="_blank" rel="noopener">reports a conversion on the date of the click</a>. Today&rsquo;s sale may sit in last week&rsquo;s row.</li>
+<li><strong>Primary or secondary.</strong> Primary actions appear in &ldquo;Conversions&rdquo; if the campaign uses their goal. <a href="https://support.google.com/google-ads/answer/11461796" target="_blank" rel="noopener">Secondary actions appear only in &ldquo;All conversions&rdquo;</a> and aren&rsquo;t used for bidding, unless they&rsquo;re part of a custom goal.</li>
+<li><strong>Campaign goals.</strong> A campaign can use <a href="https://support.google.com/google-ads/answer/10995103" target="_blank" rel="noopener">its own goals instead of the account defaults</a>. A primary action outside those goals shows only in &ldquo;All conv.&rdquo; for that campaign.</li>
+<li><strong>Count.</strong> <a href="https://support.google.com/google-ads/answer/3438531" target="_blank" rel="noopener">&ldquo;Every&rdquo; counts each conversion after an ad click, &ldquo;One&rdquo; counts only one</a>. &ldquo;Every&rdquo; suits sales and &ldquo;One&rdquo; suits leads.</li>
+</ul>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>Don&rsquo;t change goals, count, windows or bidding to test a tag.</strong> These settings change what campaigns optimize for, and some changes only affect future data. Write down what you found and let the account owner decide.</p></div>
+<p>If the numbers still make no sense, the setup itself may need work. That&rsquo;s what my <a href="/google-ads-conversion-tracking">Google Ads conversion tracking service</a> covers. For imported conversions, a <a href="/ga4-consultant">GA4 consultant</a> should look at the property as well.</p>
+</section>
+
+<section id="consent">
+<h2>Consent mode and enhanced conversions</h2>
+<p>With <a href="https://developers.google.com/tag-platform/security/concepts/consent-mode" target="_blank" rel="noopener">basic consent mode</a>, Google tags don&rsquo;t load until the visitor agrees. No tag before the choice is correct there. With advanced consent mode, tags load first and send limited signals without cookies after a refusal. In the local test, that conversion request carried <code>gcs=G100</code>, which means ad and analytics storage were both denied. It&rsquo;s not an error.</p>
+<p>Run your test twice in fresh private windows, once accepting and once refusing, and compare each result with the setup the owner chose. If tracking stops after a refusal, respect it. Don&rsquo;t look for a way around the banner.</p>
+<p><a href="https://support.google.com/google-ads/answer/9888656" target="_blank" rel="noopener">Enhanced conversions</a> add customer data, such as an email address, in hashed form to a conversion you already measure. This can improve measurement. It needs a proper legal basis and the right account settings. From the website, you might notice that such data is attached. You can&rsquo;t see whether Google matched it, accepted it or credited a conversion. Keep real emails and phone numbers out of tests, screenshots and reports, even when they&rsquo;re hashed.</p>
+</section>
+
+<section id="duplicates">
+<h2>Is conversion tracking counting twice?</h2>
+<p>Two requests are a reason to look closer. They don&rsquo;t prove that Google Ads counted two conversions. Rule out these cases first:</p>
+<ol>
+<li><strong>Two accounts.</strong> Different <code>AW-</code> IDs can both be right.</li>
+<li><strong>Two real actions.</strong> Two orders with two order IDs are two conversions.</li>
+<li><strong>A retry.</strong> If a blocker stops the first request, the tag may try another address.</li>
+<li><strong>A reload.</strong> The same order ID and label can leave the browser again. That&rsquo;s a duplicate candidate. It doesn&rsquo;t show what Google Ads counted.</li>
+<li><strong>Browser and server.</strong> A server copy isn&rsquo;t visible in the browser. Only the account and the server logs can show how both were handled.</li>
+</ol>
+<p>What&rsquo;s left are real candidates. Two tags may send the same label with different or empty order IDs. Or a direct tag and a GA4 import both measure the same sale. A transaction ID works <a href="https://support.google.com/google-ads/answer/6386790" target="_blank" rel="noopener">within the same conversion action</a>, so it doesn&rsquo;t join those two actions. If both are primary, bidding may treat one sale as two. That&rsquo;s why <a href="https://support.google.com/analytics/answer/10632359" target="_blank" rel="noopener">Google sets GA4-based conversions to secondary</a> in some cases. Look at the source and goal setting of each action before you remove anything.</p>
+</section>
+
+<section id="report">
+<h2>Example audit report</h2>
+<p>Write down what you saw and how far it goes. This sample is invented:</p>
+<div class="ar-table ar-wide sheet"><table><caption><span class="ar-ex">Example</span> Findings for shop.example, destination IDs hidden</caption><thead><tr><th scope="col">Observed symptom</th><th scope="col">Expected action</th><th scope="col">Destination</th><th scope="col">Evidence level</th><th scope="col">Status</th><th scope="col">Fix</th><th scope="col">Retest</th></tr></thead><tbody><tr><th scope="row">Google tag found on all pages</th><td data-l="Expected action">Lead form sent</td><td data-l="Destination">ID ••••01, no label seen</td><td data-l="Evidence level">1. Tag found</td><td data-l="Status"><span class="ar-b unv">Not tested</span></td><td data-l="Fix">None yet. Test the form first</td><td data-l="Retest">Approved test form</td></tr><tr><th scope="row">Label differs from the test plan</th><td data-l="Expected action">Test order confirmed</td><td data-l="Destination">ID ••••01, label B. The test plan says A</td><td data-l="Evidence level">3. Request sent</td><td data-l="Status"><span class="ar-b crit">Issue observed</span></td><td data-l="Fix">Use label A in the test page</td><td data-l="Retest">One test order</td></tr><tr><th scope="row">Request with the right label</th><td data-l="Expected action">Lead form sent</td><td data-l="Destination">ID ••••01, label C</td><td data-l="Evidence level">3. Request sent</td><td data-l="Status"><span class="ar-b obs">Passed for tested check</span></td><td data-l="Fix">None in the browser. Account still unverified</td><td data-l="Retest">Check status with the owner</td></tr><tr><th scope="row">Same label twice in 1 second</th><td data-l="Expected action">One form sent</td><td data-l="Destination">ID ••••01, label C, no order ID</td><td data-l="Evidence level">3. Request sent</td><td data-l="Status"><span class="ar-b imp">Inconclusive</span></td><td data-l="Fix">Find out if two tags or one retry</td><td data-l="Retest">Clean profile, one form</td></tr><tr><th scope="row">No purchase made</th><td data-l="Expected action">Order confirmed</td><td data-l="Destination">Unknown</td><td data-l="Evidence level">None</td><td data-l="Status"><span class="ar-b unv">Not tested</span></td><td data-l="Fix">Ask for a test order</td><td data-l="Retest">Test mode</td></tr></tbody></table></div>
+<p>&ldquo;Passed for tested check&rdquo; means this one check, in this browser, on this day. I leave out health scores and estimates of lost ad spend, because a browser test can&rsquo;t support either.</p>
+<p>For every platform on the site, use the <a href="/guides/website-tracking-audit-checklist">website tracking audit checklist</a>. If you&rsquo;d like someone to do the whole check with account access, that&rsquo;s my <a href="/audit">professional tracking audit</a>.</p>
+</section>
+
+<section id="checklist">
+<h2>Google Ads conversion tag checklist</h2>
+<p>Tick a box when you&rsquo;ve done the check, whatever you found. An empty box means the check is unconfirmed. It doesn&rsquo;t mean something is broken. The printed version has a notes column for results such as &ldquo;not tested&rdquo;. Your ticks stay in this browser.</p>
+<div class="ar-progress" data-progress="ar-list" data-key="google-ads-tag-testing">
+<p class="ar-progress-n" id="ar-progress-n" role="status"><strong>0 of 24</strong> checks completed</p>
+<progress max="24" value="0" aria-labelledby="ar-progress-n"></progress>
+<p class="ar-progress-d">This counts finished checks. It doesn&rsquo;t prove that conversion tracking is healthy.</p>
+</div>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" id="ar-print">Print checklist</button><button type="button" class="btn btn-secondary" data-copy="ar-list">Copy for a spreadsheet</button><button type="button" class="btn ar-reset" data-reset aria-expanded="false" aria-controls="ar-confirm">Reset ticks</button><span role="status"></span></div>
+<div class="ar-confirm" id="ar-confirm" role="group" aria-labelledby="ar-confirm-q" hidden><p id="ar-confirm-q">Clear all your ticks? This can&rsquo;t be undone.</p><button type="button" class="btn btn-primary" data-reset-yes>Yes, clear them</button><button type="button" class="btn btn-secondary" data-reset-no>Keep my ticks</button></div>
+<div class="ar-list" id="ar-list"><table><caption>Google Ads conversion tag checklist, 24 checks</caption><thead><tr><th scope="col">Done</th><th scope="col">Check</th><th scope="col" class="nt">Evidence or notes</th></tr></thead><tbody><tr class="grp"><th scope="colgroup" colspan="3">Conversion source<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck1" /></td><td><label for="ck1">The conversion action and its source are written down: direct tag, GA4 import or other</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck2" /></td><td><label for="ck2">The success condition is defined, and you have permission to test it</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Tag and destination<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck3" /></td><td><label for="ck3">The Google tag was found on the landing page, a middle page and the success page</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck4" /></td><td><label for="ck4">The conversion ID matches the intended Google Ads account</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck5" /></td><td><label for="ck5">The conversion label matches the intended conversion action</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Trigger<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck6" /></td><td><label for="ck6">The tag fires on the confirmed success, and stays quiet after a failed attempt</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck7" /></td><td><label for="ck7">The tested Tag Manager version is the published one</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck8" /></td><td><label for="ck8">The same test was repeated without Preview</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Browser request<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck9" /></td><td><label for="ck9">One action was recorded with &ldquo;Preserve log&rdquo; on</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck10" /></td><td><label for="ck10">The request with the right ID and label was found, or marked as not seen</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck11" /></td><td><label for="ck11">Blocked, canceled and hidden requests were noted as inconclusive</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Event details<span class="ar-count">0 of 4</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck12" /></td><td><label for="ck12">Value is a number and fits the agreed definition</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck13" /></td><td><label for="ck13">Currency was checked on conversions that carry an amount</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck14" /></td><td><label for="ck14">Every test order has its own transaction ID, without personal data</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck15" /></td><td><label for="ck15">Remarketing events were checked separately from conversions</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Consent<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck16" /></td><td><label for="ck16">The test was done once with consent and once without</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck17" /></td><td><label for="ck17">Limited signals after a refusal were compared with the planned consent setup</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Account diagnostics<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck18" /></td><td><label for="ck18">The status and its alert text were read in Google Ads, or marked as no access</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck19" /></td><td><label for="ck19">Primary or secondary, count and campaign goals were noted without changing them</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Duplicates<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck20" /></td><td><label for="ck20">Repeats were compared by label, order ID and time</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck21" /></td><td><label for="ck21">Direct tags and GA4 imports for the same action were looked up</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Attribution<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck22" /></td><td><label for="ck22">Auto-tagging is on, and a test parameter survives redirects and domain changes</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck23" /></td><td><label for="ck23">Conversion window, click date and reporting delay were considered</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Retest<span class="ar-count">0 of 1</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck24" /></td><td><label for="ck24">Each fix was tested again with the same steps, first in the browser, then in the account</label></td><td class="nt" aria-label="Notes"></td></tr></tbody></table></div>
+</section>
+<section id="faq" class="ar-faq"><h2>Common questions</h2><details><summary><h3>How do I test a Google Ads conversion tag?</h3></summary><p>In Google Ads, open Goals, then Summary, hover over the status of the conversion action and select Troubleshoot. Tag Assistant opens and guides you through one test conversion. Without account access, do the action with Chrome&rsquo;s Network tab open and look for a request with your conversion ID and label.</p></details><details><summary><h3>Why is Google Ads conversion tracking showing inactive?</h3></summary><p>According to Google, &ldquo;Tag inactive&rdquo; means that the tag is no longer seen and no conversions came in during the last 7 days. A changed thank-you page or a removed tag can cause it, and with very little traffic it can be a false alarm. Run a test before you change the code. &ldquo;No recent conversions&rdquo; is a different status: the tag was seen.</p></details><details><summary><h3>How can I find the conversion ID and label?</h3></summary><p>In Google Ads, open Goals, then Summary, and click the conversion action. In &ldquo;Tag setup&rdquo;, choose Use Google Tag Manager and copy both values. Actions that Google created automatically may not have their own label.</p></details><details><summary><h3>Why does GTM show a tag firing but Google Ads shows no conversions?</h3></summary><p>Fired means the tag ran in your browser. The label may not match the action you meant, the visit may not come from an ad, the action may be secondary, or the report may not be updated yet. Check the request first, then the account.</p></details><details><summary><h3>Do GA4-imported conversions need a separate Google Ads tag?</h3></summary><p>No. The import uses the GA4 event, the link between both accounts and auto-tagging. Adding a direct tag for the same action can create a second conversion.</p></details><details><summary><h3>Can I check tracking without access to Google Ads?</h3></summary><p>Partly. You can confirm the tag, the trigger and the request with its ID and label. You can&rsquo;t confirm the status, the settings, attribution or whether the conversion was counted.</p></details><details><summary><h3>Why are my Google Ads conversion values wrong?</h3></summary><p>Common reasons are a fixed default value, a price sent as text with a currency symbol, a wrong currency code, or tax and shipping included by mistake. Compare one test order with the value in the request, then with the settings of the conversion action.</p></details><details><summary><h3>How do I know if conversion tracking is causing duplicate conversions?</h3></summary><p>Do the action once and compare every request with the same label. Look at the order ID and the time. Then check whether a direct tag and a GA4 import measure the same action. Only the account can show what was finally counted.</p></details></section>
+<section id="next">
+<h2>Test one conversion from start to finish</h2>
+<p>Pick the conversion your campaigns depend on most. Find its source, do the action once, and follow it to the first step that fails. If the request leaves with the right label, stop editing the tag and ask the account owner to look at the conversion action with you.</p>
+</section>
+</div>
+      </div></div>
+    </article>
+    <section class="ar-rel tint" aria-labelledby="rel-a"><div class="ds-container"><h2 id="rel-a">Related guides</h2><ul class="ar-cards"><li><img src="/assets/images/ecommerce-tracking-audit/ga4-event-testing-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/how-to-test-ga4-events">How to Test GA4 Events with DebugView and Browser Requests</a></h3><p>Use Tag Assistant, the Network tab and DebugView on the same event.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/google-ads-tag-testing/ecommerce-tracking-audit-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/ecommerce-event-tracking-audit">Ecommerce Conversion Tracking Audit: Validate Your Entire Funnel</a></h3><p>Check every shopping step and compare completed orders with the platforms.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/shopify-pixel-testing/tracking-audit-checklist-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/website-tracking-audit-checklist">Website Tracking Audit Checklist: Verify Tags, Events and Consent</a></h3><p>One checklist for every tag and platform on a website.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li></ul></div></section>
+    <section class="ar-rel" aria-labelledby="rel-s"><div class="ds-container"><h2 id="rel-s">Related tracking services</h2><ul class="ar-cards"><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span><h3><a href="/google-ads-conversion-tracking">Google Ads Conversion Tracking</a></h3><p>Conversion actions, tags and values set up so that each sale or lead is counted once.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9zM12 9l3 3-3 3-3-3z"/></svg></span><h3><a href="/google-tag-manager-consultant">Google Tag Manager Consultant</a></h3><p>A clean container with triggers, variables and versions that you can follow.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/></svg></span><h3><a href="/audit">Professional Tracking Audit</a></h3><p>A full check of your tracking, with account access you approve, and a prioritized fix list.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li></ul></div></section>
+    <div data-lead-form-slot></div>
+  </main>
+
+  <!-- =========================================================================
+       11. SHARED SITE FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="ds-container">
+      <div class="footer-top">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <a href="/" class="site-logo">
+            rehan<span>.</span>asadi
+          </a>
+          <p>
+            Tracking today. Smarter decisions tomorrow. GA4, GTM, and Server-Side tracking specialist.
+          </p>
+          <div class="footer-badge" style="margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--ds-accent);">
+            <span class="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--ds-success); display: inline-block;"></span> Available for New Projects
+          </div>
+        </div>
+
+        <!-- Navigation Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/case-studies">Case Studies</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/tracking-audit-tool">Free Tracking Checker</a></li>
+            <li><a href="/audit">Contact &amp; Audit</a></li>
+          </ul>
+        </div>
+
+        <!-- Services Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Services</div>
+          <ul class="footer-links">
+            <li><a href="/ga4-consultant">GA4 Consultant</a></li>
+            <li><a href="/google-tag-manager-consultant">Google Tag Manager</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side Tracking</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-conversion-tracking">Google Ads Tracking</a></li>
+            <li><a href="/services#shopify">Shopify Tracking</a></li>
+            <li><a href="/services#retainer">Retainer Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Guides Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Guides</div>
+          <ul class="footer-links">
+            <li><a href="/shopify-ga4-tracking">Shopify GA4 Fix</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side GTM</a></li>
+            <li><a href="/ga4-not-tracking-conversions">GA4 Troubleshooting</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-for-doctors-guide">Doctors Ads Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rehan Asadi. All rights reserved. Clean data. Confident scaling.</p>
+        <div class="footer-meta-links" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Proof</a>
+          <a href="https://linkedin.com/in/rehanasadi" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/Iamrehan__" target="_blank" rel="noopener">X</a>
+          <a href="https://www.instagram.com/measurewithrehan" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp CTA Button -->
+  <a class="whatsapp-float-cta" href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20want%20to%20discuss%20GA4%20setup." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+    <span class="wa-icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M13.601 2.326A7.854 7.854 0 0 0 6.546 14.8L6 16.8l2.048-.537a7.854 7.854 0 1 0 5.553-13.937zm4.423 11.36c-.186.523-.996.978-1.39 1.043-.36.058-.821.082-1.325-.08-.306-.099-.699-.229-1.206-.447-2.123-.918-3.509-3.061-3.616-3.205-.106-.143-.864-1.15-.864-2.194 0-1.044.548-1.558.743-1.77.194-.212.424-.266.566-.266.142 0 .283.001.407.007.131.006.306-.05.478.363.186.449.63 1.551.686 1.664.056.114.093.247.018.39-.074.143-.111.231-.222.354-.112.123-.236.274-.337.368-.112.111-.228.231-.099.453.13.223.576.949 1.235 1.537.848.757 1.563.991 1.785 1.102.223.111.353.093.484-.056.13-.149.557-.649.706-.871.149-.223.298-.186.502-.112.205.075 1.299.612 1.522.723.223.112.372.168.427.261.056.093.056.539-.13 1.062z"></path></svg>
+    </span>
+    <span class="wa-text">Chat on WhatsApp</span>
+  </a>
+
+  <!-- Mobile Drawer Toggle Script -->
+  <script>
+    (function() {
+      var toggle = document.getElementById('mobile-toggle');
+      var drawer = document.getElementById('mobile-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function() {
+          var expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', !expanded);
+          drawer.hidden = expanded;
+        });
+      }
+    })();
+  </script>
+  <script src="/assets/lead-form.js" defer></script>
+  <script src="/assets/article.js" defer></script>
+</body>
+</html>
