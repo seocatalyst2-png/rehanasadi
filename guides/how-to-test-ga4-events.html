@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E7CHCE0W9C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-E7CHCE0W9C');
+  </script>
+
+    <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Test GA4 Events: DebugView &amp; Browser Requests</title>
+  <meta name="description" content="Learn how to test GA4 events with Tag Assistant, Chrome DevTools and DebugView. Check measurement IDs, parameters, consent and filters, step by step." />
+  <meta name="author" content="Rehan Asadi" />
+  <link rel="canonical" href="https://www.rehanasadi.com/guides/how-to-test-ga4-events" />
+
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.rehanasadi.com/guides/how-to-test-ga4-events" />
+  <meta property="og:title" content="How to Test GA4 Events: DebugView &amp; Browser Requests" />
+  <meta property="og:description" content="Learn how to test GA4 events with Tag Assistant, Chrome DevTools and DebugView. Check measurement IDs, parameters, consent and filters, step by step." />
+  <meta property="og:image" content="https://www.rehanasadi.com/assets/images/ga4-event-testing/ga4-event-testing.webp" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="GA4 event testing: a store action, the browser request it sends, and which events GA4 has received or are not tested yet." />
+  <meta property="article:published_time" content="2026-12-28" />
+  <meta property="article:modified_time" content="2026-12-28" />
+  <meta property="article:author" content="https://www.rehanasadi.com/about" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How to Test GA4 Events: DebugView &amp; Browser Requests" />
+  <meta name="twitter:description" content="Learn how to test GA4 events with Tag Assistant, Chrome DevTools and DebugView. Check measurement IDs, parameters, consent and filters, step by step." />
+  <meta name="twitter:image" content="https://www.rehanasadi.com/assets/images/ga4-event-testing/ga4-event-testing.webp" />
+
+  <!-- Fonts & Stylesheets -->
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Rules this page uses from design-system.css and inner-pages.css, inlined so nothing blocks the first paint -->
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url(/assets/fonts/plus-jakarta-sans-latin.woff2) format('woff2')}@font-face{font-family:'DM Mono';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-mono-500-latin.woff2) format('woff2')}:root{--ds-bg: #FFFFFF;--ds-surface: #FFFFFF;--ds-surface-subtle: #F8FAFC;--ds-surface-muted: #F1F5F9;--ds-surface-dark: #0F172A;--ds-surface-card: #FFFFFF;--ds-surface-green-tint: #F2F8F5;--ds-border: #E5E7EB;--ds-border-subtle: #F3F4F6;--ds-border-strong: #CBD5E1;--ds-border-green: #D1E7DD;--ds-text: #0F172A;--ds-text-secondary: #475569;--ds-text-muted: #64748B;--ds-text-light: #94A3B8;--ds-text-inverse: #FFFFFF;--ds-accent: #155E49;--ds-accent-hover: #0F4736;--ds-accent-light: #EBF7F2;--ds-accent-border: #A7F3D0;--ds-accent-text: #0F5132;--ds-accent-tint: rgba(21,94,73,0.08);--ds-success: #16A34A;--ds-success-bg: #DCFCE7;--ds-success-text: #15803D;--ds-font-sans: 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--ds-font-mono: 'DM Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--ds-font-script: 'Caveat',cursive,sans-serif;--ds-text-xs: 0.75rem;--ds-text-sm: 0.875rem;--ds-text-base: 1rem;--ds-text-lg: 1.125rem;--ds-text-xl: 1.25rem;--ds-text-2xl: 1.5rem;--ds-text-3xl: 1.875rem;--ds-text-4xl: 2.25rem;--ds-text-5xl: 3rem;--ds-text-6xl: 3.75rem;--ds-radius-xs: 4px;--ds-radius-sm: 8px;--ds-radius-md: 12px;--ds-radius-lg: 16px;--ds-radius-xl: 20px;--ds-radius-full: 9999px;--ds-shadow-sm: 0 1px 2px 0 rgba(16,24,40,0.04);--ds-shadow-card: 0 1px 3px 0 rgba(16,24,40,0.06),0 1px 2px -1px rgba(16,24,40,0.04);--ds-shadow-md: 0 4px 8px -2px rgba(16,24,40,0.06),0 2px 4px -2px rgba(16,24,40,0.03);--ds-shadow-hover: 0 12px 24px -4px rgba(16,24,40,0.08),0 4px 6px -2px rgba(16,24,40,0.03);--ds-shadow-lg: 0 20px 30px -6px rgba(16,24,40,0.1),0 8px 10px -4px rgba(16,24,40,0.04);--ds-max-width: 1200px;--ds-container-px: 1.5rem;--ds-section-py: 5rem;--ds-section-py-sm: 3.5rem;}*,::before,::after{box-sizing: border-box;margin: 0px;padding: 0px;}html{scroll-behavior: smooth;text-size-adjust: 100%;}body{background-color: var(--ds-bg);color: var(--ds-text);font-family: var(--ds-font-sans);font-size: var(--ds-text-base);line-height: 1.6;-webkit-font-smoothing: antialiased;overflow-x: hidden;}img,svg,picture{display: block;max-width: 100%;}a{color: inherit;text-decoration: none;transition: color 0.15s;}button{font-family: inherit;border-width: medium;border-style: none;border-color: currentcolor;border-image: none;background: none;cursor: pointer;}.ds-container{width: 100%;max-width: var(--ds-max-width);margin-left: auto;margin-right: auto;padding-left: var(--ds-container-px);padding-right: var(--ds-container-px);}.btn{display: inline-flex;align-items: center;justify-content: center;gap: 0.5rem;font-family: var(--ds-font-sans);font-size: var(--ds-text-sm);font-weight: 600;line-height: 1;padding: 0.75rem 1.4rem;border-radius: var(--ds-radius-full);border: 1px solid transparent;transition: 0.18s;white-space: nowrap;text-decoration: none;}.btn-primary{background-color: var(--ds-accent);color: rgb(255,255,255);border-color: var(--ds-accent);box-shadow: rgba(21,94,73,0.15) 0px 1px 2px;}.btn-primary:hover{background-color: var(--ds-accent-hover);border-color: var(--ds-accent-hover);color: rgb(255,255,255);box-shadow: rgba(21,94,73,0.25) 0px 4px 12px;transform: translateY(-1px);}.btn-secondary{background-color: rgb(255,255,255);color: var(--ds-text);border-color: var(--ds-border);box-shadow: var(--ds-shadow-sm);}.btn-secondary:hover{background-color: var(--ds-surface-subtle);border-color: var(--ds-border-strong);color: var(--ds-text);transform: translateY(-1px);}.btn-icon-arrow{display: inline-block;transition: transform 0.18s;}.btn:hover .btn-icon-arrow{transform: translateX(3px);}.site-header{position: sticky;top: 0px;z-index: 1000;background-color: rgba(255,255,255,0.95);backdrop-filter: blur(12px);border-bottom: 1px solid var(--ds-border);}.site-header-inner{display: flex;align-items: center;justify-content: space-between;height: 72px;}.site-logo{font-size: 1.15rem;font-weight: 800;letter-spacing: -0.02em;color: var(--ds-text);display: inline-flex;align-items: center;}.site-logo span{color: var(--ds-accent);}.site-nav{display: flex;align-items: center;gap: 2rem;list-style: none;}.site-nav a{font-size: var(--ds-text-sm);font-weight: 500;color: var(--ds-text-secondary);transition: color 0.15s;}.site-nav a:hover,.site-nav a.active{color: var(--ds-text);font-weight: 600;}.nav-actions{display: flex;align-items: center;gap: 1rem;}.mobile-nav-toggle{display: none;padding: 0.5rem;color: var(--ds-text);border-radius: var(--ds-radius-sm);}.mobile-nav-toggle:focus-visible{outline: 2px solid var(--ds-accent);}.mobile-nav-drawer{display: none;background: rgb(255,255,255);border-bottom: 1px solid var(--ds-border);padding: 1.5rem;}.mobile-nav-drawer.is-open{display: block;}.site-footer{background-color: rgb(255,255,255);border-top: 1px solid var(--ds-border);padding: 4.5rem 0px 2.5rem;}.footer-top{display: grid;grid-template-columns: 1.8fr 1fr 1fr 1fr;gap: 3.5rem;margin-bottom: 3.5rem;}.footer-brand p{color: var(--ds-text-secondary);font-size: var(--ds-text-sm);line-height: 1.7;margin-top: 0.85rem;max-width: 320px;}.footer-links{list-style: none;display: flex;flex-direction: column;gap: 0.75rem;}.footer-links a{font-size: var(--ds-text-sm);color: var(--ds-text-secondary);transition: color 0.15s;}.footer-links a:hover{color: var(--ds-accent);}.footer-bottom{display: flex;align-items: center;justify-content: space-between;padding-top: 2rem;border-top: 1px solid var(--ds-border-subtle);font-size: var(--ds-text-xs);color: var(--ds-text-muted);}@media (max-width: 1024px){:root{--ds-section-py: 4rem;}.footer-top{grid-template-columns: 1fr 1fr;gap: 2.5rem;}}@media (max-width: 768px){:root{--ds-section-py: 3.5rem;--ds-container-px: 1.25rem;}.site-nav{display: none;}.mobile-nav-toggle{display: block;}.footer-top{grid-template-columns: 1fr;gap: 2rem;}.footer-bottom{flex-direction: column;gap: 1rem;text-align: center;}}.whatsapp-float-cta{position: fixed;bottom: 24px;right: 24px;z-index: 999;display: inline-flex;align-items: center;gap: 8px;background-color: rgb(37,211,102);color: rgb(255,255,255);padding: 10px 18px;border-radius: var(--ds-radius-full);font-size: var(--ds-text-xs);font-weight: 700;text-decoration: none;box-shadow: rgba(37,211,102,0.4) 0px 4px 14px;transition: transform 0.2s,box-shadow 0.2s;}.whatsapp-float-cta:hover{transform: translateY(-2px);box-shadow: rgba(37,211,102,0.5) 0px 6px 20px;color: rgb(255,255,255);}.wa-icon{width: 18px;height: 18px;min-width: 18px;min-height: 18px;display: flex;align-items: center;justify-content: center;flex-shrink: 0;}.wa-icon svg{fill: currentcolor;display: block;width: 18px !important;height: 18px !important;max-width: 18px !important;max-height: 18px !important;}@media (max-width: 768px){.whatsapp-float-cta{bottom: 16px;right: 16px;padding: 8px 14px;font-size: 11px;}}.site-nav a.active{color: var(--ds-text);font-weight: 700;position: relative;}.site-nav a.active::after{content: "";position: absolute;bottom: -6px;left: 0px;right: 0px;height: 2.5px;background-color: var(--ds-accent);border-radius: 2px;}</style>
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.rehanasadi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "GA4 Event Testing",
+          "item": "https://www.rehanasadi.com/guides/how-to-test-ga4-events"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://www.rehanasadi.com/guides/how-to-test-ga4-events#article",
+      "headline": "How to Test GA4 Events with DebugView and Browser Requests",
+      "description": "Learn how to test GA4 events with Tag Assistant, Chrome DevTools and DebugView. Check measurement IDs, parameters, consent and filters, step by step.",
+      "image": "https://www.rehanasadi.com/assets/images/ga4-event-testing/ga4-event-testing.webp",
+      "datePublished": "2026-12-28T01:25:00+05:00",
+      "dateModified": "2026-12-28T01:25:00+05:00",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://www.rehanasadi.com/guides/how-to-test-ga4-events",
+      "author": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/about"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/"
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/assets/article.css" />
+  <noscript><style>.ar-nav{position:static!important}.ar-nav-in{display:block!important;position:static!important;max-height:none!important}.ar-progress,.ar-tools{display:none}</style></noscript>
+
+  <link rel="stylesheet" href="/assets/lead-form.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/assets/lead-form.css"></noscript>
+</head>
+<body data-no-lead-popup>
+
+  <!-- =========================================================================
+       1. SHARED SITE HEADER
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="ds-container">
+      <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="Rehan Asadi Home">
+          rehan<span>.</span>asadi
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Work</a>
+          <a href="/about">About</a>
+          <a href="/tracking-audit-tool">Free Checker</a>
+          <a href="/audit">Audit</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20GA4%20event%20testing%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener">
+            Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+          </a>
+          <button class="mobile-nav-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Navigation -->
+  <div class="mobile-nav-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-nav-inner">
+      <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+        <a href="/services">Services</a>
+        <a href="/case-studies">Work</a>
+        <a href="/about">About</a>
+        <a href="/tracking-audit-tool">Free Checker</a>
+        <a href="/audit">Audit</a>
+      </nav>
+      <div class="mobile-nav-cta">
+        <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20GA4%20event%20testing%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener" style="width: 100%; justify-content: center;">
+          Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main class="ar-page" id="top">
+    <article>
+      <header class="guide-hero"><div class="ds-container"><div class="ar-hero-in"><div>
+        <nav class="guide-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">GA4 Event Testing</span></nav>
+        <h1>How to Test GA4 Events with DebugView and Browser Requests</h1>
+        <p class="guide-lead">Check that your GA4 events fire, carry the right parameters and reach the right property. Four methods, a test plan for stores and lead forms, and a clear way to record what you can prove.</p>
+        <ul class="ar-stats"><li><strong>4</strong> testing methods</li><li><strong>20</strong> checks</li><li>About <strong>21 min</strong> read</li></ul>
+        <div class="ar-actions"><a href="#checklist" class="btn btn-primary">Jump to the checklist</a><a href="/tracking-audit-tool" class="btn btn-secondary">Run Free Tracking Check</a></div>
+        <p class="guide-meta">By <a href="/about">Rehan Asadi</a>, tracking and measurement specialist. Published <time datetime="2026-12-28">28 December 2026</time>.</p>
+        </div>
+        <figure class="ar-hero"><picture><source media="(min-width:761px) and (max-width:999px)" srcset="/assets/images/ga4-event-testing/ga4-event-testing.webp" width="1200" height="675" /><img src="/assets/images/ga4-event-testing/ga4-event-testing-mobile.webp" width="750" height="960" alt="GA4 event testing: a store action, the browser request it sends, and which events GA4 has received or are not tested yet." fetchpriority="high" /></picture><figcaption>An action, the request it sends, and what GA4 received. Illustration with synthetic data.</figcaption></figure>
+      </div></div></header>
+      <div class="ds-container"><div class="ar-layout">
+<nav class="ar-nav" aria-label="Sections of this article"><button type="button" class="ar-nav-btn" aria-expanded="false" aria-controls="ar-nav-in"><b>Jump to section</b><span class="ar-nav-now"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ar-nav-in" id="ar-nav-in"><p class="ar-nav-t">In this guide</p><ol><li><a href="#quick-answer">Quick answer</a></li><li><a href="#evidence">Four levels of evidence</a></li><li><a href="#before">Before you test</a></li><li><a href="#tag-assistant">Method 1: Tag Assistant</a></li><li><a href="#devtools">Method 2: Chrome DevTools</a></li><li><a href="#debugview">Method 3: GA4 DebugView</a></li><li><a href="#signal-audit">Method 4: Free website scan</a></li><li><a href="#event-table">Which events to expect</a></li><li><a href="#walkthrough">Test a store or lead form</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#reports">DebugView, Realtime, reports</a></li><li><a href="#evidence-log">Example evidence record</a></li><li><a href="#checklist">Testing checklist</a></li><li><a href="#faq">Common questions</a></li></ol><div class="ar-nav-x"><a href="#checklist" class="ar-nav-m">Full checklist</a><a href="/tracking-audit-tool">Free checker</a><a href="#top">Back to top</a></div></div></nav>
+<div class="guide-body">
+<section id="quick-answer">
+<h2>How do I test whether a GA4 event is firing?</h2>
+<p><strong>Do one action on your website and look for it in three places. Google Tag Assistant shows whether the event was triggered. The Network tab in Chrome shows the request that left your browser, with the event name and its parameters. DebugView shows whether the event arrived in the GA4 property. You need access to the property only for that last step.</strong></p>
+<p>To read the parameters, open the request in the Network tab, or click the event in DebugView. If you&rsquo;re testing a site you can&rsquo;t log in to, stop at the browser and write &ldquo;receipt not verified&rdquo;. That&rsquo;s an honest result, and more useful than a guess.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/ga4-event-testing/ga4-event-evidence-workflow-mobile.svg" width="640" height="1230" /><img src="/assets/images/ga4-event-testing/ga4-event-evidence-workflow.svg" width="1200" height="470" alt="GA4 event evidence workflow: a user action creates a source event, then an outgoing browser request. DebugView confirms arrival in the property, and standard reports follow later. The last two stages need GA4 access." loading="lazy" decoding="async" /></picture><figcaption>Each stage needs its own check. The dashed line marks where browser tools stop and account access begins.</figcaption></figure>
+</section>
+
+<section id="evidence">
+<h2>What each kind of GA4 evidence proves</h2>
+<p>A GA4 event tracking test is only as good as the evidence behind it. Most arguments about whether GA4 &ldquo;works&rdquo; come from two people looking at different stages. One sees the tag. The other sees an empty report. Both can be right.</p>
+<div class="ar-table"><table><caption>Four levels of GA4 evidence</caption><thead><tr><th scope="col">Level</th><th scope="col">What you saw</th><th scope="col">What it proves</th><th scope="col">What it leaves open</th></tr></thead><tbody><tr><th scope="row">1. Tag or ID found</th><td data-l="What you saw">The Google tag or a measurement ID on the page</td><td data-l="What it proves">Somebody installed it</td><td data-l="What it leaves open">Whether any event works, and whether the ID is yours</td></tr><tr><th scope="row">2. Source event seen</th><td data-l="What you saw">A <code>dataLayer.push</code> or an event in Tag Assistant</td><td data-l="What it proves">The site announced the action</td><td data-l="What it leaves open">Whether anything was sent to GA4</td></tr><tr><th scope="row">3. Request seen</th><td data-l="What you saw">A GA4 request leaving the browser</td><td data-l="What it proves">The browser sent this event to this ID</td><td data-l="What it leaves open">Whether GA4 accepted and kept it</td></tr><tr><th scope="row">4. Event in the property</th><td data-l="What you saw">The event in DebugView or a report</td><td data-l="What it proves">GA4 received it</td><td data-l="What it leaves open">Whether it counts as a key event, and which channel gets credit</td></tr></tbody></table></div>
+<p>A loaded tag is weaker proof than it looks. For this guide, Google&rsquo;s tag was loaded on a local test page with a made-up measurement ID. The script loaded normally and the browser sent complete-looking requests, which were stopped before they reached Google. Nothing on the page hinted that the ID was fake.</p>
+<p>Status codes have the same limit. Google says that <a href="https://developers.google.com/analytics/devguides/collection/ga4/troubleshoot" target="_blank" rel="noopener">a 200 or 204 response means the data was sent</a>. Sent is level 3. It says nothing about filters, reports or attribution.</p>
+</section>
+
+<section id="before">
+<h2>Before you test: set up a clean GA4 test</h2>
+<ul>
+<li><strong>Permission.</strong> Test only a site and property you own or are authorized to test. Your clicks create real data.</li>
+<li><strong>The right destination.</strong> Get the measurement ID from the property. In GA4 it&rsquo;s under <a href="https://support.google.com/analytics/answer/12270356" target="_blank" rel="noopener"><strong>Admin &gt; Data streams</strong>, inside your web stream</a>. It starts with <code>G-</code>. An ID that starts with <code>GTM-</code> is a Tag Manager container, and <code>AW-</code> belongs to Google Ads.</li>
+<li><strong>A place to test.</strong> Use a staging site with its own test property if you have one. On a live site, keep the test short and write down the time, so the entries can be explained later.</li>
+<li><strong>An event plan.</strong> List each page, action, expected event and the parameters that matter to you.</li>
+<li><strong>A known browser state.</strong> Use a separate Chrome profile without ad blockers. Note the device, the country and your cookie choice.</li>
+</ul>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>Keep personal data out of it.</strong> Names, emails and phone numbers don&rsquo;t belong in event names, parameters, page addresses or screenshots. Use invented details in forms. Hide client and session IDs before you share a request.</p></div>
+</section>
+
+<section id="tag-assistant">
+<h2><span class="ar-step">Method 1<span class="ar-sr">: </span></span>Test with Google Tag Assistant or GTM Preview</h2>
+<p>Google Tag Assistant is the free GA4 debugger most people should open first. It lists events in the order they happened and shows what each Google tag did with them.</p>
+<ol>
+<li>Go to tagassistant.google.com, choose <strong>Add domain</strong>, enter your address and <a href="https://support.google.com/tagassistant/answer/10039345" target="_blank" rel="noopener">connect</a>. In Tag Manager, <a href="https://support.google.com/tagmanager/answer/6107056" target="_blank" rel="noopener">click <strong>Preview</strong></a> in the workspace instead. That also tests changes you haven&rsquo;t published.</li>
+<li>Your site opens in a second tab or window. Make your cookie choice there.</li>
+<li>In Tag Assistant, select the Google tag or container you want to test. A page can have several.</li>
+<li>Do one action on the site, such as adding a product to the cart.</li>
+<li>Click the matching event on the left and read what happened to the GA4 tag.</li>
+<li>Open the hit under <strong>Hits Sent</strong> to see its destination and parameters.</li>
+</ol>
+<div class="ar-table"><table><caption>How to read Tag Assistant</caption><thead><tr><th scope="col">You see</th><th scope="col">It means</th><th scope="col">Next step</th></tr></thead><tbody><tr><th scope="row">The Google tag is listed</th><td data-l="It means">The tag is on this page</td><td data-l="Next step">Compare its ID with your plan</td></tr><tr><th scope="row">The event is listed, GA4 tag not fired</th><td data-l="It means">The trigger conditions weren&rsquo;t met</td><td data-l="Next step">Check the trigger, the event name and consent</td></tr><tr><th scope="row">The GA4 tag fired, no hit sent</th><td data-l="It means">The tag ran, but nothing is confirmed as sent</td><td data-l="Next step">Look for the request with method 2</td></tr><tr><th scope="row">A hit was sent</th><td data-l="It means">The browser tried to deliver the event</td><td data-l="Next step">Confirm it in DebugView</td></tr></tbody></table></div>
+<h3>Access and iframes</h3>
+<p>What you can see of a Tag Manager container depends on <a href="https://support.google.com/tagassistant/answer/10039345" target="_blank" rel="noopener">your permission for that container</a>. Ask the owner for access or a shared preview link.</p>
+<p>Embedded booking forms, chat widgets and payment boxes often live in an iframe. Tag Assistant can <a href="https://support.google.com/tagassistant/answer/10039345" target="_blank" rel="noopener">only debug a Google tag inside an iframe when its Chrome extension is installed</a>. On Shopify, <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/custom-pixels/gtm-tutorial" target="_blank" rel="noopener">it doesn&rsquo;t detect Google tags inside a custom pixel</a> at all. An empty Tag Assistant is a reason to try another method there, not proof that tracking is broken.</p>
+</section>
+
+<section id="devtools">
+<h2><span class="ar-step">Method 2<span class="ar-sr">: </span></span>Inspect GA4 network requests in Chrome DevTools</h2>
+<p>The Network tab works as a GA4 network request inspector. It needs no login and shows what really leaves the browser.</p>
+<ol>
+<li>Right-click the page, choose <strong>Inspect</strong> and open <strong>Network</strong>. Chrome <a href="https://developer.chrome.com/docs/devtools/network/reference/" target="_blank" rel="noopener">only records while DevTools is open</a>.</li>
+<li>Tick <strong>Preserve log</strong>, so the list survives when the page changes.</li>
+<li>Type <code>collect</code> in the filter box and reload the page.</li>
+<li>Look for <a href="https://developers.google.com/analytics/devguides/collection/ga4/troubleshoot" target="_blank" rel="noopener"><code>google-<wbr>analytics<wbr>.com<wbr>/g/collect</code> or <code>analytics<wbr>.google<wbr>.com<wbr>/g/collect</code></a>.</li>
+<li>Do one action, then wait about ten seconds. GA4 can hold events back briefly and send several together.</li>
+<li>Click the new row and open <strong>Payload</strong>. Check the query string first, then the request body below it.</li>
+</ol>
+<p>This is the request the local test page sent after an add to cart and a lead event:</p>
+<pre tabindex="0" aria-label="Synthetic example of a GA4 request with two events in its body"><code>// SYNTHETIC EXAMPLE, IDs hidden
+POST www.google-analytics.com/g/collect
+
+Query string
+v: 2
+tid: G-TEST••••••        // measurement ID
+dl: https://shop.example/mug
+cu: USD
+cid: hidden              // browser ID
+
+Request body, one event per line
+en=add_to_cart  pr1=idMUG-GREEN~nmGreen mug~pr18~qt1  epn.value=18
+en=generate_lead  ep.lead_source=contact form  epn.value=5</code></pre>
+<p>Both events travelled in one request, and their names were only in the body. If you filter the list by <code>add_to_cart</code>, you can miss an event that&rsquo;s right there.</p>
+<div class="ar-table"><table><caption>GA4 request fields worth knowing</caption><thead><tr><th scope="col">Field</th><th scope="col">What it held in the test</th></tr></thead><tbody><tr><th scope="row"><code>tid</code></th><td data-l="What it held in the test">The measurement ID, so it tells you where the event is going</td></tr><tr><th scope="row"><code>en</code></th><td data-l="What it held in the test">The event name</td></tr><tr><th scope="row"><code>ep.</code> and <code>epn.</code></th><td data-l="What it held in the test">Your event parameters: text and numbers</td></tr><tr><th scope="row"><code>pr1</code></th><td data-l="What it held in the test">The first product: ID, name, price and quantity</td></tr><tr><th scope="row"><code>_ss</code> and <code>_fv</code></th><td data-l="What it held in the test">Marks for a session start and a first visit. They came with the first <code>page_view</code>, not as rows of their own</td></tr><tr><th scope="row"><code>ep.<wbr>debug_<wbr>mode</code></th><td data-l="What it held in the test">Present when debug mode was set in the tag</td></tr></tbody></table></div>
+<p>Google doesn&rsquo;t publish this browser format as a fixed standard, so use the table as a reading aid. Names and encoding can change.</p>
+<h3>When the request goes somewhere else</h3>
+<p>With server-side tagging, <a href="https://developers.google.com/tag-platform/learn/sst-fundamentals/6-testing" target="_blank" rel="noopener">events go to the tagging server&rsquo;s address instead of google-analytics.com</a>. Look for <code>v=2</code> and <code>tid</code> on a subdomain of the site. Some setups also change the path. You&rsquo;ll see that first hop, but the second one, from the server to GA4, never appears in your browser.</p>
+<h3>Four results that aren&rsquo;t a pass</h3>
+<ul>
+<li><strong>Blocked.</strong> An extension or a browser rule stopped it. Repeat in the clean profile.</li>
+<li><strong>Canceled.</strong> The page may have changed while the request was open. Check DebugView before you call it lost.</li>
+<li><strong>Two alike.</strong> Same <code>tid</code>, same <code>en</code>, one action. That&rsquo;s a duplicate candidate. Repeat it once to be sure.</li>
+<li><strong>Nothing found.</strong> You may have the wrong filter, a server-side address or a consent choice that holds the tag back. Write &ldquo;inconclusive&rdquo; until you&rsquo;ve ruled those out.</li>
+</ul>
+</section>
+
+<section id="debugview">
+<h2><span class="ar-step">Method 3<span class="ar-sr">: </span></span>Confirm the event in GA4 DebugView</h2>
+<p>DebugView is the first place where you see Google&rsquo;s side. It shows events from devices in debug mode, almost as they happen.</p>
+<ol>
+<li>Turn on debug mode for your own browser. The simplest way is to <a href="https://support.google.com/analytics/answer/7201382" target="_blank" rel="noopener">connect through Tag Assistant or GTM Preview</a>, which marks only your visit.</li>
+<li>In GA4, open the right property and go to <a href="https://support.google.com/analytics/answer/7201382" target="_blank" rel="noopener"><strong>Admin &gt; Data display &gt; DebugView</strong></a>.</li>
+<li>Pick your device under <strong>Debug Device</strong>. If colleagues are testing too, you may be looking at one of theirs.</li>
+<li>Do one action and watch the Seconds stream in the middle. It covers the last 60 seconds. The Minutes stream on the left covers the last 30 minutes.</li>
+<li>Click the event to see its parameters. Ecommerce events have <a href="https://developers.google.com/analytics/devguides/collection/ga4/validate-ecommerce" target="_blank" rel="noopener">an extra tab for the items</a>.</li>
+<li>Compare the name, time and values with the request you saw in Chrome.</li>
+</ol>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/ga4-event-testing/ga4-debugview-vs-network-mobile.webp" width="750" height="1060" /><img src="/assets/images/ga4-event-testing/ga4-debugview-vs-network.webp" width="1200" height="500" alt="Illustrated comparison of one add_to_cart event. The browser request shows the measurement ID, event name, value and item. The DebugView panel shows the same event with its parameters, received by the property." loading="lazy" decoding="async" /></picture><figcaption>The same event from both sides. Illustration with synthetic data, not a customer&rsquo;s account.</figcaption></figure>
+<h3>GA4 debug mode not working, or stuck on?</h3>
+<p>You can also add <code>'debug_mode': true</code> to a tag. In the <code>config</code> command it covers all events. On a single event it covers only that one. Remember that this setting marks <em>every visitor</em>, so it belongs on a staging site or in an unpublished preview.</p>
+<p>To switch it off, remove the parameter completely. <a href="https://support.google.com/analytics/answer/7201382" target="_blank" rel="noopener">Setting it to <code>false</code> doesn&rsquo;t disable debug mode</a>. In the local test, a tag with <code>false</code> still sent the <code>debug_mode</code> field with every event. If you used Tag Assistant, stop the session there.</p>
+<h3>What DebugView can&rsquo;t tell you</h3>
+<p>It shows arrival and parameters. It won&rsquo;t reconcile revenue with your shop, explain Google Ads attribution or predict tomorrow&rsquo;s report totals. For the first of those, see <a href="/guides/ga4-conversions-dont-match-crm">why GA4 conversions don&rsquo;t match your CRM</a>.</p>
+</section>
+
+<section id="signal-audit">
+<h2><span class="ar-step">Method 4<span class="ar-sr">: </span></span>Check a public URL with a free website scan</h2>
+<p>A GA4 event checker online can show you where to start. Unlike a simple Google Analytics tracking code checker, it should look at events as well as the installed tag. My free scanner opens a site in a real browser, looks at a product, adds it to the cart and opens checkout. On lead sites it tries contact clicks. For GA4 it lists the measurement IDs, event names, value, currency, the first item ID and consent signals it can see.</p>
+<div class="ar-table"><table><caption>What the free scan can and can&rsquo;t tell you</caption><thead><tr><th scope="col">Question</th><th scope="col">Can the scan answer it?</th></tr></thead><tbody><tr><th scope="row">Which GA4 measurement IDs are in use?</th><td data-l="Can the scan answer it?">Yes, for the pages it opens</td></tr><tr><th scope="row">Do shop events leave the browser?</th><td data-l="Can the scan answer it?">Yes, up to checkout, if the site lets the scan through</td></tr><tr><th scope="row">Is this the right property?</th><td data-l="Can the scan answer it?">No. Only the owner knows which ID is correct</td></tr><tr><th scope="row">Did GA4 receive the event? Is it a key event?</th><td data-l="Can the scan answer it?">No. That needs DebugView and Admin access</td></tr><tr><th scope="row">Does <code>purchase</code> work? Was a form delivered?</th><td data-l="Can the scan answer it?">No. The scan never buys anything or submits a form</td></tr></tbody></table></div>
+<p>If a step is marked as not tested, treat it that way. Some sites block automated visits, and others hold their tags until cookies are accepted.</p>
+<div class="guide-cta">
+<h3>Free Website Tracking Checker</h3>
+<p>See which GA4 events your website sends on the way to checkout. No sign-up.</p>
+<a href="/tracking-audit-tool" class="btn">Check my website <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+</div>
+<p class="ar-second">Ready to scan? <a href="/signal-audit/">Open the scanner on its own</a>.</p>
+</section>
+
+<section id="event-table">
+<h2>Which GA4 events should you expect?</h2>
+<p>GA4 events come from different places, and that decides where you look when one is missing. <a href="https://support.google.com/analytics/answer/9322688" target="_blank" rel="noopener">Google sorts them into four groups</a>:</p>
+<ul>
+<li><strong>Automatic:</strong> <code>session_start</code> and <code>first_visit</code> come with the tag.</li>
+<li><strong>Enhanced measurement:</strong> <code>scroll</code>, outbound <code>click</code> and form events depend on <a href="https://support.google.com/analytics/answer/9216061" target="_blank" rel="noopener">switches in the data stream</a>. <code>page_view</code> belongs here too, but can&rsquo;t be turned off.</li>
+<li><strong>Recommended:</strong> <code>view_item</code>, <code>purchase</code>, <code>generate_lead</code> and others. Google defines the names. You have to send them.</li>
+<li><strong>Custom:</strong> names you choose. <a href="https://support.google.com/analytics/answer/13316687" target="_blank" rel="noopener">Names are case sensitive</a>, so <code>Add_To_Cart</code> isn&rsquo;t <code>add_to_cart</code>.</li>
+</ul>
+<div class="ar-table ar-wide"><table><caption>GA4 event testing matrix</caption><thead><tr><th scope="col">Expected event</th><th scope="col">User action</th><th scope="col">Relevant parameters</th><th scope="col">Browser evidence</th><th scope="col">Account verification</th><th scope="col">Common problems</th></tr></thead><tbody><tr><th scope="row"><code>page_view</code></th><td data-l="User action">Opens a page</td><td data-l="Relevant parameters"><code>page_<wbr>location</code>, <code>page_<wbr>title</code></td><td data-l="Browser evidence"><code>en=page_view</code> once per page</td><td data-l="Account verification">DebugView, on each page</td><td data-l="Common problems">Sent twice, or missing when the site changes pages without a reload</td></tr><tr><th scope="row"><code>session_<wbr>start</code></th><td data-l="User action">Starts a new session</td><td data-l="Relevant parameters">Session ID</td><td data-l="Browser evidence">A mark on the first request</td><td data-l="Account verification">DebugView, once per session</td><td data-l="Common problems">Expected again on every page. It isn&rsquo;t</td></tr><tr><th scope="row"><code>first_<wbr>visit</code></th><td data-l="User action">Visits for the first time</td><td data-l="Relevant parameters">None to add</td><td data-l="Browser evidence">A mark on the first request</td><td data-l="Account verification">DebugView, in a new profile</td><td data-l="Common problems">Tested in a browser that has been there before</td></tr><tr><th scope="row"><code>scroll</code></th><td data-l="User action">Reaches <a href="https://support.google.com/analytics/answer/9216061" target="_blank" rel="noopener">90% of the page</a></td><td data-l="Relevant parameters">None to add</td><td data-l="Browser evidence">One request, first time per page</td><td data-l="Account verification">DebugView, if switched on</td><td data-l="Common problems">Expected at 25% or 50%</td></tr><tr><th scope="row"><code>click</code></th><td data-l="User action">Clicks a link to another domain</td><td data-l="Relevant parameters"><code>link_url</code>, <code>outbound</code></td><td data-l="Browser evidence">A request as the visitor leaves</td><td data-l="Account verification">DebugView, if switched on</td><td data-l="Common problems">Expected for buttons and internal links</td></tr><tr><th scope="row"><code>view_item</code></th><td data-l="User action">Opens a product</td><td data-l="Relevant parameters"><code>items</code></td><td data-l="Browser evidence">A request on the product page</td><td data-l="Account verification">Items tab in DebugView</td><td data-l="Common problems">Shows the previous product</td></tr><tr><th scope="row"><code>add_to_<wbr>cart</code></th><td data-l="User action">Adds a product</td><td data-l="Relevant parameters"><code>items</code></td><td data-l="Browser evidence">One request per add</td><td data-l="Account verification">Items tab in DebugView</td><td data-l="Common problems">Quick-add buttons not covered</td></tr><tr><th scope="row"><code>begin_<wbr>checkout</code></th><td data-l="User action">Enters checkout</td><td data-l="Relevant parameters"><code>items</code></td><td data-l="Browser evidence">A request as checkout starts</td><td data-l="Account verification">DebugView</td><td data-l="Common problems">Fires on the cart page, or lost on another domain</td></tr><tr><th scope="row"><code>purchase</code></th><td data-l="User action">Completes an order</td><td data-l="Relevant parameters"><code>transaction_<wbr>id</code>, <code>items</code>, <code>value</code>, <code>currency</code></td><td data-l="Browser evidence">A request after the order</td><td data-l="Account verification">DebugView, then compare with the order</td><td data-l="Common problems">Fires again on reload, or before payment</td></tr><tr><th scope="row"><code>generate_<wbr>lead</code></th><td data-l="User action">Sends a valid form</td><td data-l="Relevant parameters"><code>value</code> and <code>currency</code> if you use them</td><td data-l="Browser evidence">A request after the success message</td><td data-l="Account verification">DebugView, then check the inbox or CRM</td><td data-l="Common problems">Fires on the button click</td></tr></tbody></table></div>
+<p>Don&rsquo;t count a missing row as a fault until you know the event applies. A site without a shop has no <code>add_to_cart</code>. A returning visitor doesn&rsquo;t create another <code>first_visit</code>, and one more page isn&rsquo;t a new session.</p>
+<h3>Ecommerce parameters in brief</h3>
+<p>For the four shop events, <a href="https://developers.google.com/analytics/devguides/collection/ga4/reference/events" target="_blank" rel="noopener">Google requires <code>items</code></a>, and every item needs an <code>item_id</code> or an <code>item_name</code>. If you send <code>value</code>, send <code>currency</code> with it. <code>purchase</code> also needs a <code>transaction_id</code>, which helps GA4 avoid counting an order twice.</p>
+<div class="ar-call untested"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M8 12h8"/></svg>Not tested</p><p><strong>Purchase stays &ldquo;not tested&rdquo; until someone completes an approved test order.</strong> No public scan can fill that gap. A click on a form button or a WhatsApp link has the same problem: it shows interest, not a lead.</p></div>
+</section>
+
+<section id="walkthrough">
+<h2>Test a store or a lead form step by step</h2>
+<p>Work through one path at a time, with the Network tab and DebugView open. Do each action once, wait, then write down the result.</p>
+<h3>Online store</h3>
+<ol>
+<li><strong>Homepage.</strong> Accept cookies and look for <code>page_view</code> with the right measurement ID.</li>
+<li><strong>Product page.</strong> Expect one <code>view_item</code>. Compare the item ID with the product on screen. Then open a second product and check that the ID changes.</li>
+<li><strong>Add to cart.</strong> Choose a variant that isn&rsquo;t the default. The event should carry that variant&rsquo;s price and a quantity of 1.</li>
+<li><strong>Checkout.</strong> Look for <code>begin_checkout</code> when checkout opens. If it&rsquo;s on another domain, check that the measurement ID is still the same.</li>
+<li><strong>Test order.</strong> Only with the owner&rsquo;s approval, in a test mode or development store. Expect one <code>purchase</code> and compare its transaction ID and value with the order. Reload the confirmation page. The event shouldn&rsquo;t fire again.</li>
+</ol>
+<div class="ar-call ex"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4"/></svg>Example</p><p>Shopify runs pixels in a sandbox and connects them to the store&rsquo;s consent settings, so normal helpers can miss events. My guide to <a href="/guides/shopify-pixel-testing">testing Shopify pixels and customer events</a> covers the tools that work there.</p></div>
+<h3>Lead generation</h3>
+<p>Five different things get called a &ldquo;conversion&rdquo; on lead sites. Test them separately:</p>
+<div class="ar-table"><table><caption>From click to customer: five separate facts</caption><thead><tr><th scope="col">Stage</th><th scope="col">Evidence you need</th></tr></thead><tbody><tr><th scope="row">Button clicked</th><td data-l="Evidence you need">A click event, if you track one</td></tr><tr><th scope="row">Form accepted</th><td data-l="Evidence you need">The success message, then one <code>generate_lead</code></td></tr><tr><th scope="row">Lead delivered</th><td data-l="Evidence you need">The test entry in the inbox or CRM</td></tr><tr><th scope="row">Lead qualified</th><td data-l="Evidence you need">A person&rsquo;s decision, recorded in the CRM</td></tr><tr><th scope="row">Conversion attributed</th><td data-l="Evidence you need">A key event in GA4 reports, with its source</td></tr></tbody></table></div>
+<p>Send the form once with an empty required field. The error should appear and <code>generate_lead</code> shouldn&rsquo;t. Then send it once with invented details and the owner&rsquo;s permission, and delete the entry afterwards. Enhanced measurement can add its own <code>form_submit</code>. That isn&rsquo;t a duplicate of your lead event, but count only one of them as the key event.</p>
+<h3>Observed, or not tested?</h3>
+<p>Write &ldquo;observed&rdquo; only when you did the action and saw the event. If you skipped a step, or weren&rsquo;t allowed to do it, it&rsquo;s &ldquo;not tested&rdquo;. If you did it and can&rsquo;t tell what happened, it&rsquo;s &ldquo;inconclusive&rdquo;.</p>
+</section>
+
+<section id="troubleshooting">
+<h2>Why is DebugView not showing my GA4 events?</h2>
+<p>Start in the browser, because it splits the problem in half. If the request leaves with the right ID, look at debug mode, filters and access. If it doesn&rsquo;t, look at the tag, the trigger and consent.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/ga4-event-testing/ga4-event-testing-decision-tree-mobile.svg" width="640" height="1330" /><img src="/assets/images/ga4-event-testing/ga4-event-testing-decision-tree.svg" width="1200" height="690" alt="Decision tree for missing GA4 events. Check whether a request left the browser, whether its measurement ID is right, whether debug mode is on and the right device is selected, then whether consent or filters explain the gap. If no answer is clear, record the result as inconclusive." loading="lazy" decoding="async" /></picture><figcaption>Work through the questions in order. The table below has the details.</figcaption></figure>
+<div class="ar-table ar-wide"><table><caption>GA4 troubleshooting table</caption><thead><tr><th scope="col">Symptom</th><th scope="col">Evidence to collect</th><th scope="col">Likely cause</th><th scope="col">Fix</th><th scope="col">Retest</th></tr></thead><tbody><tr><th scope="row">1. No Google tag</th><td data-l="Evidence to collect">Network filter <code>gtag/js</code> and <code>gtm.js</code> on three page types</td><td data-l="Likely cause">Missing on a template, or blocked</td><td data-l="Fix">Clean profile first. Then <a href="https://developers.google.com/analytics/devguides/collection/ga4/troubleshoot" target="_blank" rel="noopener">add the tag to every page</a></td><td data-l="Retest">Same three pages</td></tr><tr><th scope="row">2. Incorrect measurement ID</th><td data-l="Evidence to collect"><code>tid</code> in the request, next to the stream&rsquo;s ID</td><td data-l="Likely cause">Typo, copied theme, old agency tag</td><td data-l="Fix">Correct the ID in its one source</td><td data-l="Retest">New <code>tid</code>, and no old one</td></tr><tr><th scope="row">3. DebugView empty, request is fine</th><td data-l="Evidence to collect">Is Tag Assistant connected? Which device is selected?</td><td data-l="Likely cause">Debug mode off, or another device chosen</td><td data-l="Fix">Reconnect, then pick your device</td><td data-l="Retest">One new action</td></tr><tr><th scope="row">4. Tag fires in GTM, no request</th><td data-l="Evidence to collect">Consent state, console errors, <strong>Hits Sent</strong></td><td data-l="Likely cause">Consent holds it back, a blocker, or a server-side address</td><td data-l="Fix">Fix the cause you found. Search for your tagging domain too</td><td data-l="Retest">Request and tag at the same time</td></tr><tr><th scope="row">5. In DebugView, not in reports</th><td data-l="Evidence to collect">Date, filters, event name</td><td data-l="Likely cause">Reports are still processing, or a filter excludes you</td><td data-l="Fix">Wait up to 48 hours, then check the filters</td><td data-l="Retest">Same event in Realtime, later in the report</td></tr><tr><th scope="row">6. Event has the wrong name or details</th><td data-l="Evidence to collect">The name in the plan, the data layer and the request</td><td data-l="Likely cause">Spelling, wrong trigger, empty variable</td><td data-l="Fix">Correct one place</td><td data-l="Retest">Two different products or forms</td></tr><tr><th scope="row">7. Nothing after a cookie choice</th><td data-l="Evidence to collect">Accept and reject runs, side by side</td><td data-l="Likely cause">Tag waits for consent, or the choice never reaches it</td><td data-l="Fix">Connect the banner to the tag</td><td data-l="Retest">Both runs again</td></tr><tr><th scope="row">8. Event happens in an iframe</th><td data-l="Evidence to collect">The iframe&rsquo;s own address and requests</td><td data-l="Likely cause">The tag sits on the outer page only</td><td data-l="Fix">Track inside the iframe, or have it notify the outer page</td><td data-l="Retest">A real success inside the iframe</td></tr><tr><th scope="row">9. Two requests, one action</th><td data-l="Evidence to collect"><code>tid</code>, <code>en</code> and time of both</td><td data-l="Likely cause">The tag is installed twice, or a manual event copies an automatic one</td><td data-l="Fix">Keep one source. <a href="https://developers.google.com/analytics/devguides/collection/ga4/validate-ecommerce" target="_blank" rel="noopener">Using gtag.js and Tag Manager together can double count</a></td><td data-l="Retest">One action, one event</td></tr></tbody></table></div>
+<h3>Consent: a missing event isn&rsquo;t always a fault</h3>
+<p>Sites use consent mode in two ways. In the <a href="https://developers.google.com/tag-platform/security/concepts/consent-mode" target="_blank" rel="noopener">basic version</a>, Google&rsquo;s tags stay off until the visitor agrees, so a refusal sends nothing. In the advanced version, the tags load and send limited signals without analytics cookies. A GA4 request after &ldquo;Reject&rdquo; can therefore be planned behavior, not a violation.</p>
+<p>On the local test page, the refused run sent requests marked <code>gcs=G100</code> and set no analytics cookies. Google also says that <a href="https://support.google.com/analytics/answer/7201382" target="_blank" rel="noopener">DebugView doesn&rsquo;t show events from visitors who haven&rsquo;t consented to analytics cookies</a>. Test the full path with consent given, and test the refusal separately. Whether a setup is lawful is a question for a privacy professional.</p>
+<h3>Developer and internal traffic filters</h3>
+<p>The <a href="https://support.google.com/analytics/answer/13296662" target="_blank" rel="noopener">developer traffic filter</a> keeps debug-mode visits out of reports while DebugView keeps working. That explains a common puzzle: the event is in DebugView, and never reaches the report. The <a href="https://support.google.com/analytics/answer/10104470" target="_blank" rel="noopener">internal traffic filter</a> does the same for IP addresses you define.</p>
+<p>Both have three states. <strong>Testing</strong> only labels matching data, <strong>Active</strong> applies the filter, and <strong>Inactive</strong> does nothing. A filter can take 24 to 36 hours to apply.</p>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>An active data filter can&rsquo;t be undone for the data it removed.</strong> Google never processes excluded data, so you can&rsquo;t bring it back. Don&rsquo;t switch a filter to Active to see what happens. Use Testing first, check the label in a report, and let the property&rsquo;s owner decide.</p></div>
+<p>If your problem is broader than one event, such as conversions that stopped last week, use my guide to <a href="/ga4-not-tracking-conversions">GA4 not tracking conversions</a>. If the container itself is the mess, that&rsquo;s work for a <a href="/google-tag-manager-consultant">Google Tag Manager consultant</a>.</p>
+</section>
+
+<section id="reports">
+<h2>DebugView, Realtime or reports: which one should you trust?</h2>
+<p>Use all three, for different questions.</p>
+<div class="ar-table"><table><caption>Where to verify a GA4 event</caption><thead><tr><th scope="col">View</th><th scope="col">Use it for</th><th scope="col">How fast</th><th scope="col">Limits</th></tr></thead><tbody><tr><th scope="row">DebugView</th><td data-l="Use it for">One device, one event, its parameters</td><td data-l="How fast"><a href="https://developers.google.com/analytics/devguides/collection/ga4/troubleshoot" target="_blank" rel="noopener">Within seconds</a></td><td data-l="Limits">Needs debug mode. Not a report</td></tr><tr><th scope="row">Realtime</th><td data-l="Use it for">Checking that events arrive from normal visits</td><td data-l="How fast"><a href="https://developers.google.com/analytics/devguides/collection/ga4/troubleshoot" target="_blank" rel="noopener">Within minutes</a></td><td data-l="Limits"><a href="https://support.google.com/analytics/answer/9271392" target="_blank" rel="noopener">Covers the last 30 minutes</a>. Attribution is limited</td></tr><tr><th scope="row">Standard reports</th><td data-l="Use it for">Totals, channels and trends</td><td data-l="How fast"><a href="https://support.google.com/analytics/answer/11198161" target="_blank" rel="noopener">24 to 48 hours</a> for full processing</td><td data-l="Limits">Numbers can change during that time. Filters apply</td></tr></tbody></table></div>
+<p>These are Google&rsquo;s typical times, not promises. Realtime can be delayed too.</p>
+<p>Key events are a separate setting. GA4 <a href="https://support.google.com/analytics/answer/13128484" target="_blank" rel="noopener">marks <code>purchase</code> as a key event by default</a>. Any other event has to be marked, and the change isn&rsquo;t applied to older data. So an event can arrive perfectly and still be missing from your key event count. A delay, a filter and a missing key event setting look alike in a report, but each has a different fix.</p>
+</section>
+
+<section id="evidence-log">
+<h2>Example evidence record</h2>
+<p>A short record lets a colleague repeat your test. Everything below is invented. Copy it and replace the rows.</p>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" data-copy="ar-sheet">Copy evidence record</button><span role="status"></span></div>
+<div id="ar-sheet">
+<div class="ar-table ar-wide sheet"><table><caption><span class="ar-ex">Example</span> GA4 test on shop.example</caption><thead><tr><th scope="col">Action</th><th scope="col">Expected event</th><th scope="col">Observed event</th><th scope="col">Stream</th><th scope="col">Parameter evidence</th><th scope="col">Consent</th><th scope="col">Result</th><th scope="col">Next action</th></tr></thead><tbody><tr><th scope="row">Opened mug</th><td data-l="Expected event"><code>view_<wbr>item</code></td><td data-l="Observed event"><code>view_<wbr>item</code></td><td data-l="Stream"><span style="white-space:nowrap">G-TE•••</span></td><td data-l="Parameter evidence">Item ID matches</td><td data-l="Consent">Yes</td><td data-l="Result"><span class="ar-b obs">Passed</span></td><td data-l="Next action">None</td></tr><tr><th scope="row">Added mug</th><td data-l="Expected event"><code>add_to_<wbr>cart</code></td><td data-l="Observed event">None in two tries</td><td data-l="Stream">&ndash;</td><td data-l="Parameter evidence">&ndash;</td><td data-l="Consent">Yes</td><td data-l="Result"><span class="ar-b crit">Failed</span></td><td data-l="Next action">Check drawer trigger</td></tr><tr><th scope="row">Entered checkout</th><td data-l="Expected event"><code>begin_<wbr>checkout</code></td><td data-l="Observed event">Request only</td><td data-l="Stream"><span style="white-space:nowrap">G-TE•••</span></td><td data-l="Parameter evidence">1 item, 18 USD</td><td data-l="Consent">Yes</td><td data-l="Result"><span class="ar-b imp">Inconclusive</span></td><td data-l="Next action">Check debug device</td></tr><tr><th scope="row">Placed order</th><td data-l="Expected event"><code>purchase</code></td><td data-l="Observed event">&ndash;</td><td data-l="Stream">&ndash;</td><td data-l="Parameter evidence">&ndash;</td><td data-l="Consent">&ndash;</td><td data-l="Result"><span class="ar-b unv">Not tested</span></td><td data-l="Next action">Get order approval</td></tr></tbody></table></div>
+</div>
+<p>A single &ldquo;passed&rdquo; can hide a lot. For your most important event, split the verdict:</p>
+<div class="ar-table"><table><caption>One event, four verdicts: the checkout row above</caption><thead><tr><th scope="col">Question</th><th scope="col">Answer</th><th scope="col">Evidence</th></tr></thead><tbody><tr><th scope="row">Source callback observed?</th><td data-l="Answer">Yes</td><td data-l="Evidence">Event listed in Tag Assistant</td></tr><tr><th scope="row">Outbound browser request observed?</th><td data-l="Answer">Yes</td><td data-l="Evidence">One request with <code>en=begin_checkout</code></td></tr><tr><th scope="row">Visible in the correct GA4 property?</th><td data-l="Answer">Not confirmed</td><td data-l="Evidence">DebugView was empty, device not checked yet</td></tr><tr><th scope="row">Key event and reports verified?</th><td data-l="Answer">Not tested</td><td data-l="Evidence">Needs a day or two and Admin access</td></tr></tbody></table></div>
+<h3>What accurate GA4 events are worth</h3>
+<p>Reports and ad platforms can only work with the events they get. If checkout events are missing, you might fix a page that isn&rsquo;t broken. If leads are counted on the button click, a weak campaign can look strong. Testing won&rsquo;t raise your sales by itself. It tells you which numbers are safe to decide with.</p>
+<p>To cover Meta the same way, follow <a href="/guides/how-to-test-meta-pixel-events">how to test Meta Pixel events</a>. For all platforms at once, use the <a href="/guides/website-tracking-audit-checklist">website tracking audit checklist</a>. If you&rsquo;d rather hand it over, I can check the browser and the accounts together in a <a href="/audit">professional tracking audit</a>, or rebuild the property as your <a href="/ga4-consultant">GA4 consultant</a>.</p>
+</section>
+
+<section id="checklist">
+<h2>GA4 event testing checklist</h2>
+<p>Go through it once per property. Your ticks stay in this browser and aren&rsquo;t sent anywhere. A tick means you did the check, even if the result was a fail. Leave a box empty if you didn&rsquo;t test it.</p>
+<div class="ar-progress" data-progress="ar-list" data-key="ga4-event-testing">
+<p class="ar-progress-n" id="ar-progress-n" role="status"><strong>0 of 20</strong> checks completed</p>
+<progress max="20" value="0" aria-labelledby="ar-progress-n"></progress>
+<p class="ar-progress-d">This counts the boxes you tick. It doesn&rsquo;t check your website or give it a score.</p>
+</div>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" id="ar-print">Print checklist</button><button type="button" class="btn btn-secondary" data-copy="ar-list">Copy for a spreadsheet</button><button type="button" class="btn ar-reset" data-reset aria-expanded="false" aria-controls="ar-confirm">Reset ticks</button><span role="status"></span></div>
+<div class="ar-confirm" id="ar-confirm" role="group" aria-labelledby="ar-confirm-q" hidden><p id="ar-confirm-q">Clear all your ticks? This can&rsquo;t be undone.</p><button type="button" class="btn btn-primary" data-reset-yes>Yes, clear them</button><button type="button" class="btn btn-secondary" data-reset-no>Keep my ticks</button></div>
+<div class="ar-list" id="ar-list"><table><caption>GA4 event testing checklist, 20 checks</caption><thead><tr><th scope="col">Done</th><th scope="col">Check</th><th scope="col" class="nt">Evidence or notes</th></tr></thead><tbody><tr class="grp"><th scope="colgroup" colspan="3">Before you start<span class="ar-count">0 of 4</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck1" /></td><td><label for="ck1">You have permission to test this site and property</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck2" /></td><td><label for="ck2">The measurement ID comes from the GA4 data stream, not from the page</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck3" /></td><td><label for="ck3">Pages, actions, expected events and parameters are written down</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck4" /></td><td><label for="ck4">The browser profile is clean, and device, country and consent are noted</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Browser evidence<span class="ar-count">0 of 4</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck5" /></td><td><label for="ck5">The Google tag loads on every page type</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck6" /></td><td><label for="ck6">Requests go to the right measurement ID, and any other ID is there on purpose</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck7" /></td><td><label for="ck7"><code>page_view</code> is sent once per page, also when the page changes without a reload</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck8" /></td><td><label for="ck8">Each important action was done once and its request was found, or marked as not found</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Data quality<span class="ar-count">0 of 5</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck9" /></td><td><label for="ck9">Event names match the plan exactly, including lower case</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck10" /></td><td><label for="ck10">Shop events carry the right item, variant, value and currency</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck11" /></td><td><label for="ck11">One action sends one event per measurement ID</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck12" /></td><td><label for="ck12">Lead events fire after the success message, not on the click</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck13" /></td><td><label for="ck13">No personal data appears in events, page addresses or screenshots</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Consent<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck14" /></td><td><label for="ck14">Accept and reject were tested in separate sessions</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck15" /></td><td><label for="ck15">Any request after a refusal was checked with the site&rsquo;s owner</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Account verification<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck16" /></td><td><label for="ck16">DebugView shows the event for the right property and device, or receipt is marked not verified</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck17" /></td><td><label for="ck17">Data filters and their states were read, not changed</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck18" /></td><td><label for="ck18">Important events are marked as key events, or this is marked not checked</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Purchase and retest<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck19" /></td><td><label for="ck19"><code>purchase</code> was tested with an approved test order, or is marked not tested</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck20" /></td><td><label for="ck20">Every fix was retested in a clean session, and debug mode was removed afterwards</label></td><td class="nt" aria-label="Notes"></td></tr></tbody></table></div>
+</section>
+<section id="faq" class="ar-faq"><h2>Common questions</h2><details><summary><h3>How do I test whether GA4 events are firing?</h3></summary><p>Do one action, then look for a request that contains collect in Chrome&rsquo;s Network tab. Check its measurement ID and event name. If you have access to the property, confirm the same event in DebugView.</p></details><details><summary><h3>How do I use GA4 DebugView?</h3></summary><p>Connect your site through Google Tag Assistant, then open Admin and DebugView in the same property. Choose your device, do one action and click the event to see its parameters.</p></details><details><summary><h3>Can I test GA4 without account access?</h3></summary><p>Yes, as far as the browser goes. You can see the tag, the measurement ID, the events that leave and their parameters. You can&rsquo;t see whether GA4 received them, filtered them or counted a key event.</p></details><details><summary><h3>Why is DebugView not showing my events?</h3></summary><p>Usually debug mode is off, another device is selected, or you&rsquo;re in a different property. Missing analytics consent hides events as well. Check that a request with the right measurement ID leaves your browser before you change anything in GA4.</p></details><details><summary><h3>How do I find the correct GA4 measurement ID?</h3></summary><p>In GA4, go to Admin, then Data streams, and open your web stream. The ID starts with G-. Compare it with the tid value in the browser request. A measurement ID finder can show which ID a page uses, but not whether it&rsquo;s the right one.</p></details><details><summary><h3>Why are events visible in DebugView but not in reports?</h3></summary><p>Standard reports can need 24 to 48 hours. If the event is still missing after that, an active developer or internal traffic filter may be excluding your visits. Check the filter states with the property&rsquo;s owner.</p></details><details><summary><h3>How do I test GA4 tracking inside an iframe?</h3></summary><p>Install the Tag Assistant Chrome extension, because it&rsquo;s needed to debug tags inside an iframe. The Network tab also lists the iframe&rsquo;s requests. Check whether the event is sent by the iframe or by the outer page, and that the page address in the event makes sense.</p></details><details><summary><h3>Can a browser test prove that a purchase or key event was recorded?</h3></summary><p>No. It can show that a purchase event left the browser after an approved test order. To prove it was recorded, find it in the GA4 property and compare the transaction ID and value with the order.</p></details></section>
+<section id="next">
+<h2>Start with the event you decide with</h2>
+<p>Choose the one event your budget depends on, usually a purchase or a lead. Follow it from the action to the request to DebugView, and write down where the evidence stops. Fix that point first and test the same event again.</p>
+</section>
+</div>
+      </div></div>
+    </article>
+    <section class="ar-rel tint" aria-labelledby="rel-a"><div class="ds-container"><h2 id="rel-a">Related guides</h2><ul class="ar-cards"><li><img src="/assets/images/shopify-pixel-testing/tracking-audit-checklist-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/website-tracking-audit-checklist">Website Tracking Audit Checklist: Verify Tags, Events and Consent</a></h3><p>Check every platform, consent and the data layer in one pass, with 35 checks.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/meta-pixel-testing/shopify-pixel-testing-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/shopify-pixel-testing">How to Test Shopify Customer Events &amp; Web Pixels</a></h3><p>Use Shopify&rsquo;s own test tool for app pixels, custom pixels and Tag Manager.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/tracking-audit/ga4-crm-mismatch-guide-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/ga4-conversions-dont-match-crm">Why GA4 Conversions Don&rsquo;t Match Your CRM or Shopify Orders</a></h3><p>Find out whether the gap comes from tracking, attribution or how leads are counted.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li></ul></div></section>
+    <section class="ar-rel" aria-labelledby="rel-s"><div class="ds-container"><h2 id="rel-s">Related tracking services</h2><ul class="ar-cards"><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></span><h3><a href="/ga4-consultant">GA4 Consultant</a></h3><p>A GA4 property set up around your business, with events, key events and filters you can trust.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9zM9 12h6"/></svg></span><h3><a href="/google-tag-manager-consultant">Google Tag Manager Consultant</a></h3><p>Clean containers, a proper data layer and triggers that fire when they should.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/></svg></span><h3><a href="/audit">Professional Tracking Audit</a></h3><p>A full check of your tracking, with account access you approve, and a prioritized fix list.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li></ul></div></section>
+    <div data-lead-form-slot></div>
+  </main>
+
+  <!-- =========================================================================
+       11. SHARED SITE FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="ds-container">
+      <div class="footer-top">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <a href="/" class="site-logo">
+            rehan<span>.</span>asadi
+          </a>
+          <p>
+            Tracking today. Smarter decisions tomorrow. GA4, GTM, and Server-Side tracking specialist.
+          </p>
+          <div class="footer-badge" style="margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--ds-accent);">
+            <span class="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--ds-success); display: inline-block;"></span> Available for New Projects
+          </div>
+        </div>
+
+        <!-- Navigation Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/case-studies">Case Studies</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/tracking-audit-tool">Free Tracking Checker</a></li>
+            <li><a href="/audit">Contact &amp; Audit</a></li>
+          </ul>
+        </div>
+
+        <!-- Services Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Services</div>
+          <ul class="footer-links">
+            <li><a href="/ga4-consultant">GA4 Consultant</a></li>
+            <li><a href="/google-tag-manager-consultant">Google Tag Manager</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side Tracking</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-conversion-tracking">Google Ads Tracking</a></li>
+            <li><a href="/services#shopify">Shopify Tracking</a></li>
+            <li><a href="/services#retainer">Retainer Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Guides Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Guides</div>
+          <ul class="footer-links">
+            <li><a href="/shopify-ga4-tracking">Shopify GA4 Fix</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side GTM</a></li>
+            <li><a href="/ga4-not-tracking-conversions">GA4 Troubleshooting</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-for-doctors-guide">Doctors Ads Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rehan Asadi. All rights reserved. Clean data. Confident scaling.</p>
+        <div class="footer-meta-links" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Proof</a>
+          <a href="https://linkedin.com/in/rehanasadi" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/Iamrehan__" target="_blank" rel="noopener">X</a>
+          <a href="https://www.instagram.com/measurewithrehan" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp CTA Button -->
+  <a class="whatsapp-float-cta" href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20want%20to%20discuss%20GA4%20setup." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+    <span class="wa-icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M13.601 2.326A7.854 7.854 0 0 0 6.546 14.8L6 16.8l2.048-.537a7.854 7.854 0 1 0 5.553-13.937zm4.423 11.36c-.186.523-.996.978-1.39 1.043-.36.058-.821.082-1.325-.08-.306-.099-.699-.229-1.206-.447-2.123-.918-3.509-3.061-3.616-3.205-.106-.143-.864-1.15-.864-2.194 0-1.044.548-1.558.743-1.77.194-.212.424-.266.566-.266.142 0 .283.001.407.007.131.006.306-.05.478.363.186.449.63 1.551.686 1.664.056.114.093.247.018.39-.074.143-.111.231-.222.354-.112.123-.236.274-.337.368-.112.111-.228.231-.099.453.13.223.576.949 1.235 1.537.848.757 1.563.991 1.785 1.102.223.111.353.093.484-.056.13-.149.557-.649.706-.871.149-.223.298-.186.502-.112.205.075 1.299.612 1.522.723.223.112.372.168.427.261.056.093.056.539-.13 1.062z"></path></svg>
+    </span>
+    <span class="wa-text">Chat on WhatsApp</span>
+  </a>
+
+  <!-- Mobile Drawer Toggle Script -->
+  <script>
+    (function() {
+      var toggle = document.getElementById('mobile-toggle');
+      var drawer = document.getElementById('mobile-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function() {
+          var expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', !expanded);
+          drawer.hidden = expanded;
+        });
+      }
+    })();
+  </script>
+  <script src="/assets/lead-form.js" defer></script>
+  <script src="/assets/article.js" defer></script>
+</body>
+</html>
