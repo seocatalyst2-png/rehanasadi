@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E7CHCE0W9C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-E7CHCE0W9C');
+  </script>
+
+    <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ecommerce Conversion Tracking Audit: Step-by-Step Guide</title>
+  <meta name="description" content="Learn how to audit ecommerce event tracking from product view to checkout. Compare GA4, Meta and Shopify events, check values and reconcile orders." />
+  <meta name="author" content="Rehan Asadi" />
+  <link rel="canonical" href="https://www.rehanasadi.com/guides/ecommerce-event-tracking-audit" />
+
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.rehanasadi.com/guides/ecommerce-event-tracking-audit" />
+  <meta property="og:title" content="Ecommerce Conversion Tracking Audit: Step-by-Step Guide" />
+  <meta property="og:description" content="Learn how to audit ecommerce event tracking from product view to checkout. Compare GA4, Meta and Shopify events, check values and reconcile orders." />
+  <meta property="og:image" content="https://www.rehanasadi.com/assets/images/ecommerce-tracking-audit/ecommerce-conversion-tracking-audit.webp" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="Ecommerce tracking audit: a product added to the cart, a funnel panel with observed, missing and untested events, and a verification panel." />
+  <meta property="article:published_time" content="2026-12-28" />
+  <meta property="article:modified_time" content="2026-12-28" />
+  <meta property="article:author" content="https://www.rehanasadi.com/about" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ecommerce Conversion Tracking Audit: Step-by-Step Guide" />
+  <meta name="twitter:description" content="Learn how to audit ecommerce event tracking from product view to checkout. Compare GA4, Meta and Shopify events, check values and reconcile orders." />
+  <meta name="twitter:image" content="https://www.rehanasadi.com/assets/images/ecommerce-tracking-audit/ecommerce-conversion-tracking-audit.webp" />
+
+  <!-- Fonts & Stylesheets -->
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Rules this page uses from design-system.css and inner-pages.css, inlined so nothing blocks the first paint -->
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url(/assets/fonts/plus-jakarta-sans-latin.woff2) format('woff2')}@font-face{font-family:'DM Mono';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-mono-500-latin.woff2) format('woff2')}:root{--ds-bg: #FFFFFF;--ds-surface: #FFFFFF;--ds-surface-subtle: #F8FAFC;--ds-surface-muted: #F1F5F9;--ds-surface-dark: #0F172A;--ds-surface-card: #FFFFFF;--ds-surface-green-tint: #F2F8F5;--ds-border: #E5E7EB;--ds-border-subtle: #F3F4F6;--ds-border-strong: #CBD5E1;--ds-border-green: #D1E7DD;--ds-text: #0F172A;--ds-text-secondary: #475569;--ds-text-muted: #64748B;--ds-text-light: #94A3B8;--ds-text-inverse: #FFFFFF;--ds-accent: #155E49;--ds-accent-hover: #0F4736;--ds-accent-light: #EBF7F2;--ds-accent-border: #A7F3D0;--ds-accent-text: #0F5132;--ds-accent-tint: rgba(21,94,73,0.08);--ds-success: #16A34A;--ds-success-bg: #DCFCE7;--ds-success-text: #15803D;--ds-font-sans: 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--ds-font-mono: 'DM Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--ds-font-script: 'Caveat',cursive,sans-serif;--ds-text-xs: 0.75rem;--ds-text-sm: 0.875rem;--ds-text-base: 1rem;--ds-text-lg: 1.125rem;--ds-text-xl: 1.25rem;--ds-text-2xl: 1.5rem;--ds-text-3xl: 1.875rem;--ds-text-4xl: 2.25rem;--ds-text-5xl: 3rem;--ds-text-6xl: 3.75rem;--ds-radius-xs: 4px;--ds-radius-sm: 8px;--ds-radius-md: 12px;--ds-radius-lg: 16px;--ds-radius-xl: 20px;--ds-radius-full: 9999px;--ds-shadow-sm: 0 1px 2px 0 rgba(16,24,40,0.04);--ds-shadow-card: 0 1px 3px 0 rgba(16,24,40,0.06),0 1px 2px -1px rgba(16,24,40,0.04);--ds-shadow-md: 0 4px 8px -2px rgba(16,24,40,0.06),0 2px 4px -2px rgba(16,24,40,0.03);--ds-shadow-hover: 0 12px 24px -4px rgba(16,24,40,0.08),0 4px 6px -2px rgba(16,24,40,0.03);--ds-shadow-lg: 0 20px 30px -6px rgba(16,24,40,0.1),0 8px 10px -4px rgba(16,24,40,0.04);--ds-max-width: 1200px;--ds-container-px: 1.5rem;--ds-section-py: 5rem;--ds-section-py-sm: 3.5rem;}*,::before,::after{box-sizing: border-box;margin: 0px;padding: 0px;}html{scroll-behavior: smooth;text-size-adjust: 100%;}body{background-color: var(--ds-bg);color: var(--ds-text);font-family: var(--ds-font-sans);font-size: var(--ds-text-base);line-height: 1.6;-webkit-font-smoothing: antialiased;overflow-x: hidden;}img,svg,picture{display: block;max-width: 100%;}a{color: inherit;text-decoration: none;transition: color 0.15s;}button{font-family: inherit;border-width: medium;border-style: none;border-color: currentcolor;border-image: none;background: none;cursor: pointer;}.ds-container{width: 100%;max-width: var(--ds-max-width);margin-left: auto;margin-right: auto;padding-left: var(--ds-container-px);padding-right: var(--ds-container-px);}.btn{display: inline-flex;align-items: center;justify-content: center;gap: 0.5rem;font-family: var(--ds-font-sans);font-size: var(--ds-text-sm);font-weight: 600;line-height: 1;padding: 0.75rem 1.4rem;border-radius: var(--ds-radius-full);border: 1px solid transparent;transition: 0.18s;white-space: nowrap;text-decoration: none;}.btn-primary{background-color: var(--ds-accent);color: rgb(255,255,255);border-color: var(--ds-accent);box-shadow: rgba(21,94,73,0.15) 0px 1px 2px;}.btn-primary:hover{background-color: var(--ds-accent-hover);border-color: var(--ds-accent-hover);color: rgb(255,255,255);box-shadow: rgba(21,94,73,0.25) 0px 4px 12px;transform: translateY(-1px);}.btn-secondary{background-color: rgb(255,255,255);color: var(--ds-text);border-color: var(--ds-border);box-shadow: var(--ds-shadow-sm);}.btn-secondary:hover{background-color: var(--ds-surface-subtle);border-color: var(--ds-border-strong);color: var(--ds-text);transform: translateY(-1px);}.btn-icon-arrow{display: inline-block;transition: transform 0.18s;}.btn:hover .btn-icon-arrow{transform: translateX(3px);}.site-header{position: sticky;top: 0px;z-index: 1000;background-color: rgba(255,255,255,0.95);backdrop-filter: blur(12px);border-bottom: 1px solid var(--ds-border);}.site-header-inner{display: flex;align-items: center;justify-content: space-between;height: 72px;}.site-logo{font-size: 1.15rem;font-weight: 800;letter-spacing: -0.02em;color: var(--ds-text);display: inline-flex;align-items: center;}.site-logo span{color: var(--ds-accent);}.site-nav{display: flex;align-items: center;gap: 2rem;list-style: none;}.site-nav a{font-size: var(--ds-text-sm);font-weight: 500;color: var(--ds-text-secondary);transition: color 0.15s;}.site-nav a:hover,.site-nav a.active{color: var(--ds-text);font-weight: 600;}.nav-actions{display: flex;align-items: center;gap: 1rem;}.mobile-nav-toggle{display: none;padding: 0.5rem;color: var(--ds-text);border-radius: var(--ds-radius-sm);}.mobile-nav-toggle:focus-visible{outline: 2px solid var(--ds-accent);}.mobile-nav-drawer{display: none;background: rgb(255,255,255);border-bottom: 1px solid var(--ds-border);padding: 1.5rem;}.mobile-nav-drawer.is-open{display: block;}.site-footer{background-color: rgb(255,255,255);border-top: 1px solid var(--ds-border);padding: 4.5rem 0px 2.5rem;}.footer-top{display: grid;grid-template-columns: 1.8fr 1fr 1fr 1fr;gap: 3.5rem;margin-bottom: 3.5rem;}.footer-brand p{color: var(--ds-text-secondary);font-size: var(--ds-text-sm);line-height: 1.7;margin-top: 0.85rem;max-width: 320px;}.footer-links{list-style: none;display: flex;flex-direction: column;gap: 0.75rem;}.footer-links a{font-size: var(--ds-text-sm);color: var(--ds-text-secondary);transition: color 0.15s;}.footer-links a:hover{color: var(--ds-accent);}.footer-bottom{display: flex;align-items: center;justify-content: space-between;padding-top: 2rem;border-top: 1px solid var(--ds-border-subtle);font-size: var(--ds-text-xs);color: var(--ds-text-muted);}@media (max-width: 1024px){:root{--ds-section-py: 4rem;}.footer-top{grid-template-columns: 1fr 1fr;gap: 2.5rem;}}@media (max-width: 768px){:root{--ds-section-py: 3.5rem;--ds-container-px: 1.25rem;}.site-nav{display: none;}.mobile-nav-toggle{display: block;}.footer-top{grid-template-columns: 1fr;gap: 2rem;}.footer-bottom{flex-direction: column;gap: 1rem;text-align: center;}}.whatsapp-float-cta{position: fixed;bottom: 24px;right: 24px;z-index: 999;display: inline-flex;align-items: center;gap: 8px;background-color: rgb(37,211,102);color: rgb(255,255,255);padding: 10px 18px;border-radius: var(--ds-radius-full);font-size: var(--ds-text-xs);font-weight: 700;text-decoration: none;box-shadow: rgba(37,211,102,0.4) 0px 4px 14px;transition: transform 0.2s,box-shadow 0.2s;}.whatsapp-float-cta:hover{transform: translateY(-2px);box-shadow: rgba(37,211,102,0.5) 0px 6px 20px;color: rgb(255,255,255);}.wa-icon{width: 18px;height: 18px;min-width: 18px;min-height: 18px;display: flex;align-items: center;justify-content: center;flex-shrink: 0;}.wa-icon svg{fill: currentcolor;display: block;width: 18px !important;height: 18px !important;max-width: 18px !important;max-height: 18px !important;}@media (max-width: 768px){.whatsapp-float-cta{bottom: 16px;right: 16px;padding: 8px 14px;font-size: 11px;}}.site-nav a.active{color: var(--ds-text);font-weight: 700;position: relative;}.site-nav a.active::after{content: "";position: absolute;bottom: -6px;left: 0px;right: 0px;height: 2.5px;background-color: var(--ds-accent);border-radius: 2px;}</style>
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.rehanasadi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Ecommerce Tracking Audit",
+          "item": "https://www.rehanasadi.com/guides/ecommerce-event-tracking-audit"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://www.rehanasadi.com/guides/ecommerce-event-tracking-audit#article",
+      "headline": "Ecommerce Conversion Tracking Audit: Validate Your Entire Funnel",
+      "description": "Learn how to audit ecommerce event tracking from product view to checkout. Compare GA4, Meta and Shopify events, check values and reconcile orders.",
+      "image": "https://www.rehanasadi.com/assets/images/ecommerce-tracking-audit/ecommerce-conversion-tracking-audit.webp",
+      "datePublished": "2026-12-28T02:02:00+05:00",
+      "dateModified": "2026-12-28T02:02:00+05:00",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://www.rehanasadi.com/guides/ecommerce-event-tracking-audit",
+      "author": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/about"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/"
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/assets/article.css" />
+  <noscript><style>.ar-nav{position:static!important}.ar-nav-in{display:block!important;position:static!important;max-height:none!important}.ar-progress,.ar-tools{display:none}</style></noscript>
+
+  <link rel="stylesheet" href="/assets/lead-form.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/assets/lead-form.css"></noscript>
+</head>
+<body data-no-lead-popup>
+
+  <!-- =========================================================================
+       1. SHARED SITE HEADER
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="ds-container">
+      <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="Rehan Asadi Home">
+          rehan<span>.</span>asadi
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Work</a>
+          <a href="/about">About</a>
+          <a href="/tracking-audit-tool">Free Checker</a>
+          <a href="/audit">Audit</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20ecommerce%20tracking%20audit%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener">
+            Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+          </a>
+          <button class="mobile-nav-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Navigation -->
+  <div class="mobile-nav-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-nav-inner">
+      <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+        <a href="/services">Services</a>
+        <a href="/case-studies">Work</a>
+        <a href="/about">About</a>
+        <a href="/tracking-audit-tool">Free Checker</a>
+        <a href="/audit">Audit</a>
+      </nav>
+      <div class="mobile-nav-cta">
+        <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20ecommerce%20tracking%20audit%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener" style="width: 100%; justify-content: center;">
+          Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main class="ar-page" id="top">
+    <article>
+      <header class="guide-hero"><div class="ds-container"><div class="ar-hero-in"><div>
+        <nav class="guide-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Ecommerce Tracking Audit</span></nav>
+        <h1>Ecommerce Conversion Tracking Audit: Validate Your Entire Funnel</h1>
+        <p class="guide-lead">Follow a shopper from the product page to checkout and check every event on the way. With a measurement plan, an event map for GA4, Meta and Shopify, and a report format that shows what you can prove.</p>
+        <ul class="ar-stats"><li><strong>5</strong> steps</li><li><strong>28</strong> checks</li><li>About <strong>25 min</strong> read</li></ul>
+        <div class="ar-actions"><a href="#checklist" class="btn btn-primary">Jump to the checklist</a><a href="/tracking-audit-tool" class="btn btn-secondary">Run Free Tracking Check</a></div>
+        <p class="guide-meta">By <a href="/about">Rehan Asadi</a>, tracking and measurement specialist. Published <time datetime="2026-12-28">28 December 2026</time>.</p>
+        </div>
+        <figure class="ar-hero"><picture><source media="(min-width:761px) and (max-width:999px)" srcset="/assets/images/ecommerce-tracking-audit/ecommerce-conversion-tracking-audit.webp" width="1200" height="675" /><img src="/assets/images/ecommerce-tracking-audit/ecommerce-conversion-tracking-audit-mobile.webp" width="750" height="960" alt="Ecommerce tracking audit: a product added to the cart, a funnel panel with observed, missing and untested events, and a verification panel." fetchpriority="high" /></picture><figcaption>One cart action, the coverage of the funnel, and what still needs account access. Illustration with synthetic data.</figcaption></figure>
+      </div></div></header>
+      <div class="ds-container"><div class="ar-layout">
+<nav class="ar-nav" aria-label="Sections of this article"><button type="button" class="ar-nav-btn" aria-expanded="false" aria-controls="ar-nav-in"><b>Jump to section</b><span class="ar-nav-now"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ar-nav-in" id="ar-nav-in"><p class="ar-nav-t">In this guide</p><ol><li><a href="#quick-answer">Quick answer</a></li><li><a href="#what-it-checks">What the audit checks</a></li><li><a href="#plan">Step 1: Measurement plan</a></li><li><a href="#event-map">Cross-platform event map</a></li><li><a href="#funnel">Step 2: Test the funnel</a></li><li><a href="#parameters">Step 3: Validate the data</a></li><li><a href="#consent">Consent and server-side</a></li><li><a href="#duplicates">Duplicate or missing events</a></li><li><a href="#purchase-refund">Purchases and refunds</a></li><li><a href="#reconciliation">Step 4: Reconcile revenue</a></li><li><a href="#report">Step 5: Report and retest</a></li><li><a href="#checklist">Audit checklist</a></li><li><a href="#faq">Common questions</a></li></ol><div class="ar-nav-x"><a href="#checklist" class="ar-nav-m">Full checklist</a><a href="/tracking-audit-tool">Free checker</a><a href="#top">Back to top</a></div></div></nav>
+<div class="guide-body">
+<section id="quick-answer">
+<h2>How do I audit ecommerce conversion tracking?</h2>
+<p><strong>Write down which event each shopping step should create. Then do each step once on a store you&rsquo;re allowed to test, and compare the events you see with your plan. Check the product, value and currency in every event. If you have account access, compare completed orders with the platforms. Fix what&rsquo;s wrong and repeat the same steps.</strong></p>
+<ol>
+<li><strong>Plan.</strong> List the actions, the expected events and the evidence you need.</li>
+<li><strong>Observe.</strong> Do one action at a time and record what leaves the browser.</li>
+<li><strong>Validate.</strong> Check event names, destinations, product IDs, quantities, values and currency.</li>
+<li><strong>Reconcile.</strong> Compare orders with platform data. You need the owner&rsquo;s permission and account access.</li>
+<li><strong>Fix and retest.</strong> Change one thing, then run the same test again.</li>
+</ol>
+<p>If you want to learn how to audit ecommerce event tracking without a login, start with the first three steps. They need only Chrome. Payments, refunds and revenue need the store&rsquo;s own records.</p>
+</section>
+
+<section id="what-it-checks">
+<h2>What an ecommerce tracking audit checks</h2>
+<p>An ecommerce tracking audit follows one shopper through the store and asks what each platform learned from each step. It covers seven areas:</p>
+<ul>
+<li><strong>Coverage:</strong> is there an event for each step the business cares about?</li>
+<li><strong>Timing:</strong> does it fire on the real action, or on a click that led nowhere?</li>
+<li><strong>Product data:</strong> do the IDs, quantity and price match the product on screen?</li>
+<li><strong>Destination:</strong> did it go to the right GA4 stream, Meta Pixel or Google Ads account?</li>
+<li><strong>Event identity:</strong> could one action have been sent twice?</li>
+<li><strong>Consent:</strong> does the visitor&rsquo;s cookie choice change what is sent?</li>
+<li><strong>Revenue:</strong> do completed orders agree with the store&rsquo;s records?</li>
+</ul>
+<h3>Four levels of evidence</h3>
+<p>Two people can test the same store and disagree because they looked at different levels. Name the level next to every finding.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/ecommerce-tracking-audit/ecommerce-funnel-evidence-levels-mobile.svg" width="640" height="1150" /><img src="/assets/images/ecommerce-tracking-audit/ecommerce-funnel-evidence-levels.svg" width="1200" height="520" alt="Four evidence levels: tracking found on the page, source event or callback, outbound browser request, and receipt in the platform account. Three example rows show an observed add to cart, an interrupted checkout and an untested purchase." loading="lazy" decoding="async" /></picture><figcaption>Three example steps, three different places where the evidence stops. Level 4 always needs account access.</figcaption></figure>
+<div class="ar-table"><table><caption>What each evidence level proves</caption><thead><tr><th scope="col">Evidence</th><th scope="col">Example</th><th scope="col">It proves</th><th scope="col">It doesn&rsquo;t prove</th></tr></thead><tbody><tr><th scope="row">1. Configuration found</th><td data-l="Example">A Pixel ID or measurement ID in the page</td><td data-l="It proves">Somebody installed tracking</td><td data-l="It doesn&rsquo;t prove">That any shopping event works</td></tr><tr><th scope="row">2. Source event or callback</th><td data-l="Example">Shopify&rsquo;s <code>product_<wbr>added_<wbr>to_<wbr>cart</code>, or a <code>data<wbr>Layer</code> push</td><td data-l="It proves">The store announced the action</td><td data-l="It doesn&rsquo;t prove">That a vendor was contacted</td></tr><tr><th scope="row">3. Outbound request</th><td data-l="Example">A GA4 request with <code>en=add_<wbr>to_<wbr>cart</code></td><td data-l="It proves">The browser sent this event to this address</td><td data-l="It doesn&rsquo;t prove">That the platform kept or credited it</td></tr><tr><th scope="row">4. Account receipt</th><td data-l="Example">The event in DebugView or Events Manager</td><td data-l="It proves">The platform received it</td><td data-l="It doesn&rsquo;t prove">That revenue and attribution are right</td></tr></tbody></table></div>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>A public audit has a hard limit.</strong> From the storefront alone, nobody can confirm server-side Conversions API deliveries, completed purchases, Meta&rsquo;s deduplication, true revenue, attribution or ROAS. If a report claims those without account access, ask what they were based on.</p></div>
+</section>
+
+<section id="plan">
+<h2><span class="ar-step">Step 1<span class="ar-sr">: </span></span>Build an ecommerce measurement plan</h2>
+<p>Without a plan, you can only say what you saw. With one, you can say what&rsquo;s missing. Copy this example, delete what doesn&rsquo;t apply to your store, and fill in the last column during the test.</p>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" data-copy="ar-sheet">Copy measurement plan</button><span role="status"></span></div>
+<div id="ar-sheet">
+<div class="ar-table ar-wide sheet"><table><caption><span class="ar-ex">Example</span> Ecommerce measurement plan for a Shopify store</caption><thead><tr><th scope="col">Customer action</th><th scope="col">Expected GA4 event</th><th scope="col">Expected Meta event</th><th scope="col">Google Ads requirement</th><th scope="col">Store source event</th><th scope="col">Required evidence</th><th scope="col">Observed result</th></tr></thead><tbody><tr><th scope="row">Opens a category</th><td data-l="Expected GA4 event"><code>view_<wbr>item_<wbr>list</code></td><td data-l="Expected Meta event">No standard event</td><td data-l="Google Ads requirement">Optional, for remarketing</td><td data-l="Store source event"><code>collection_<wbr>viewed</code></td><td data-l="Required evidence">Request with items</td><td data-l="Observed result">Not tested</td></tr><tr><th scope="row">Opens a product</th><td data-l="Expected GA4 event"><code>view_<wbr>item</code></td><td data-l="Expected Meta event"><code>View<wbr>Content</code></td><td data-l="Google Ads requirement">Optional, for remarketing</td><td data-l="Store source event"><code>product_<wbr>viewed</code></td><td data-l="Required evidence">Request with the right item ID</td><td data-l="Observed result">Not tested</td></tr><tr><th scope="row">Changes the variant</th><td data-l="Expected GA4 event">None, unless you planned one</td><td data-l="Expected Meta event">None, unless you planned one</td><td data-l="Google Ads requirement">None</td><td data-l="Store source event">Depends on the theme</td><td data-l="Required evidence">Next cart event carries the new variant</td><td data-l="Observed result">Not tested</td></tr><tr><th scope="row">Adds to cart</th><td data-l="Expected GA4 event"><code>add_<wbr>to_<wbr>cart</code></td><td data-l="Expected Meta event"><code>Add<wbr>To<wbr>Cart</code></td><td data-l="Google Ads requirement">Optional, usually secondary</td><td data-l="Store source event"><code>product_<wbr>added_<wbr>to_<wbr>cart</code></td><td data-l="Required evidence">One request per add</td><td data-l="Observed result">Not tested</td></tr><tr><th scope="row">Opens the cart page</th><td data-l="Expected GA4 event"><code>view_<wbr>cart</code></td><td data-l="Expected Meta event">No standard event</td><td data-l="Google Ads requirement">None by default</td><td data-l="Store source event"><code>cart_<wbr>viewed</code></td><td data-l="Required evidence">Request with all lines</td><td data-l="Observed result">Not tested</td></tr><tr><th scope="row">Removes an item</th><td data-l="Expected GA4 event"><code>remove_<wbr>from_<wbr>cart</code></td><td data-l="Expected Meta event">No standard event</td><td data-l="Google Ads requirement">None by default</td><td data-l="Store source event"><code>product_<wbr>removed_<wbr>from_<wbr>cart</code></td><td data-l="Required evidence">Request with the removed item</td><td data-l="Observed result">Not tested</td></tr><tr><th scope="row">Starts checkout</th><td data-l="Expected GA4 event"><code>begin_<wbr>checkout</code></td><td data-l="Expected Meta event"><code>Initiate<wbr>Checkout</code></td><td data-l="Google Ads requirement">Optional, usually secondary</td><td data-l="Store source event"><code>checkout_<wbr>started</code></td><td data-l="Required evidence">Request with items and value</td><td data-l="Observed result">Not tested</td></tr><tr><th scope="row">Submits payment</th><td data-l="Expected GA4 event"><code>add_<wbr>payment_<wbr>info</code></td><td data-l="Expected Meta event"><code>Add<wbr>Payment<wbr>Info</code></td><td data-l="Google Ads requirement">None by default</td><td data-l="Store source event"><code>payment_<wbr>info_<wbr>submitted</code></td><td data-l="Required evidence">Only in an approved test</td><td data-l="Observed result">Not tested</td></tr><tr><th scope="row">Completes an order</th><td data-l="Expected GA4 event"><code>purchase</code></td><td data-l="Expected Meta event"><code>Purchase</code></td><td data-l="Google Ads requirement">Yes, with value and transaction ID</td><td data-l="Store source event"><code>checkout_<wbr>completed</code></td><td data-l="Required evidence">Request, account receipt and order record</td><td data-l="Observed result">Not tested</td></tr><tr><th scope="row">Gets a refund</th><td data-l="Expected GA4 event"><code>refund</code></td><td data-l="Expected Meta event">No standard event</td><td data-l="Google Ads requirement">Adjust the conversion if you use its value</td><td data-l="Store source event">No standard pixel event</td><td data-l="Required evidence">Store refund and platform record</td><td data-l="Observed result">Not tested</td></tr></tbody></table></div>
+</div>
+<p>Decide which rows are required. For most stores that means product view, add to cart, checkout start and purchase. List views, cart views, shipping and payment steps are optional. They earn their place only if someone will use the number.</p>
+<p>Google Ads works differently from the other two. You choose which conversion actions exist and whether each one is <a href="https://support.google.com/google-ads/answer/11461796" target="_blank" rel="noopener">primary, and used for bidding, or secondary, for observation</a>. An add to cart doesn&rsquo;t have to be a primary conversion. If purchases already are, making it primary too tells bidding that both are goals.</p>
+</section>
+
+<section id="event-map">
+<h2>GA4, Meta and Shopify event map</h2>
+<p>The platforms describe the same shopping journey with different words, and some steps have no direct equivalent. The table uses <a href="https://developers.google.com/analytics/devguides/collection/ga4/reference/events" target="_blank" rel="noopener">GA4&rsquo;s recommended events</a>, <a href="https://developers.facebook.com/documentation/meta-pixel/reference" target="_blank" rel="noopener">Meta&rsquo;s standard events</a> and <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events" target="_blank" rel="noopener">Shopify&rsquo;s standard pixel events</a> as documented in December 2026.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/ecommerce-tracking-audit/ecommerce-cross-platform-event-map-mobile.svg" width="640" height="1712" /><img src="/assets/images/ecommerce-tracking-audit/ecommerce-cross-platform-event-map.svg" width="1200" height="760" alt="Event map for ten shopping steps with the Shopify source event, GA4 event and Meta standard event for each. Meta has no standard event for list views, cart views, cart removals, shipping and refunds. Shopify has no standard refund event." loading="lazy" decoding="async" /></picture><figcaption>Dashed boxes mark steps where a platform has no standard event. A custom event can still cover them. The table below has the same information.</figcaption></figure>
+<div class="ar-table ar-wide"><table><caption>Cross-platform ecommerce event mapping</caption><thead><tr><th scope="col">Shopping step</th><th scope="col">Shopify source event</th><th scope="col">GA4 event</th><th scope="col">Meta standard event</th><th scope="col">Google Ads</th></tr></thead><tbody><tr><th scope="row">Product list</th><td data-l="Shopify source event"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/collection_viewed" target="_blank" rel="noopener"><code>collection_<wbr>viewed</code></a></td><td data-l="GA4 event"><code>view_<wbr>item_<wbr>list</code></td><td data-l="Meta standard event"><span class="ar-ex">No standard event</span></td><td data-l="Google Ads">Remarketing: <code>view_<wbr>item_<wbr>list</code></td></tr><tr><th scope="row">Product detail</th><td data-l="Shopify source event"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/product_viewed" target="_blank" rel="noopener"><code>product_<wbr>viewed</code></a></td><td data-l="GA4 event"><code>view_<wbr>item</code></td><td data-l="Meta standard event"><code>View<wbr>Content</code></td><td data-l="Google Ads">Remarketing: <code>view_<wbr>item</code></td></tr><tr><th scope="row">Add to cart</th><td data-l="Shopify source event"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/product_added_to_cart" target="_blank" rel="noopener"><code>product_<wbr>added_<wbr>to_<wbr>cart</code></a></td><td data-l="GA4 event"><code>add_<wbr>to_<wbr>cart</code></td><td data-l="Meta standard event"><code>Add<wbr>To<wbr>Cart</code></td><td data-l="Google Ads">Remarketing: <code>add_<wbr>to_<wbr>cart</code>. Conversion action optional</td></tr><tr><th scope="row">Remove from cart</th><td data-l="Shopify source event"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/product_removed_from_cart" target="_blank" rel="noopener"><code>product_<wbr>removed_<wbr>from_<wbr>cart</code></a></td><td data-l="GA4 event"><code>remove_<wbr>from_<wbr>cart</code></td><td data-l="Meta standard event"><span class="ar-ex">No standard event</span></td><td data-l="Google Ads">Implementation-dependent</td></tr><tr><th scope="row">View cart</th><td data-l="Shopify source event"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/cart_viewed" target="_blank" rel="noopener"><code>cart_<wbr>viewed</code></a></td><td data-l="GA4 event"><code>view_<wbr>cart</code></td><td data-l="Meta standard event"><span class="ar-ex">No standard event</span></td><td data-l="Google Ads">Implementation-dependent</td></tr><tr><th scope="row">Begin checkout</th><td data-l="Shopify source event"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_started" target="_blank" rel="noopener"><code>checkout_<wbr>started</code></a></td><td data-l="GA4 event"><code>begin_<wbr>checkout</code></td><td data-l="Meta standard event"><code>Initiate<wbr>Checkout</code></td><td data-l="Google Ads">Conversion action optional</td></tr><tr><th scope="row">Shipping information</th><td data-l="Shopify source event"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_shipping_info_submitted" target="_blank" rel="noopener"><code>checkout_<wbr>shipping_<wbr>info_<wbr>submitted</code></a></td><td data-l="GA4 event"><code>add_<wbr>shipping_<wbr>info</code></td><td data-l="Meta standard event"><span class="ar-ex">No standard event</span></td><td data-l="Google Ads">Implementation-dependent</td></tr><tr><th scope="row">Payment information</th><td data-l="Shopify source event"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/payment_info_submitted" target="_blank" rel="noopener"><code>payment_<wbr>info_<wbr>submitted</code></a></td><td data-l="GA4 event"><code>add_<wbr>payment_<wbr>info</code></td><td data-l="Meta standard event"><code>Add<wbr>Payment<wbr>Info</code></td><td data-l="Google Ads">Implementation-dependent</td></tr><tr><th scope="row">Purchase</th><td data-l="Shopify source event"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_completed" target="_blank" rel="noopener"><code>checkout_<wbr>completed</code></a></td><td data-l="GA4 event"><code>purchase</code></td><td data-l="Meta standard event"><code>Purchase</code></td><td data-l="Google Ads">Purchase conversion action. Remarketing: <code>purchase</code></td></tr><tr><th scope="row">Refund</th><td data-l="Shopify source event"><span class="ar-ex">No standard event</span></td><td data-l="GA4 event"><code>refund</code></td><td data-l="Meta standard event"><span class="ar-ex">No standard event</span></td><td data-l="Google Ads"><a href="https://support.google.com/google-ads/answer/7686447" target="_blank" rel="noopener">Conversion adjustment</a>, not an event</td></tr></tbody></table></div>
+<p>Three details explain most mapping mistakes:</p>
+<ul>
+<li><strong>Shopify&rsquo;s event is only the start.</strong> When <code>product_<wbr>added_<wbr>to_<wbr>cart</code> runs, an app or custom pixel still has to turn it into a request for each platform.</li>
+<li><strong>Google Ads has two separate jobs.</strong> A conversion action counts a result. <a href="https://support.google.com/google-ads/answer/7305793" target="_blank" rel="noopener">Dynamic remarketing</a> collects product IDs for ads. Finding one doesn&rsquo;t confirm the other.</li>
+<li><strong>A gap can be filled with a custom event.</strong> A store may send Meta its own <code>Remove<wbr>From<wbr>Cart</code>. That&rsquo;s allowed, but it&rsquo;s not one of Meta&rsquo;s standard events, so don&rsquo;t report its absence as an error.</li>
+</ul>
+<h3>If the store runs on WooCommerce</h3>
+<p>WooCommerce has no single built-in event list like Shopify&rsquo;s. The plugin decides what gets sent. The official <a href="https://woocommerce.com/document/google-analytics-integration/" target="_blank" rel="noopener">Google Analytics for WooCommerce</a> documentation lists product impressions, clicks and detail views, cart adds and removals, checkout start and purchases. It doesn&rsquo;t mention cart views, shipping, payment or refund events, so check for those before you expect them. It also says purchase tracking needs a payment gateway that sends the customer back to the order-received page.</p>
+</section>
+
+<section id="funnel">
+<h2><span class="ar-step">Step 2<span class="ar-sr">: </span></span>Test the funnel from product to checkout</h2>
+<p>Open Chrome&rsquo;s Network tab, tick <strong>Preserve log</strong> and keep it open. Chrome <a href="https://developer.chrome.com/docs/devtools/network/reference/" target="_blank" rel="noopener">records requests only while DevTools is open</a>. Filter by <code>collect</code> for GA4 and <code>facebook.com/tr</code> for Meta. If the store uses server-side tagging, add its own tracking address.</p>
+<p>Use a clean browser profile, make your cookie choice, and note the time of every action. Wait about ten seconds before the next one, because GA4 can hold events back and send them together.</p>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>Test only what you&rsquo;re allowed to test.</strong> Use your own store or one you have written permission for. On a public site, stay with normal browsing and cart actions. Don&rsquo;t enter personal or payment details, place orders, request refunds or send forms.</p></div>
+
+<h3>1. Product view tracking test</h3>
+<ul>
+<li><strong>Do:</strong> open one product page directly, then a second product.</li>
+<li><strong>Expect:</strong> one <code>view_<wbr>item</code> and one <code>View<wbr>Content</code> per product, if both platforms are in the plan.</li>
+<li><strong>Check:</strong> the destination ID, the product or variant ID, the price and the currency.</li>
+<li><strong>If it&rsquo;s missing:</strong> look at consent first, then at the template. Landing pages and quick views often lack the event.</li>
+<li><strong>Retest:</strong> two products from different templates. The ID must change with the product.</li>
+</ul>
+<p>Now pick another variant without leaving the page. Many setups send nothing here, and that&rsquo;s fine unless the plan says otherwise. What counts is that the next cart event carries the variant you chose.</p>
+
+<h3>2. Add to cart</h3>
+<ul>
+<li><strong>Do:</strong> choose a variant that isn&rsquo;t the default, set the quantity to 2 and add it once.</li>
+<li><strong>Expect:</strong> one <code>add_<wbr>to_<wbr>cart</code> per GA4 stream and one <code>Add<wbr>To<wbr>Cart</code> per Pixel.</li>
+<li><strong>Check:</strong> the variant&rsquo;s ID, quantity 2, and a value that fits two units.</li>
+<li><strong>If it&rsquo;s missing:</strong> confirm that the item really reached the cart. If it did, compare the main button with quick-add buttons, which often use other code.</li>
+<li><strong>Retest:</strong> the same variant, from the product page and from a category page.</li>
+</ul>
+<p>The Network tab is a precise add to cart event checker, because you can see the click and the request side by side.</p>
+
+<h3>3. View cart and remove from cart</h3>
+<ul>
+<li><strong>Do:</strong> open the cart page itself, then remove one item.</li>
+<li><strong>Expect:</strong> <code>view_<wbr>cart</code> with every line, then <code>remove_<wbr>from_<wbr>cart</code> with only the removed item. Meta has no standard event for either.</li>
+<li><strong>Check:</strong> the removed quantity. Going from 2 to 1 should report 1.</li>
+<li><strong>If it&rsquo;s missing:</strong> ask whether the plan includes it. View cart event tracking is often left out on purpose.</li>
+<li><strong>Retest:</strong> remove by button, and by setting the quantity to zero.</li>
+</ul>
+<p>A cart drawer sliding open doesn&rsquo;t count as proof of a cart view. Shopify describes <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/cart_viewed" target="_blank" rel="noopener"><code>cart_<wbr>viewed</code></a> as a visit to the cart page. Remove from cart event tracking has a similar trap: some themes update the drawer without telling the tracking code.</p>
+
+<h3>4. Checkout tracking test</h3>
+<ul>
+<li><strong>Do:</strong> go to checkout and stop at the first page.</li>
+<li><strong>Expect:</strong> <code>begin_<wbr>checkout</code> and <code>Initiate<wbr>Checkout</code> when checkout opens.</li>
+<li><strong>Check:</strong> the items and value against the cart, and the same destination IDs as before. A checkout on another domain often breaks here.</li>
+<li><strong>If it&rsquo;s missing:</strong> rule out a login wall, an error page or a bot check. If checkout didn&rsquo;t open, the step was blocked and the event wasn&rsquo;t tested.</li>
+<li><strong>Retest:</strong> one normal checkout button, and one express button such as Shop Pay or PayPal if you can do it without paying.</li>
+</ul>
+<p>Going back to the cart and entering again can create a second checkout event. On current Shopify checkouts, <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_started" target="_blank" rel="noopener">the event is triggered every time a customer enters</a>. Count your entries before you call it a duplicate.</p>
+
+<h3>5. Shipping and payment steps</h3>
+<p>Test these only in an approved test environment with invented customer details. GA4 has <code>add_<wbr>shipping_<wbr>info</code> and <code>add_<wbr>payment_<wbr>info</code>. Shopify&rsquo;s shipping event is <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_shipping_info_submitted" target="_blank" rel="noopener">only available with Checkout Extensibility</a>. Express wallets can skip both screens, so a missing event there may be normal. Card numbers must never appear in any event.</p>
+
+<h3>How to record a step you couldn&rsquo;t see</h3>
+<div class="ar-table"><table><caption>Five results, and when to use each one</caption><thead><tr><th scope="col">Result</th><th scope="col">Use it when</th><th scope="col">Example</th></tr></thead><tbody><tr><th scope="row"><span class="ar-b obs">Observed</span></th><td data-l="Use it when">You did the action and saw the event</td><td data-l="Example">One add, one request</td></tr><tr><th scope="row"><span class="ar-b crit">Missing</span></th><td data-l="Use it when">The action worked, the plan expects an event, and two clean tries showed none</td><td data-l="Example">Item in cart, no request</td></tr><tr><th scope="row"><span class="ar-b imp">Inconclusive</span></th><td data-l="Use it when">You did the action but can&rsquo;t judge the result</td><td data-l="Example">Requests go to an address you can&rsquo;t read</td></tr><tr><th scope="row"><span class="ar-b unv">Blocked</span></th><td data-l="Use it when">Something stopped you before the action finished</td><td data-l="Example">A bot check instead of checkout</td></tr><tr><th scope="row"><span class="ar-b unv">Not tested</span></th><td data-l="Use it when">You skipped it or weren&rsquo;t allowed to do it</td><td data-l="Example">Purchase on someone else&rsquo;s store</td></tr></tbody></table></div>
+<p>Only &ldquo;missing&rdquo; points to a possible fault in the store&rsquo;s browser tracking. The last three describe the limits of your test.</p>
+<div class="guide-cta">
+<h3>Free Website Tracking Checker</h3>
+<p>Let the scanner walk from product to checkout and list the events it sees. It never places an order.</p>
+<a href="/tracking-audit-tool" class="btn">Check my store <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+</div>
+<p class="ar-second">Use it as a first ecommerce conversion tracking test, then check the gaps by hand. You can also <a href="/signal-audit/">open the scanner on its own</a>.</p>
+</section>
+
+<section id="parameters">
+<h2><span class="ar-step">Step 3<span class="ar-sr">: </span></span>Validate product and transaction data</h2>
+<p>An event can fire on time and still carry the wrong numbers. Check each field against the rules of the platform it was sent to.</p>
+<div class="ar-table ar-wide"><table><caption>Ecommerce parameter validation</caption><thead><tr><th scope="col">Parameter</th><th scope="col">Platform rule</th><th scope="col">Expected format or meaning</th><th scope="col">Example error</th><th scope="col">Diagnostic and fix</th></tr></thead><tbody><tr><th scope="row">Event name and destination</th><td data-l="Platform rule">All</td><td data-l="Expected format or meaning">Exact spelling, sent to an ID you own</td><td data-l="Example error"><code>Add_<wbr>To_<wbr>Cart</code>, or an old agency&rsquo;s Pixel</td><td data-l="Diagnostic and fix">Compare the name and ID with the plan. Correct them in one place</td></tr><tr><th scope="row">Product or variant ID</th><td data-l="Platform rule">GA4 needs <code>item_<wbr>id</code> or <code>item_<wbr>name</code>. Google Ads remarketing needs <a href="https://support.google.com/google-ads/answer/7305793" target="_blank" rel="noopener">an ID from the Merchant Center feed</a>. For Meta catalog ads, it should match your catalog</td><td data-l="Expected format or meaning">The format that platform&rsquo;s feed uses</td><td data-l="Example error">Parent ID sent, feed lists variants</td><td data-l="Diagnostic and fix">Look up two real products in the feed. Map the ID per platform</td></tr><tr><th scope="row">Quantity</th><td data-l="Platform rule">GA4 assumes 1 if it&rsquo;s missing</td><td data-l="Expected format or meaning">A whole number</td><td data-l="Example error">Always 1</td><td data-l="Diagnostic and fix">Add two units and compare</td></tr><tr><th scope="row">Price</th><td data-l="Platform rule">GA4 item field</td><td data-l="Expected format or meaning">Price of one unit, as a number</td><td data-l="Example error">Line total sent as unit price</td><td data-l="Diagnostic and fix">Multiply by quantity and compare with the cart</td></tr><tr><th scope="row">Value</th><td data-l="Platform rule">GA4: <a href="https://developers.google.com/analytics/devguides/collection/ga4/reference/events" target="_blank" rel="noopener">price × quantity for all items, without shipping or tax</a>. Meta and Google Ads: the amount you decided to report</td><td data-l="Expected format or meaning">A plain number</td><td data-l="Example error"><code>$36.00</code> as text</td><td data-l="Diagnostic and fix">See the test below. Send a number</td></tr><tr><th scope="row">Currency</th><td data-l="Platform rule">GA4: needed whenever <code>value</code> is sent. Meta: <a href="https://developers.facebook.com/documentation/meta-pixel/reference" target="_blank" rel="noopener">required for Purchase</a>, optional on other standard shop events</td><td data-l="Expected format or meaning">Three letters, such as USD</td><td data-l="Example error">Always USD in a store that sells in EUR</td><td data-l="Diagnostic and fix">Switch the store&rsquo;s currency and repeat</td></tr><tr><th scope="row">Items or contents</th><td data-l="Platform rule">GA4 uses <code>items</code>. Meta uses <code>contents</code> or <code>content_<wbr>ids</code></td><td data-l="Expected format or meaning">A list with one entry per product</td><td data-l="Example error">Only the first product is sent</td><td data-l="Diagnostic and fix">Test a cart with two products</td></tr><tr><th scope="row">Transaction ID</th><td data-l="Platform rule">GA4: <a href="https://developers.google.com/analytics/devguides/collection/ga4/ecommerce" target="_blank" rel="noopener">required for purchases and refunds</a>. Google Ads: <a href="https://support.google.com/google-ads/answer/6386790" target="_blank" rel="noopener">recognizes repeats within the same conversion action</a></td><td data-l="Expected format or meaning">One unique ID per order</td><td data-l="Example error">Empty, or the same ID for every order</td><td data-l="Diagnostic and fix">Compare two test orders</td></tr><tr><th scope="row">Event ID</th><td data-l="Platform rule">Meta: <a href="https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events" target="_blank" rel="noopener">browser and server copies need the same event name and ID</a></td><td data-l="Expected format or meaning">Same ID for both copies, new for the next action</td><td data-l="Example error">A new ID on each side</td><td data-l="Diagnostic and fix">Compare one test event in both sources</td></tr></tbody></table></div>
+<p>Don&rsquo;t apply one platform&rsquo;s rule to another. A GA4 <code>view_<wbr>item</code> without <code>value</code> and <code>currency</code> can still be valid. An ID that looks right isn&rsquo;t proof of a catalog match either. Only the feed can confirm that.</p>
+<h3>What a wrong value looks like in a request</h3>
+<p>For this guide, invented events were sent from a local page and stopped before they reached Google. The price was the same each time. Only the type of the value changed:</p>
+<pre tabindex="0" aria-label="Synthetic example of the same GA4 event with a number and with text as the value"><code>// SYNTHETIC EXAMPLE, 2 mugs at 18 USD
+value: 36        epn.value=36       // number field
+value: "$36.00"  ep.value=$36.00    // text field
+value: "36,00"   ep.value=36,00     // text field
+value: "36.00"   ep.value=36.00     // text field</code></pre>
+<p>All four requests left the browser, and nothing showed an error. The clue is one letter: <code>epn.</code> for a number, <code>ep.</code> for text. Even <code>"36.00"</code> went out as text because of its quotation marks. This is one browser test of the current Google tag. It doesn&rsquo;t show how GA4 processes the text afterwards, so send a real number and you won&rsquo;t have to find out.</p>
+<h3>Six amounts that are easy to mix up</h3>
+<div class="ar-table"><table><caption><span class="ar-ex">Example</span> One order, six different amounts</caption><thead><tr><th scope="col">Amount</th><th scope="col">What it includes</th><th scope="col">Sample order</th></tr></thead><tbody><tr><th scope="row">Items before discount</th><td data-l="What it includes">Unit price × quantity</td><td data-l="Sample order">100.00</td></tr><tr><th scope="row">Discount</th><td data-l="What it includes">Codes and automatic discounts</td><td data-l="Sample order">−10.00</td></tr><tr><th scope="row">Items after discount</th><td data-l="What it includes">What the goods cost the customer</td><td data-l="Sample order">90.00</td></tr><tr><th scope="row">Shipping</th><td data-l="What it includes">Delivery charge</td><td data-l="Sample order">6.00</td></tr><tr><th scope="row">Tax</th><td data-l="What it includes">Sales tax or VAT, added on top here</td><td data-l="Sample order">8.00</td></tr><tr><th scope="row">Order total</th><td data-l="What it includes">What the customer pays</td><td data-l="Sample order">104.00</td></tr></tbody></table></div>
+<p>For GA4, this order&rsquo;s <code>value</code> is 90.00, provided the item prices already include the discount. Shipping and tax go into their own fields. If your Google Ads conversion or Meta event uses 104.00, that can be a deliberate choice. Write the definition down, because 90 and 104 will never reconcile, and neither is wrong. A refund is a later, separate amount.</p>
+</section>
+
+<section id="consent">
+<h2>Consent, browser and server-side tracking</h2>
+<p>Where the code runs decides what you can see. A normal tag sends its request from the page. A Shopify pixel runs in a sandbox and <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/overview" target="_blank" rel="noopener">waits for the permissions the visitor grants</a>. With Google Tag Manager, the container adds its own triggers. Integration apps may send events from their servers, where your browser never sees them.</p>
+<p>A request to a first-party address, such as <code>data.shop.example</code>, shows that the store&rsquo;s own endpoint was contacted. It doesn&rsquo;t show that Meta or Google received anything from there. For Conversions API delivery, match quality and deduplication, you need the account. My <a href="/meta-capi-setup">Meta CAPI setup</a> service includes that check.</p>
+<h3>Three runs for consent</h3>
+<p>Start each run in a new private window on an authorized test site. Write down three times: the action, the consent choice and the request.</p>
+<div class="ar-table"><table><caption>Consent test protocol</caption><thead><tr><th scope="col">Run</th><th scope="col">Do this</th><th scope="col">What you may see</th></tr></thead><tbody><tr><th scope="row">1. Deny</th><td data-l="Do this">Reject, then view a product and add it to the cart</td><td data-l="What you may see">No request, or limited Google signals without cookies</td></tr><tr><th scope="row">2. Accept first</th><td data-l="Do this">Accept, then repeat the same actions</td><td data-l="What you may see">All events in the plan</td></tr><tr><th scope="row">3. Accept later</th><td data-l="Do this">View a product, wait, then accept</td><td data-l="What you may see">Nothing at first. The earlier event may follow after consent</td></tr></tbody></table></div>
+<p>In run 3, Shopify pixels can send older events late. Its documentation says that <a href="https://shopify.dev/docs/apps/build/marketing/pixels" target="_blank" rel="noopener">earlier events are replayed once consent is given</a>. A product view at 10:02 with a request at 10:05 can be correct.</p>
+<p>Google tags in <a href="https://developers.google.com/tag-platform/security/concepts/consent-mode" target="_blank" rel="noopener">advanced consent mode</a> load before the choice and send cookieless signals after a refusal. In basic mode they stay off. So one request after &ldquo;Reject&rdquo; isn&rsquo;t automatically a violation. Compare it with the setup the store intended, and leave the legal question to a privacy professional. If tracking stops after a refusal, that&rsquo;s the visitor&rsquo;s decision. Don&rsquo;t look for a way around it.</p>
+</section>
+
+<section id="duplicates">
+<h2>Duplicate or missing event? A decision path</h2>
+<p>Seeing two requests isn&rsquo;t enough to call something a duplicate. Ask these questions in order:</p>
+<ol>
+<li><strong>Did the action happen once?</strong> If you added twice or entered checkout twice, two events are right.</li>
+<li><strong>Is it the same destination?</strong> One add to cart can go to GA4, Meta and Google Ads. That&rsquo;s three platforms, once each.</li>
+<li><strong>Is it the same event name?</strong> <code>view_<wbr>item</code> and <code>page_<wbr>view</code> belong together on a product page.</li>
+<li><strong>Is one a server copy?</strong> Browser and server pairs are normal for Meta if both share an event ID.</li>
+<li><strong>Do the time and ID suggest a repeat?</strong> If everything above matches, you have a duplicate candidate.</li>
+</ol>
+<div class="ar-table ar-wide"><table><caption>Duplicate and missing event scenarios</caption><thead><tr><th scope="col">What you see</th><th scope="col">Evidence to collect</th><th scope="col">Possible causes</th><th scope="col">Fix direction</th><th scope="col">Retest</th></tr></thead><tbody><tr><th scope="row">Two alike, same destination</th><td data-l="Evidence to collect">ID, event name, time and event ID of both</td><td data-l="Possible causes">App plus theme code, or a second container</td><td data-l="Fix direction">Find both sources, then remove one</td><td data-l="Retest">One action, one request</td></tr><tr><th scope="row">Browser event and server event</th><td data-l="Evidence to collect">Both event IDs, in Events Manager</td><td data-l="Possible causes">A planned pair, or IDs that don&rsquo;t match</td><td data-l="Fix direction">Create the ID once and pass it to both</td><td data-l="Retest">One new test event</td></tr><tr><th scope="row">Second checkout event</th><td data-l="Evidence to collect">Your notes: how often did you enter?</td><td data-l="Possible causes">Back button, or a retry</td><td data-l="Fix direction">None if you entered twice</td><td data-l="Retest">One entry, no back button</td></tr><tr><th scope="row">Action worked, no request</th><td data-l="Evidence to collect">Cart contents, consent state, console errors</td><td data-l="Possible causes">Trigger, consent, blocker or server-side address</td><td data-l="Fix direction">Fix the first broken stage</td><td data-l="Retest">Same action in a clean profile</td></tr><tr><th scope="row">Request sent, not in the account</th><td data-l="Evidence to collect">Destination ID, account and test mode</td><td data-l="Possible causes">Wrong ID, filter or processing delay</td><td data-l="Fix direction">Correct the ID or wait</td><td data-l="Retest">One new event, checked in the same account</td></tr><tr><th scope="row">Action never finished</th><td data-l="Evidence to collect">Screenshot of the blocked step</td><td data-l="Possible causes">Bot check, login or stock</td><td data-l="Fix direction">None. It&rsquo;s a gap in the test</td><td data-l="Retest">When access is possible</td></tr></tbody></table></div>
+<p>A candidate becomes a confirmed duplicate when you can repeat it and name both sources. For Meta pairs, the full method is in <a href="/guides/meta-capi-deduplication-event-id">Meta CAPI deduplication with event_id</a>. For platform details, use the guides to <a href="/guides/shopify-pixel-testing">Shopify pixels</a>, <a href="/guides/how-to-test-meta-pixel-events">Meta Pixel events</a> and <a href="/guides/how-to-test-ga4-events">GA4 events</a>.</p>
+</section>
+
+<section id="purchase-refund">
+<h2>Purchase event verification and refund tracking</h2>
+<div class="ar-call untested"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M8 12h8"/></svg>Not tested</p><p><strong>This section is for store owners and testers they have authorized.</strong> In a public audit, mark both Purchase and Refund as &ldquo;not tested&rdquo;. Don&rsquo;t buy something real, or refund a real customer, just to test tracking.</p></div>
+<h3>Run one approved test order</h3>
+<ol>
+<li>Get the owner&rsquo;s approval in writing. Use a development store or the payment provider&rsquo;s test mode. Shopify explains <a href="https://help.shopify.com/en/manual/checkout-settings/test-orders/payments-test-mode" target="_blank" rel="noopener">how to place test orders</a>.</li>
+<li>Use invented customer details, and note which accounts will receive the test data.</li>
+<li>Place one order with two products and a discount. Note the time.</li>
+<li>Collect the evidence below, then cancel or label the order as the owner prefers.</li>
+</ol>
+<div class="ar-table"><table><caption>Evidence for one test order</caption><thead><tr><th scope="col">Where</th><th scope="col">What to compare</th></tr></thead><tbody><tr><th scope="row">Store order record</th><td data-l="What to compare">Order ID, status, items, discount, shipping and tax</td></tr><tr><th scope="row">Source event</th><td data-l="What to compare">One <code>checkout_<wbr>completed</code>, or your store&rsquo;s own order event</td></tr><tr><th scope="row">Browser request</th><td data-l="What to compare"><code>purchase</code> and <code>Purchase</code> with the same order&rsquo;s value and currency</td></tr><tr><th scope="row">Platform account</th><td data-l="What to compare">The event in DebugView or Events Manager, for the right property and Pixel</td></tr><tr><th scope="row">Processed report</th><td data-l="What to compare">The transaction ID and revenue, after <a href="https://support.google.com/analytics/answer/11198161" target="_blank" rel="noopener">GA4&rsquo;s 24 to 48 hours of processing</a></td></tr></tbody></table></div>
+<p>Then reload the confirmation page. The order shouldn&rsquo;t be sent as a new purchase.</p>
+<h3>Shopify: the Thank you page may be too late</h3>
+<p>Shopify triggers <code>checkout_<wbr>completed</code> <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_completed" target="_blank" rel="noopener">once per checkout, typically on the Thank you page</a>. If the store shows a post-purchase upsell, it fires on the first upsell page instead, and not again on the Thank you page. If that page fails to load, the event isn&rsquo;t triggered at all. So a quiet Thank you page doesn&rsquo;t prove a missing purchase. Record from the payment step onward.</p>
+<h3>Refund event tracking</h3>
+<p>A refund usually happens in the store&rsquo;s admin, days after the order and without the customer&rsquo;s browser. Browser tags can&rsquo;t see it. Each platform handles it differently:</p>
+<ul>
+<li><strong>GA4</strong> has a <code>refund</code> event. It needs the original <code>transaction_<wbr>id</code>. Google <a href="https://developers.google.com/analytics/devguides/collection/ga4/reference/events" target="_blank" rel="noopener">recommends adding the items</a>, so you also get refunds per product.</li>
+<li><strong>Google Ads</strong> uses <a href="https://support.google.com/google-ads/answer/7686447" target="_blank" rel="noopener">conversion adjustments</a>. Restating lowers the value after a partial return. Retracting removes the conversion after a full one. For online conversions, that needs a transaction ID.</li>
+<li><strong>Meta</strong> lists no refund among its standard events. Don&rsquo;t mark one as missing.</li>
+</ul>
+<p>If refunds aren&rsquo;t sent anywhere, that&rsquo;s a reporting limit to write down. It becomes a problem when someone reads the platform figure as net revenue.</p>
+</section>
+
+<section id="reconciliation">
+<h2><span class="ar-step">Step 4<span class="ar-sr">: </span></span>Reconcile revenue with store orders</h2>
+<p>Reconciliation compares the store&rsquo;s orders with the analytics records, order by order. It needs authorized access to both. Before you compare anything, agree on the time window, the time zone, the currency, which orders count and what revenue means.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/ecommerce-tracking-audit/ecommerce-order-reconciliation-mobile.svg" width="640" height="1180" /><img src="/assets/images/ecommerce-tracking-audit/ecommerce-order-reconciliation.svg" width="1200" height="500" alt="Four separate records for the same ten orders: orders placed 1,000.00, payment collected so far 730.00, purchase events received 926.00, and refunds 30.00. Three come from store or payment records and one from analytics." loading="lazy" decoding="async" /></picture><figcaption>Four independent records, in no fixed order. A purchase event can arrive long before a cash payment does.</figcaption></figure>
+<div class="ar-table"><table><caption><span class="ar-ex">Example</span> Orders 1001 to 1010, placed on one day, same time zone, USD, items after discount without shipping and tax</caption><thead><tr><th scope="col">Line</th><th scope="col">Orders</th><th scope="col">Amount</th><th scope="col">Source</th></tr></thead><tbody><tr><th scope="row">Orders placed in the store</th><td data-l="Orders">10</td><td data-l="Amount">1,000.00</td><td data-l="Source">Store</td></tr><tr><th scope="row">Purchases in analytics</th><td data-l="Orders">9</td><td data-l="Amount">926.00</td><td data-l="Source">Analytics</td></tr><tr><th scope="row">Difference</th><td data-l="Orders">1</td><td data-l="Amount">74.00</td><td data-l="Source">Calculated</td></tr><tr><th scope="row">No event for order 1007</th><td data-l="Orders">1</td><td data-l="Amount">80.00</td><td data-l="Source">Store, then browser test</td></tr><tr><th scope="row">Order 1003 sent with 6.00 shipping</th><td data-l="Orders">0</td><td data-l="Amount">−6.00</td><td data-l="Source">Transaction IDs compared</td></tr><tr><th scope="row">Left unexplained</th><td data-l="Orders">0</td><td data-l="Amount">0.00</td><td data-l="Source">Calculated</td></tr></tbody></table></div>
+<p>The formula is (store − analytics) ÷ store. The denominator is the store&rsquo;s own figure for the same orders. Here that&rsquo;s 1 ÷ 10 = 10% of orders and 74 ÷ 1,000 = 7.4% of value. Two causes explain it completely, and one of them partly hid the other. A single percentage would have missed that. One of these orders was canceled later. It&rsquo;s still in both totals, because both count orders placed.</p>
+<p>The sample figures are invented. In a real store, a gap like this means that analytics missed 74.00. The store still sold it, so don&rsquo;t call it lost revenue.</p>
+<h3>Orders, payments and net revenue</h3>
+<div class="ar-table"><table><caption><span class="ar-ex">Example</span> Orders 1001 to 1010 in the store&rsquo;s own records, on the day of the check</caption><thead><tr><th scope="col">Figure</th><th scope="col">Calculation</th><th scope="col">Amount</th></tr></thead><tbody><tr><th scope="row">Orders placed</th><td data-l="Calculation">10 orders</td><td data-l="Amount">1,000.00</td></tr><tr><th scope="row">After cancellations</th><td data-l="Calculation">1 order of 120.00 canceled</td><td data-l="Amount">880.00</td></tr><tr><th scope="row">Payment received</th><td data-l="Calculation">2 cash on delivery orders open, 150.00</td><td data-l="Amount">730.00</td></tr><tr><th scope="row">After refunds</th><td data-l="Calculation">1 item returned, 30.00</td><td data-l="Amount">700.00</td></tr></tbody></table></div>
+<p>None of these differences is a tracking fault. In this plan, <code>purchase</code> fires when an order is placed. It never proves that the money was collected. The two open payments may arrive days later, and no new purchase event should follow.</p>
+<div class="ar-call key"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>Key check</p><p><strong>Cash on delivery needs its own rule.</strong> The order exists before the money does. WooCommerce puts these orders in <a href="https://woocommerce.com/document/cash-on-delivery/" target="_blank" rel="noopener"><strong>Processing</strong></a> until payment is collected, the same status it uses <a href="https://woocommerce.com/document/managing-orders/order-statuses/" target="_blank" rel="noopener">for orders that are already paid</a>. Shopify shows them <a href="https://help.shopify.com/en/manual/payments/manual-payments" target="_blank" rel="noopener">as unpaid</a> until you mark them as paid. Decide whether your purchase event means &ldquo;ordered&rdquo; or &ldquo;paid&rdquo;, and write it in the plan.</p></div>
+<h3>Why the numbers won&rsquo;t match exactly</h3>
+<p>Browser tools miss some shoppers. Shopify names <a href="https://help.shopify.com/en/manual/reports-and-analytics/discrepancies" target="_blank" rel="noopener">blocked scripts and different time zones</a> among the reasons for differences with Google Analytics. Ad platforms count under their own attribution rules, so Meta and Google Ads can both claim the same order. Even inside GA4, <a href="https://support.google.com/analytics/answer/13409465" target="_blank" rel="noopener">total revenue subtracts refunds</a> and can include subscriptions and ads, while purchase revenue covers purchases.</p>
+<p>Aim for a gap that you can explain and that stays stable. If the disagreement is about leads or a CRM, read <a href="/guides/ga4-conversions-dont-match-crm">why GA4 conversions don&rsquo;t match your CRM</a>.</p>
+</section>
+
+<section id="report">
+<h2><span class="ar-step">Step 5<span class="ar-sr">: </span></span>Write the audit report, fix and retest</h2>
+<p>A useful report shows what was seen, how sure you are and what to do next. This sample contains no real store.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/ecommerce-tracking-audit/ecommerce-audit-example-report-mobile.webp" width="750" height="930" /><img src="/assets/images/ecommerce-tracking-audit/ecommerce-audit-example-report.webp" width="1200" height="560" alt="Illustrated audit report with three sample findings: a confirmed missing add to cart event, a duplicate candidate at checkout, and a purchase check marked not tested." loading="lazy" decoding="async" /></picture><figcaption>Three findings with three different kinds of certainty. Sample data, IDs hidden.</figcaption></figure>
+<div class="ar-table ar-wide sheet"><table><caption><span class="ar-ex">Example</span> Prioritized audit report for shop.example</caption><thead><tr><th scope="col">Issue</th><th scope="col">Test step</th><th scope="col">Observed evidence</th><th scope="col">Impact</th><th scope="col">Severity</th><th scope="col">Confidence</th><th scope="col">Fix</th><th scope="col">Retest</th></tr></thead><tbody><tr><th scope="row">No <code>add_<wbr>to_<wbr>cart</code> from quick add</th><td data-l="Test step">Added from a category, twice</td><td data-l="Observed evidence">Item in cart, no GA4 request</td><td data-l="Impact">Some quick adds may not count</td><td data-l="Severity"><span class="ar-b crit">High</span></td><td data-l="Confidence"><span class="ar-b crit">Confirmed</span></td><td data-l="Fix">Add the event to the quick-add button</td><td data-l="Retest">Two products, category page</td></tr><tr><th scope="row">Value sent as text</th><td data-l="Test step">Added from the product page</td><td data-l="Observed evidence"><code>ep.<wbr>value<wbr>=$36.00</code></td><td data-l="Impact">GA4 may not use it as a number</td><td data-l="Severity"><span class="ar-b imp">Medium</span></td><td data-l="Confidence"><span class="ar-b crit">Confirmed</span></td><td data-l="Fix">Send 36.00 as a number</td><td data-l="Retest">Look for <code>epn.<wbr>value</code></td></tr><tr><th scope="row">Two <code>Initiate<wbr>Checkout</code></th><td data-l="Test step">Entered checkout once</td><td data-l="Observed evidence">Same Pixel, 1 second apart, different event IDs</td><td data-l="Impact">Checkouts may be counted twice</td><td data-l="Severity"><span class="ar-b imp">Medium</span></td><td data-l="Confidence"><span class="ar-b imp">Candidate</span></td><td data-l="Fix">Find both sources</td><td data-l="Retest">One entry in a clean profile</td></tr><tr><th scope="row">Catalog match unknown</th><td data-l="Test step">Opened a product</td><td data-l="Observed evidence">Variant ID in the event, feed not seen</td><td data-l="Impact">Catalog ads may miss products</td><td data-l="Severity"><span class="ar-b unv">Unknown</span></td><td data-l="Confidence"><span class="ar-b unv">Unverified</span></td><td data-l="Fix">Compare with the feed first</td><td data-l="Retest">Two products</td></tr><tr><th scope="row">Purchase</th><td data-l="Test step">None</td><td data-l="Observed evidence">None</td><td data-l="Impact">Unknown</td><td data-l="Severity"><span class="ar-b unv">Not rated</span></td><td data-l="Confidence"><span class="ar-b unv">Not tested</span></td><td data-l="Fix">Get approval for a test order</td><td data-l="Retest">One order in test mode</td></tr></tbody></table></div>
+<p>&ldquo;Confirmed&rdquo; means the same result was seen in the browser more than once. It says nothing about what the account processed. The last two rows aren&rsquo;t failures, so they don&rsquo;t get a severity. I&rsquo;d also leave out an overall health score. A number like 72% hides which steps nobody tested.</p>
+<h3>What to fix first</h3>
+<p>Start with purchase and any event used for bidding, because ad platforms act on those. Then fix wrong values and confirmed duplicates. Missing optional events come last. Change one thing at a time, note the date, and repeat the exact step that failed.</p>
+<p>Better tracking doesn&rsquo;t promise more sales. It gives reports and bidding systems more reliable inputs, and it tells you which numbers you can use for a decision.</p>
+<p>For a check that includes every platform on the site, use the <a href="/guides/website-tracking-audit-checklist">website tracking audit checklist</a>. If you want someone to do this with account access, that&rsquo;s my <a href="/audit">professional tracking audit</a>. For a rebuild, see <a href="/shopify-ga4-tracking">Shopify GA4 tracking</a>, or work with me as your <a href="/ga4-consultant">GA4 consultant</a>.</p>
+</section>
+
+<section id="checklist">
+<h2>Ecommerce tracking audit checklist</h2>
+<p>Tick a box when you&rsquo;ve done the check, whatever the result was. An empty box means the check is not done, not tested or not verified. It doesn&rsquo;t mean the store failed. The printed version has a notes column where you can write &ldquo;not tested&rdquo; or &ldquo;blocked&rdquo;. Your ticks stay in this browser.</p>
+<div class="ar-progress" data-progress="ar-list" data-key="ecommerce-tracking-audit">
+<p class="ar-progress-n" id="ar-progress-n" role="status"><strong>0 of 28</strong> checks completed</p>
+<progress max="28" value="0" aria-labelledby="ar-progress-n"></progress>
+<p class="ar-progress-d">This counts finished checks. It isn&rsquo;t a tracking health score.</p>
+</div>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" id="ar-print">Print checklist</button><button type="button" class="btn btn-secondary" data-copy="ar-list">Copy for a spreadsheet</button><button type="button" class="btn ar-reset" data-reset aria-expanded="false" aria-controls="ar-confirm">Reset ticks</button><span role="status"></span></div>
+<div class="ar-confirm" id="ar-confirm" role="group" aria-labelledby="ar-confirm-q" hidden><p id="ar-confirm-q">Clear all your ticks? This can&rsquo;t be undone.</p><button type="button" class="btn btn-primary" data-reset-yes>Yes, clear them</button><button type="button" class="btn btn-secondary" data-reset-no>Keep my ticks</button></div>
+<div class="ar-list" id="ar-list"><table><caption>Ecommerce tracking audit checklist, 28 checks</caption><thead><tr><th scope="col">Done</th><th scope="col">Check</th><th scope="col" class="nt">Evidence or notes</th></tr></thead><tbody><tr class="grp"><th scope="colgroup" colspan="3">Preparation<span class="ar-count">0 of 4</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck1" /></td><td><label for="ck1">You own the store or have permission to test it</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck2" /></td><td><label for="ck2">The measurement plan lists actions, events, destinations and required evidence</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck3" /></td><td><label for="ck3">Required and optional events are marked</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck4" /></td><td><label for="ck4">The browser profile is clean, and device, country, currency and consent are noted</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Funnel coverage<span class="ar-count">0 of 7</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck5" /></td><td><label for="ck5">A product view was tested on two products</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck6" /></td><td><label for="ck6">Add to cart was tested with a variant that isn&rsquo;t the default and a quantity of 2</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck7" /></td><td><label for="ck7">Quick-add buttons were tested as well as the main button</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck8" /></td><td><label for="ck8">The cart page was opened on its own, separate from the drawer</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck9" /></td><td><label for="ck9">An item was removed and the removed quantity was checked</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck10" /></td><td><label for="ck10">Checkout was entered once, or the step is marked blocked</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck11" /></td><td><label for="ck11">Shipping and payment steps were tested with approval, or are marked not tested</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Event parameters<span class="ar-count">0 of 6</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck12" /></td><td><label for="ck12">Event names and destination IDs match the plan</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck13" /></td><td><label for="ck13">Product or variant IDs were compared with each platform&rsquo;s feed, or are marked unverified</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck14" /></td><td><label for="ck14">Quantity, unit price and value fit together</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck15" /></td><td><label for="ck15">Value is sent as a number, and its definition is written down</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck16" /></td><td><label for="ck16">Currency matches the store&rsquo;s currency where the event needs it</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck17" /></td><td><label for="ck17">A cart with two products sends both</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Consent<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck18" /></td><td><label for="ck18">Deny, accept first and accept later were run in separate sessions</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck19" /></td><td><label for="ck19">Action, consent and request times were recorded separately</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Duplicate candidates<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck20" /></td><td><label for="ck20">Repeated requests were compared by action, event, destination, time and ID</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck21" /></td><td><label for="ck21">Browser and server pairs were checked for a shared event ID, or are marked not verified</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck22" /></td><td><label for="ck22">Repeat visits to checkout were ruled out</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Authorized receipt and reconciliation<span class="ar-count">0 of 4</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck23" /></td><td><label for="ck23">One approved test order was compared with the store record, or Purchase is marked not tested</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck24" /></td><td><label for="ck24">The transaction ID and value were found in the platform account</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck25" /></td><td><label for="ck25">Refund handling is documented for each platform, or marked not tested</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck26" /></td><td><label for="ck26">Store and analytics totals use the same orders, dates, time zone, currency and revenue definition</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Final retest<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck27" /></td><td><label for="ck27">Every fix was tested again with the same steps</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck28" /></td><td><label for="ck28">The report separates confirmed issues, candidates and untested steps</label></td><td class="nt" aria-label="Notes"></td></tr></tbody></table></div>
+</section>
+<section id="faq" class="ar-faq"><h2>Common questions</h2><details><summary><h3>How do I audit ecommerce conversion tracking?</h3></summary><p>List the event each shopping step should create, then do every step once and compare what your browser sends. Check IDs, values and currency. With account access, compare completed orders with the platforms, fix the differences and test again.</p></details><details><summary><h3>What events should an ecommerce website track?</h3></summary><p>Most stores need product view, add to cart, checkout start and purchase. Category views, cart views, removals, shipping, payment and refunds are optional. Track them if someone will use the data.</p></details><details><summary><h3>How do I test AddToCart and checkout tracking?</h3></summary><p>Open Chrome&rsquo;s Network tab, add one product and look for the request to each platform. Then enter checkout once and do the same. Compare the product, quantity, value and currency with the cart. Stop before you enter any details unless you&rsquo;re running an approved test.</p></details><details><summary><h3>Can I audit tracking without store admin or platform access?</h3></summary><p>Partly. You can check tags, storefront events and browser requests up to the start of checkout. You can&rsquo;t confirm account receipt, server-side delivery, purchases, revenue or attribution.</p></details><details><summary><h3>Why are GA4 purchases different from Shopify orders?</h3></summary><p>Some shoppers block scripts or refuse consent, and some orders never load the page where the event fires. Time zones, refunds and different definitions of revenue add more gaps. Compare order IDs for the same day before you look for a fault.</p></details><details><summary><h3>How do I verify purchase and refund tracking?</h3></summary><p>Place one approved test order in test mode. Compare its order ID, value and currency in the store, the browser request and the platform account. For a refund, check whether your setup sends a GA4 refund event or a Google Ads adjustment with the same transaction ID.</p></details><details><summary><h3>How do I find duplicate ecommerce events?</h3></summary><p>Do one action and look for two requests with the same event name and destination. Compare their times and event IDs. Rule out a second click, a page reload and a planned browser and server pair. Then repeat the test to confirm it.</p></details><details><summary><h3>Can an ecommerce tracking checker verify server-side events?</h3></summary><p>Not completely. A checker can see a request to the store&rsquo;s own tracking address. Whether that server passed the event on, and whether Meta or Google accepted it, can only be confirmed in the accounts or server logs.</p></details></section>
+<section id="next">
+<h2>Start with one product and one path</h2>
+<p>Pick a product that sells well and follow it from its page to checkout with the plan beside you. Write down what you saw at each step and where the evidence stopped. That one path usually shows which part of the setup needs attention first, and whether it&rsquo;s time to ask for an approved test order.</p>
+</section>
+</div>
+      </div></div>
+    </article>
+    <section class="ar-rel tint" aria-labelledby="rel-a"><div class="ds-container"><h2 id="rel-a">Related guides</h2><ul class="ar-cards"><li><img src="/assets/images/meta-pixel-testing/shopify-pixel-testing-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/shopify-pixel-testing">How to Test Shopify Customer Events &amp; Web Pixels</a></h3><p>Test app pixels, custom pixels and Tag Manager with Shopify&rsquo;s own tools.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/ecommerce-tracking-audit/meta-pixel-testing-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/how-to-test-meta-pixel-events">How to Test Meta Pixel Events (Browser and Events Manager)</a></h3><p>Follow one Meta event from the browser to Events Manager.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/ecommerce-tracking-audit/ga4-event-testing-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/how-to-test-ga4-events">How to Test GA4 Events with DebugView and Browser Requests</a></h3><p>Use Tag Assistant, the Network tab and DebugView on the same event.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li></ul></div></section>
+    <section class="ar-rel" aria-labelledby="rel-s"><div class="ds-container"><h2 id="rel-s">Related tracking services</h2><ul class="ar-cards"><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.5 12h-15zM9 11V7a3 3 0 0 1 6 0v4"/></svg></span><h3><a href="/shopify-ga4-tracking">Shopify GA4 Tracking</a></h3><p>A clean ecommerce setup, from product view to purchase, that matches your Shopify orders.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/></svg></span><h3><a href="/audit">Professional Tracking Audit</a></h3><p>A full check of your tracking, with account access you approve, and a prioritized fix list.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v6H4zM4 14h16v6H4zM8 8h.01M8 17h.01M12 8h4M12 17h4"/></svg></span><h3><a href="/meta-capi-setup">Meta CAPI Setup</a></h3><p>Server events next to your Pixel, matched by event ID and confirmed in your account.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li></ul></div></section>
+    <div data-lead-form-slot></div>
+  </main>
+
+  <!-- =========================================================================
+       11. SHARED SITE FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="ds-container">
+      <div class="footer-top">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <a href="/" class="site-logo">
+            rehan<span>.</span>asadi
+          </a>
+          <p>
+            Tracking today. Smarter decisions tomorrow. GA4, GTM, and Server-Side tracking specialist.
+          </p>
+          <div class="footer-badge" style="margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--ds-accent);">
+            <span class="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--ds-success); display: inline-block;"></span> Available for New Projects
+          </div>
+        </div>
+
+        <!-- Navigation Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/case-studies">Case Studies</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/tracking-audit-tool">Free Tracking Checker</a></li>
+            <li><a href="/audit">Contact &amp; Audit</a></li>
+          </ul>
+        </div>
+
+        <!-- Services Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Services</div>
+          <ul class="footer-links">
+            <li><a href="/ga4-consultant">GA4 Consultant</a></li>
+            <li><a href="/google-tag-manager-consultant">Google Tag Manager</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side Tracking</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-conversion-tracking">Google Ads Tracking</a></li>
+            <li><a href="/services#shopify">Shopify Tracking</a></li>
+            <li><a href="/services#retainer">Retainer Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Guides Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Guides</div>
+          <ul class="footer-links">
+            <li><a href="/shopify-ga4-tracking">Shopify GA4 Fix</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side GTM</a></li>
+            <li><a href="/ga4-not-tracking-conversions">GA4 Troubleshooting</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-for-doctors-guide">Doctors Ads Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rehan Asadi. All rights reserved. Clean data. Confident scaling.</p>
+        <div class="footer-meta-links" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Proof</a>
+          <a href="https://linkedin.com/in/rehanasadi" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/Iamrehan__" target="_blank" rel="noopener">X</a>
+          <a href="https://www.instagram.com/measurewithrehan" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp CTA Button -->
+  <a class="whatsapp-float-cta" href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20want%20to%20discuss%20GA4%20setup." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+    <span class="wa-icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M13.601 2.326A7.854 7.854 0 0 0 6.546 14.8L6 16.8l2.048-.537a7.854 7.854 0 1 0 5.553-13.937zm4.423 11.36c-.186.523-.996.978-1.39 1.043-.36.058-.821.082-1.325-.08-.306-.099-.699-.229-1.206-.447-2.123-.918-3.509-3.061-3.616-3.205-.106-.143-.864-1.15-.864-2.194 0-1.044.548-1.558.743-1.77.194-.212.424-.266.566-.266.142 0 .283.001.407.007.131.006.306-.05.478.363.186.449.63 1.551.686 1.664.056.114.093.247.018.39-.074.143-.111.231-.222.354-.112.123-.236.274-.337.368-.112.111-.228.231-.099.453.13.223.576.949 1.235 1.537.848.757 1.563.991 1.785 1.102.223.111.353.093.484-.056.13-.149.557-.649.706-.871.149-.223.298-.186.502-.112.205.075 1.299.612 1.522.723.223.112.372.168.427.261.056.093.056.539-.13 1.062z"></path></svg>
+    </span>
+    <span class="wa-text">Chat on WhatsApp</span>
+  </a>
+
+  <!-- Mobile Drawer Toggle Script -->
+  <script>
+    (function() {
+      var toggle = document.getElementById('mobile-toggle');
+      var drawer = document.getElementById('mobile-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function() {
+          var expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', !expanded);
+          drawer.hidden = expanded;
+        });
+      }
+    })();
+  </script>
+  <script src="/assets/lead-form.js" defer></script>
+  <script src="/assets/article.js" defer></script>
+</body>
+</html>
