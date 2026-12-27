@@ -27,6 +27,7 @@
         box-shadow: 0 10px 22px rgba(13, 13, 12, 0.2);
         transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
         transform: translateY(calc(-50% + 16px));
       }
@@ -38,6 +39,7 @@
 
       .whatsapp-float-cta.is-visible {
         opacity: 1;
+        visibility: visible;
         pointer-events: auto;
         transform: translateY(-50%);
       }
@@ -80,8 +82,10 @@
   }
 
   const revealOffset = 120;
+  const footer = document.querySelector("footer");
   const toggleCta = () => {
-    cta.classList.toggle("is-visible", window.scrollY > revealOffset);
+    const footerInWay = footer && footer.getBoundingClientRect().top < cta.getBoundingClientRect().bottom + 12;
+    cta.classList.toggle("is-visible", window.scrollY > revealOffset && !footerInWay);
   };
 
   toggleCta();

@@ -61,6 +61,11 @@
 /tracking-audit-tool.html                               /tracking-audit-tool                               308
 /tracking-audit-tool/                                   /tracking-audit-tool                               308
 
-# Articles (Dec 2026)
-/website-tracking-audit-checklist.html                  /website-tracking-audit-checklist                  308
-/website-tracking-audit-checklist/                      /website-tracking-audit-checklist                  308
+# Guides live under /guides/. The checklist moved there from the root (301), so its old addresses go straight to the new one.
+/website-tracking-audit-checklist                       /guides/website-tracking-audit-checklist           301
+/website-tracking-audit-checklist.html                  /guides/website-tracking-audit-checklist           301
+/website-tracking-audit-checklist/                      /guides/website-tracking-audit-checklist           301
+/guides/website-tracking-audit-checklist.html           /guides/website-tracking-audit-checklist           308
+/guides/website-tracking-audit-checklist/               /guides/website-tracking-audit-checklist           308
+/guides/shopify-pixel-testing.html                      /guides/shopify-pixel-testing                      308
+/guides/shopify-pixel-testing/                          /guides/shopify-pixel-testing                      308

@@ -190,8 +190,8 @@
   .ar-cards{grid-template-columns:1fr}
   .ar-tools .btn{width:100%;justify-content:center}
   .ar-tools .btn:not(.ar-reset){min-height:48px}
-  .ar-page~.whatsapp-float-cta .wa-text{display:none}
-  .ar-page~.whatsapp-float-cta{padding:12px}
+  .ar-page~.whatsapp-float-cta .wa-text,.ar-page>.whatsapp-float-cta .wa-text{display:none}
+  .ar-page~.whatsapp-float-cta,.ar-page>.whatsapp-float-cta.wa-rest{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto!important}
@@ -210,3 +210,7 @@
   .ar-list tr,.ar-table tr,.ar-fig,.ar-call{break-inside:avoid}
   .ar-list .grp{break-after:avoid}
 }
+
+/* ---------- Keyboard: tabbing backwards must not park a link under the sticky bars ---------- */
+.ar-page a,.ar-page button,.ar-page input,.ar-page textarea,.ar-page summary,.ar-page~footer a{scroll-margin-top:96px}
+@media(max-width:1119px){.ar-page a,.ar-page button,.ar-page input,.ar-page textarea,.ar-page summary{scroll-margin-top:164px}}

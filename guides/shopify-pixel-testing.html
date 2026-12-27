@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E7CHCE0W9C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-E7CHCE0W9C');
+  </script>
+
+    <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopify Pixel Testing: Test Customer Events &amp; Web Pixels</title>
+  <meta name="description" content="Learn how to test Shopify app and custom pixels, verify customer events, identify consent and sandbox issues, and debug GA4, Meta and Google Ads tracking." />
+  <meta name="author" content="Rehan Asadi" />
+  <link rel="canonical" href="https://www.rehanasadi.com/guides/shopify-pixel-testing" />
+
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.rehanasadi.com/guides/shopify-pixel-testing" />
+  <meta property="og:title" content="Shopify Pixel Testing: Test Customer Events &amp; Web Pixels" />
+  <meta property="og:description" content="Learn how to test Shopify app and custom pixels, verify customer events, identify consent and sandbox issues, and debug GA4, Meta and Google Ads tracking." />
+  <meta property="og:image" content="https://www.rehanasadi.com/assets/images/shopify-pixel-testing/shopify-pixel-testing.webp" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="Shopify customer event testing workflow: do the action, check the callback, find the request, verify the account." />
+  <meta property="article:published_time" content="2026-12-27" />
+  <meta property="article:modified_time" content="2026-12-27" />
+  <meta property="article:author" content="https://www.rehanasadi.com/about" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Shopify Pixel Testing: Test Customer Events &amp; Web Pixels" />
+  <meta name="twitter:description" content="Learn how to test Shopify app and custom pixels, verify customer events, identify consent and sandbox issues, and debug GA4, Meta and Google Ads tracking." />
+  <meta name="twitter:image" content="https://www.rehanasadi.com/assets/images/shopify-pixel-testing/shopify-pixel-testing.webp" />
+
+  <!-- Fonts & Stylesheets -->
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Rules this page uses from design-system.css and inner-pages.css, inlined so nothing blocks the first paint -->
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url(/assets/fonts/plus-jakarta-sans-latin.woff2) format('woff2')}@font-face{font-family:'DM Mono';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-mono-500-latin.woff2) format('woff2')}:root{--ds-bg: #FFFFFF;--ds-surface: #FFFFFF;--ds-surface-subtle: #F8FAFC;--ds-surface-muted: #F1F5F9;--ds-surface-dark: #0F172A;--ds-surface-card: #FFFFFF;--ds-surface-green-tint: #F2F8F5;--ds-border: #E5E7EB;--ds-border-subtle: #F3F4F6;--ds-border-strong: #CBD5E1;--ds-border-green: #D1E7DD;--ds-text: #0F172A;--ds-text-secondary: #475569;--ds-text-muted: #64748B;--ds-text-light: #94A3B8;--ds-text-inverse: #FFFFFF;--ds-accent: #155E49;--ds-accent-hover: #0F4736;--ds-accent-light: #EBF7F2;--ds-accent-border: #A7F3D0;--ds-accent-text: #0F5132;--ds-accent-tint: rgba(21,94,73,0.08);--ds-success: #16A34A;--ds-success-bg: #DCFCE7;--ds-success-text: #15803D;--ds-font-sans: 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--ds-font-mono: 'DM Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--ds-font-script: 'Caveat',cursive,sans-serif;--ds-text-xs: 0.75rem;--ds-text-sm: 0.875rem;--ds-text-base: 1rem;--ds-text-lg: 1.125rem;--ds-text-xl: 1.25rem;--ds-text-2xl: 1.5rem;--ds-text-3xl: 1.875rem;--ds-text-4xl: 2.25rem;--ds-text-5xl: 3rem;--ds-text-6xl: 3.75rem;--ds-radius-xs: 4px;--ds-radius-sm: 8px;--ds-radius-md: 12px;--ds-radius-lg: 16px;--ds-radius-xl: 20px;--ds-radius-full: 9999px;--ds-shadow-sm: 0 1px 2px 0 rgba(16,24,40,0.04);--ds-shadow-card: 0 1px 3px 0 rgba(16,24,40,0.06),0 1px 2px -1px rgba(16,24,40,0.04);--ds-shadow-md: 0 4px 8px -2px rgba(16,24,40,0.06),0 2px 4px -2px rgba(16,24,40,0.03);--ds-shadow-hover: 0 12px 24px -4px rgba(16,24,40,0.08),0 4px 6px -2px rgba(16,24,40,0.03);--ds-shadow-lg: 0 20px 30px -6px rgba(16,24,40,0.1),0 8px 10px -4px rgba(16,24,40,0.04);--ds-max-width: 1200px;--ds-container-px: 1.5rem;--ds-section-py: 5rem;--ds-section-py-sm: 3.5rem;}*,::before,::after{box-sizing: border-box;margin: 0px;padding: 0px;}html{scroll-behavior: smooth;text-size-adjust: 100%;}body{background-color: var(--ds-bg);color: var(--ds-text);font-family: var(--ds-font-sans);font-size: var(--ds-text-base);line-height: 1.6;-webkit-font-smoothing: antialiased;overflow-x: hidden;}img,svg,picture{display: block;max-width: 100%;}a{color: inherit;text-decoration: none;transition: color 0.15s;}button{font-family: inherit;border-width: medium;border-style: none;border-color: currentcolor;border-image: none;background: none;cursor: pointer;}.ds-container{width: 100%;max-width: var(--ds-max-width);margin-left: auto;margin-right: auto;padding-left: var(--ds-container-px);padding-right: var(--ds-container-px);}.btn{display: inline-flex;align-items: center;justify-content: center;gap: 0.5rem;font-family: var(--ds-font-sans);font-size: var(--ds-text-sm);font-weight: 600;line-height: 1;padding: 0.75rem 1.4rem;border-radius: var(--ds-radius-full);border: 1px solid transparent;transition: 0.18s;white-space: nowrap;text-decoration: none;}.btn-primary{background-color: var(--ds-accent);color: rgb(255,255,255);border-color: var(--ds-accent);box-shadow: rgba(21,94,73,0.15) 0px 1px 2px;}.btn-primary:hover{background-color: var(--ds-accent-hover);border-color: var(--ds-accent-hover);color: rgb(255,255,255);box-shadow: rgba(21,94,73,0.25) 0px 4px 12px;transform: translateY(-1px);}.btn-secondary{background-color: rgb(255,255,255);color: var(--ds-text);border-color: var(--ds-border);box-shadow: var(--ds-shadow-sm);}.btn-secondary:hover{background-color: var(--ds-surface-subtle);border-color: var(--ds-border-strong);color: var(--ds-text);transform: translateY(-1px);}.btn-icon-arrow{display: inline-block;transition: transform 0.18s;}.btn:hover .btn-icon-arrow{transform: translateX(3px);}.site-header{position: sticky;top: 0px;z-index: 1000;background-color: rgba(255,255,255,0.95);backdrop-filter: blur(12px);border-bottom: 1px solid var(--ds-border);}.site-header-inner{display: flex;align-items: center;justify-content: space-between;height: 72px;}.site-logo{font-size: 1.15rem;font-weight: 800;letter-spacing: -0.02em;color: var(--ds-text);display: inline-flex;align-items: center;}.site-logo span{color: var(--ds-accent);}.site-nav{display: flex;align-items: center;gap: 2rem;list-style: none;}.site-nav a{font-size: var(--ds-text-sm);font-weight: 500;color: var(--ds-text-secondary);transition: color 0.15s;}.site-nav a:hover,.site-nav a.active{color: var(--ds-text);font-weight: 600;}.nav-actions{display: flex;align-items: center;gap: 1rem;}.mobile-nav-toggle{display: none;padding: 0.5rem;color: var(--ds-text);border-radius: var(--ds-radius-sm);}.mobile-nav-toggle:focus-visible{outline: 2px solid var(--ds-accent);}.mobile-nav-drawer{display: none;background: rgb(255,255,255);border-bottom: 1px solid var(--ds-border);padding: 1.5rem;}.mobile-nav-drawer.is-open{display: block;}.site-footer{background-color: rgb(255,255,255);border-top: 1px solid var(--ds-border);padding: 4.5rem 0px 2.5rem;}.footer-top{display: grid;grid-template-columns: 1.8fr 1fr 1fr 1fr;gap: 3.5rem;margin-bottom: 3.5rem;}.footer-brand p{color: var(--ds-text-secondary);font-size: var(--ds-text-sm);line-height: 1.7;margin-top: 0.85rem;max-width: 320px;}.footer-links{list-style: none;display: flex;flex-direction: column;gap: 0.75rem;}.footer-links a{font-size: var(--ds-text-sm);color: var(--ds-text-secondary);transition: color 0.15s;}.footer-links a:hover{color: var(--ds-accent);}.footer-bottom{display: flex;align-items: center;justify-content: space-between;padding-top: 2rem;border-top: 1px solid var(--ds-border-subtle);font-size: var(--ds-text-xs);color: var(--ds-text-muted);}@media (max-width: 1024px){:root{--ds-section-py: 4rem;}.footer-top{grid-template-columns: 1fr 1fr;gap: 2.5rem;}}@media (max-width: 768px){:root{--ds-section-py: 3.5rem;--ds-container-px: 1.25rem;}.site-nav{display: none;}.mobile-nav-toggle{display: block;}.footer-top{grid-template-columns: 1fr;gap: 2rem;}.footer-bottom{flex-direction: column;gap: 1rem;text-align: center;}}.whatsapp-float-cta{position: fixed;bottom: 24px;right: 24px;z-index: 999;display: inline-flex;align-items: center;gap: 8px;background-color: rgb(37,211,102);color: rgb(255,255,255);padding: 10px 18px;border-radius: var(--ds-radius-full);font-size: var(--ds-text-xs);font-weight: 700;text-decoration: none;box-shadow: rgba(37,211,102,0.4) 0px 4px 14px;transition: transform 0.2s,box-shadow 0.2s;}.whatsapp-float-cta:hover{transform: translateY(-2px);box-shadow: rgba(37,211,102,0.5) 0px 6px 20px;color: rgb(255,255,255);}.wa-icon{width: 18px;height: 18px;min-width: 18px;min-height: 18px;display: flex;align-items: center;justify-content: center;flex-shrink: 0;}.wa-icon svg{fill: currentcolor;display: block;width: 18px !important;height: 18px !important;max-width: 18px !important;max-height: 18px !important;}@media (max-width: 768px){.whatsapp-float-cta{bottom: 16px;right: 16px;padding: 8px 14px;font-size: 11px;}}.site-nav a.active{color: var(--ds-text);font-weight: 700;position: relative;}.site-nav a.active::after{content: "";position: absolute;bottom: -6px;left: 0px;right: 0px;height: 2.5px;background-color: var(--ds-accent);border-radius: 2px;}</style>
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.rehanasadi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Shopify Pixel Testing",
+          "item": "https://www.rehanasadi.com/guides/shopify-pixel-testing"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://www.rehanasadi.com/guides/shopify-pixel-testing#article",
+      "headline": "How to Test Shopify Customer Events & Web Pixels",
+      "description": "Learn how to test Shopify app and custom pixels, verify customer events, identify consent and sandbox issues, and debug GA4, Meta and Google Ads tracking.",
+      "image": "https://www.rehanasadi.com/assets/images/shopify-pixel-testing/shopify-pixel-testing.webp",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://www.rehanasadi.com/guides/shopify-pixel-testing",
+      "author": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/about"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/"
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/assets/article.css" />
+  <noscript><style>.ar-nav{position:static!important}.ar-nav-in{display:block!important;position:static!important;max-height:none!important}.ar-progress,.ar-tools{display:none}</style></noscript>
+
+  <link rel="stylesheet" href="/assets/lead-form.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/assets/lead-form.css"></noscript>
+</head>
+<body data-no-lead-popup>
+
+  <!-- =========================================================================
+       1. SHARED SITE HEADER
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="ds-container">
+      <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="Rehan Asadi Home">
+          rehan<span>.</span>asadi
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Work</a>
+          <a href="/about">About</a>
+          <a href="/tracking-audit-tool">Free Checker</a>
+          <a href="/audit">Audit</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20Shopify%20pixel%20testing%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener">
+            Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+          </a>
+          <button class="mobile-nav-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Navigation -->
+  <div class="mobile-nav-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-nav-inner">
+      <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+        <a href="/services">Services</a>
+        <a href="/case-studies">Work</a>
+        <a href="/about">About</a>
+        <a href="/tracking-audit-tool">Free Checker</a>
+        <a href="/audit">Audit</a>
+      </nav>
+      <div class="mobile-nav-cta">
+        <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20Shopify%20pixel%20testing%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener" style="width: 100%; justify-content: center;">
+          Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main class="ar-page" id="top">
+    <article>
+      <header class="guide-hero"><div class="ds-container"><div class="ar-hero-in"><div>
+        <nav class="guide-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Shopify Pixel Testing</span></nav>
+        <h1>How to Test Shopify Customer Events &amp; Web Pixels</h1>
+        <p class="guide-lead">Find out exactly where your Shopify tracking stops. This guide follows one event from the storefront to your ad account, for app pixels, custom pixels and Google Tag Manager.</p>
+        <ul class="ar-stats"><li><strong>20</strong> checks</li><li><strong>14</strong> symptoms explained</li><li>About <strong>25 min</strong> read</li></ul>
+        <div class="ar-actions"><a href="#checklist" class="btn btn-primary">Start testing</a><a href="/tracking-audit-tool" class="btn btn-secondary">Run Free Tracking Check</a></div>
+        <p class="guide-meta">By <a href="/about">Rehan Asadi</a>, tracking and measurement specialist. Published <time datetime="2026-12-27">27 December 2026</time>.</p>
+        </div>
+        <figure class="ar-hero"><picture><source media="(min-width:761px) and (max-width:999px)" srcset="/assets/images/shopify-pixel-testing/shopify-pixel-testing.webp" width="1200" height="675" /><img src="/assets/images/shopify-pixel-testing/shopify-pixel-testing-mobile.webp" width="750" height="960" alt="Shopify customer event testing workflow: do the action, check the callback, find the request, verify the account." fetchpriority="high" /></picture><figcaption>One action, four checks. Each one needs its own evidence. Synthetic example.</figcaption></figure>
+      </div></div></header>
+      <div class="ds-container"><div class="ar-layout">
+<nav class="ar-nav" aria-label="Sections of this article"><button type="button" class="ar-nav-btn" aria-expanded="false" aria-controls="ar-nav-in"><b>Jump to section</b><span class="ar-nav-now"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ar-nav-in" id="ar-nav-in"><p class="ar-nav-t">In this guide</p><ol><li><a href="#quick-answer">Quick answer</a></li><li><a href="#customer-events">What customer events are</a></li><li><a href="#before">Step 1: Inventory and test plan</a></li><li><a href="#app-pixels">Step 2: Test app pixels</a></li><li><a href="#custom-pixels">Step 3: Test custom pixels</a></li><li><a href="#event-mapping">Step 4: Check the event mapping</a></li><li><a href="#walkthrough">Step 5: Walk through the store</a></li><li><a href="#gtm">Step 6: GTM in a custom pixel</a></li><li><a href="#consent">Step 7: Consent and delayed events</a></li><li><a href="#troubleshooting">Step 8: Troubleshooting table</a></li><li><a href="#checklist">Testing checklist</a></li><li><a href="#tools">Free checker or full audit</a></li><li><a href="#faq">Common questions</a></li></ol><div class="ar-nav-x"><a href="#checklist" class="ar-nav-m">Full checklist</a><a href="/tracking-audit-tool">Free checker</a><a href="#top">Back to top</a></div></div></nav>
+<div class="guide-body">
+<section id="quick-answer">
+<h2>How do I test Shopify customer events and web pixels?</h2>
+<p><strong>In Shopify admin, open Settings &gt; Customer events and start a test for one pixel. In the storefront tab that opens, do one action and check that the Shopify event arrives and its callback succeeds. Then find the outgoing request in your browser&rsquo;s Network tab, and confirm the event in the GA4, Meta or Google Ads account. Each stage needs its own proof.</strong></p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/shopify-pixel-testing/shopify-pixel-event-flow-mobile.svg" width="640" height="1090" /><img src="/assets/images/shopify-pixel-testing/shopify-pixel-event-flow.svg" width="1200" height="470" alt="Shopify pixel event flow in five stages: storefront action, Shopify event bus, pixel sandbox, destination request and account verification." loading="lazy" decoding="async" /></picture><figcaption>Five stages, and a different place to look for each one. A test that stops at stage 3 says nothing about stages 4 and 5.</figcaption></figure>
+<div class="ar-table"><table><caption>What each stage proves</caption><thead><tr><th scope="col">Stage</th><th scope="col">Where you look</th><th scope="col">What it proves</th></tr></thead><tbody><tr><th scope="row">1. Storefront action</th><td data-l="Where you look">Your own notes</td><td data-l="What it proves">You did it once, at a known time</td></tr><tr><th scope="row">2. Shopify event</th><td data-l="Where you look">Pixel Helper</td><td data-l="What it proves">Shopify published the event and the pixel subscribed to it</td></tr><tr><th scope="row">3. Pixel callback</th><td data-l="Where you look">Pixel Helper, green or red dot</td><td data-l="What it proves">The pixel&rsquo;s code ran without an error, or it didn&rsquo;t</td></tr><tr><th scope="row">4. Destination request</th><td data-l="Where you look">Browser Network tab</td><td data-l="What it proves">An event left the browser for GA4, Meta or another platform</td></tr><tr><th scope="row">5. Account receipt</th><td data-l="Where you look">DebugView, Test events or tag diagnostics</td><td data-l="What it proves">The platform received it. This needs account access</td></tr></tbody></table></div>
+<p>The whole job is finding the first stage where the proof stops. Fix that stage, not the ones after it.</p>
+<h3>What this guide covers</h3>
+<ul>
+<li><strong>Covered:</strong> app pixels, custom pixels, Google Tag Manager inside a custom pixel, event mapping, consent and duplicates.</li>
+<li><strong>You need:</strong> access to the store&rsquo;s Customer events page, a browser with developer tools, and access to at least one destination account for the last stage.</li>
+<li><strong>Not covered:</strong> building the integration from scratch. For the general method across any website, use the <a href="/guides/website-tracking-audit-checklist">website tracking audit checklist</a>.</li>
+</ul>
+</section>
+
+<section id="customer-events">
+<h2>What are Shopify customer events?</h2>
+<p>A customer event is a message that Shopify publishes when a shopper does something, such as viewing a product. <a href="https://shopify.dev/docs/apps/build/marketing/pixels" target="_blank" rel="noopener">Shopify publishes these messages to an event bus</a>, and pixels subscribe to the ones they need. The Customer events page in your admin is where those pixels are listed. The Web Pixels API is the technology behind it.</p>
+<p>Shopify&rsquo;s event name isn&rsquo;t the name your ad platform sees. Shopify publishes <code>product_added_to_cart</code>. The pixel then translates it into <code>add_to_cart</code> for GA4 or <code>AddToCart</code> for Meta. If that translation is wrong, Shopify&rsquo;s side looks perfect and your reports are still wrong.</p>
+<h3>App pixels, custom pixels and theme scripts</h3>
+<div class="ar-table ar-wide"><table><caption>Three ways a tag can run on a Shopify store</caption><thead><tr><th scope="col">Pixel type</th><th scope="col">Who manages it</th><th scope="col">Execution environment</th><th scope="col">Testing method</th><th scope="col">Common limitations</th></tr></thead><tbody><tr><th scope="row">App pixel</th><td data-l="Who manages it">The app&rsquo;s developer. You install the app and connect your account in it</td><td data-l="Execution environment">Strict sandbox: a web worker with no access to the page</td><td data-l="Testing method">Pixel Helper, then Network tab, then the destination account</td><td data-l="Common limitations">You can&rsquo;t edit the code, permissions or privacy settings</td></tr><tr><th scope="row">Custom pixel</th><td data-l="Who manages it">You or your developer</td><td data-l="Execution environment">Lax sandbox: an iframe that can&rsquo;t reach the top page</td><td data-l="Testing method">Pixel Helper, sandbox console, Network tab, then the destination account</td><td data-l="Common limitations">Needs JavaScript. Shopify doesn&rsquo;t support the code</td></tr><tr><th scope="row">Script in the theme</th><td data-l="Who manages it">Whoever edited the theme or installed an older app</td><td data-l="Execution environment">The page itself</td><td data-l="Testing method">Data layer, Network tab and the platform&rsquo;s browser helper</td><td data-l="Common limitations">Not listed on the Customer events page, so it&rsquo;s easy to forget and a common source of duplicates</td></tr></tbody></table></div>
+<p>The sandbox type explains many confusing results. In the <a href="https://shopify.dev/docs/apps/build/marketing/pixels" target="_blank" rel="noopener">strict sandbox</a>, code that reads the page through <code>window.document</code> doesn&rsquo;t work. In the lax sandbox, code runs in an iframe, so asking for the page address returns the sandbox&rsquo;s address instead.</p>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>An app listed under Customer events proves very little.</strong> It doesn&rsquo;t show that server-side tracking is on, that it&rsquo;s set up correctly, or that Meta or Google received anything. Shopify says only <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/app-pixels" target="_blank" rel="noopener">certain app owners have access to server pixels</a>, and those are separate from the browser pixel you&rsquo;re testing.</p></div>
+<p>Moving old tags across? Shopify&rsquo;s developer documentation says <a href="https://shopify.dev/docs/apps/build/online-store/script-tag-deprecation" target="_blank" rel="noopener">script tags on the order status page stopped working on 26 August 2026</a>, and that storefront script tags stop running on 1 March 2027. Scripts that only collect analytics or conversion data should move to web pixels. If orders went missing from a platform around the first date, check whether its tag still depended on a script tag.</p>
+</section>
+
+<section id="before">
+<h2><span class="ar-step">Step 1<span class="ar-sr">: </span></span>Make an inventory and a test plan</h2>
+<p>Ten minutes here saves hours of guessing. Write down:</p>
+<ul>
+<li><strong>Permission.</strong> You own the store or are authorized to test it. A development store is the safest place for changes.</li>
+<li><strong>Destinations.</strong> The expected GA4 measurement ID, Meta pixel ID and Google Ads conversion IDs, taken from the accounts themselves.</li>
+<li><strong>Sources.</strong> Every app pixel, every custom pixel, and any tag in the theme or in a Tag Manager container on the main page.</li>
+<li><strong>Consent.</strong> Which regions show a cookie banner, and which tool shows it.</li>
+<li><strong>Mapping.</strong> Which Shopify event should become which event in each platform.</li>
+<li><strong>Test session.</strong> Browser, device, country and a fresh private window.</li>
+<li><strong>Safe actions.</strong> Which steps you may do, and where you&rsquo;ll stop.</li>
+</ul>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>Leave production pixels connected and privacy settings alone while you diagnose.</strong> Disconnecting a pixel <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/custom-pixels/manage" target="_blank" rel="noopener">stops its tracking</a>, so you&rsquo;d lose real data. Loosening a privacy setting changes what you&rsquo;re testing and may process data that a visitor refused.</p></div>
+<h3>With and without admin access</h3>
+<div class="ar-table"><table><caption>What you can observe</caption><thead><tr><th scope="col">Question</th><th scope="col">Public website only</th><th scope="col">With authorized access</th></tr></thead><tbody><tr><th scope="row">Which tags send requests?</th><td data-l="Public website only">Yes, for the pages and actions you test</td><td data-l="With authorized access">Yes</td></tr><tr><th scope="row">Which pixels are connected?</th><td data-l="Public website only">No</td><td data-l="With authorized access">Yes, on the Customer events page</td></tr><tr><th scope="row">Did a pixel&rsquo;s callback succeed?</th><td data-l="Public website only">No</td><td data-l="With authorized access">Yes, in the Pixel Helper</td></tr><tr><th scope="row">Which consent rule does a custom pixel use?</th><td data-l="Public website only">No. You can only see how it behaves</td><td data-l="With authorized access">Yes, in the pixel&rsquo;s privacy settings</td></tr><tr><th scope="row">Did GA4 or Meta receive the event?</th><td data-l="Public website only">No</td><td data-l="With authorized access">Yes, in that account</td></tr><tr><th scope="row">Do server events arrive?</th><td data-l="Public website only">No</td><td data-l="With authorized access">Yes, in the destination account or server logs</td></tr></tbody></table></div>
+</section>
+
+<section id="app-pixels">
+<h2><span class="ar-step">Step 2<span class="ar-sr">: </span></span>Test Shopify app pixels</h2>
+<p>An app pixel belongs to an installed app or sales channel, such as the ones from Google or Meta. To see it you need the <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/app-pixels" target="_blank" rel="noopener">&ldquo;Manage and install apps and channels&rdquo; permission</a>. Test one app pixel at a time, because the Pixel Helper allows only one.</p>
+<ol>
+<li>In Shopify admin, open <strong>Settings &gt; Customer events</strong>.</li>
+<li>Find the app and note its name and connection state.</li>
+<li>Click the <strong>More options</strong> button next to the pixel, then <strong>Test</strong>. Your store opens with the Pixel Helper on it.</li>
+<li>If it says <strong>Pixel is awaiting consent</strong>, use the store&rsquo;s cookie banner first. That way you test the banner too. The helper&rsquo;s own &ldquo;Give consent to continue test&rdquo; button gets you moving, but it doesn&rsquo;t prove that your banner works.</li>
+<li>Do one action, such as opening a product.</li>
+<li>Read the dot next to the event. Green means the pixel subscribed and its callback succeeded. Red means an error, and clicking the event shows the message.</li>
+<li>Save what you saw, without personal data, before you open the next page.</li>
+<li>Find the matching request in the Network tab, then check the destination account.</li>
+</ol>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/shopify-pixel-testing/shopify-pixel-helper-testing-mobile.webp" width="750" height="940" /><img src="/assets/images/shopify-pixel-testing/shopify-pixel-helper-testing.webp" width="1200" height="470" alt="Illustration of a pixel test: one successful callback, one callback error, a pixel awaiting consent, and a separate panel for browser request evidence." loading="lazy" decoding="async" /></picture><figcaption>Illustration with synthetic data, not Shopify&rsquo;s real interface. The callback result and the browser request are two separate pieces of evidence.</figcaption></figure>
+<h3>What you can and can&rsquo;t fix yourself</h3>
+<p>You can usually reconnect the app, choose the right account in its settings and correct your store&rsquo;s consent setup. You can&rsquo;t change the pixel&rsquo;s code, and <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/app-pixels" target="_blank" rel="noopener">its permissions and privacy settings are set by the app partner</a>. App pixels can&rsquo;t be disconnected from the Customer events page either.</p>
+<p>So if the callback fails and the app&rsquo;s own settings look right, send the app&rsquo;s developer the event name, the time, the callback message and your browser. That&rsquo;s a much faster ticket than &ldquo;tracking is broken&rdquo;.</p>
+<div class="ar-call key"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>Key check</p><p><strong>Check the data access setting.</strong> Marketing app pixels can be set to &ldquo;Always on&rdquo; or &ldquo;Optimized&rdquo;. <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/app-pixels" target="_blank" rel="noopener">Optimized is the default.</a> On Optimized, Shopify can pause sharing. Before you blame the app for a quiet period, open the pixel&rsquo;s <strong>View details</strong> and read its activity log.</p></div>
+</section>
+
+<section id="custom-pixels">
+<h2><span class="ar-step">Step 3<span class="ar-sr">: </span></span>Test Shopify custom pixels</h2>
+<ol>
+<li>Open <strong>Settings &gt; Customer events</strong> and check that the pixel&rsquo;s status is <strong>Connected</strong>. Saving the code isn&rsquo;t enough: a saved pixel can still be disconnected.</li>
+<li>Click the pixel, then <strong>Test</strong>.</li>
+<li>Look for an error as soon as the helper loads. That&rsquo;s a top-level error, raised before any event.</li>
+<li>Do one action and expand the event to see its data.</li>
+<li>Record the result, then move to the next page.</li>
+<li>To change the code, close the test tab, edit, save and start a new test. <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/custom-pixels/testing" target="_blank" rel="noopener">You can&rsquo;t edit the pixel while the helper runs</a>.</li>
+</ol>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>The event log clears when you open a new page.</strong> Record <code>product_added_to_cart</code> before you go to the cart. If you add a product and the theme jumps straight to the cart page, the event may already be gone from the log. That isn&rsquo;t a failed event.</p></div>
+<h3>Read the error at the right level</h3>
+<div class="ar-table"><table><caption>Four different failures</caption><thead><tr><th scope="col">What you see</th><th scope="col">What it means</th><th scope="col">Where to look next</th></tr></thead><tbody><tr><th scope="row">An error when the helper loads</th><td data-l="What it means">Top-level code failed, for example a script that didn&rsquo;t start. The pixel may still partly work</td><td data-l="Where to look next">The first lines of the pixel, before any <code>analytics.subscribe()</code></td></tr><tr><th scope="row">The event never appears</th><td data-l="What it means">The pixel isn&rsquo;t subscribed to it, the name is misspelled, or the action didn&rsquo;t trigger it</td><td data-l="Where to look next">The event name in the code, compared with <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events" target="_blank" rel="noopener">Shopify&rsquo;s list</a></td></tr><tr><th scope="row">Red dot</th><td data-l="What it means">The subscription worked and the code inside the callback failed</td><td data-l="Where to look next">The callback message, then the line that reads the missing field</td></tr><tr><th scope="row">Green dot, no request</th><td data-l="What it means">The callback finished, but nothing was sent. Consent, a trigger or the vendor&rsquo;s script may have held it back</td><td data-l="Where to look next">Network tab and the sandbox console</td></tr></tbody></table></div>
+<p>A green dot means your code ran to the end. It doesn&rsquo;t mean that GA4, Meta or Google Ads received anything.</p>
+<h3>A read-only diagnostic for a development store</h3>
+<p>Shopify&rsquo;s own testing page suggests logging events to the console. This smaller version logs five fields about the product and nothing about the shopper. It sends nothing anywhere.</p>
+<pre tabindex="0" aria-label="Development store diagnostic code"><code>// DEVELOPMENT STORE ONLY. Synthetic products, no customer data.
+analytics.subscribe('product_added_to_cart', (event) =&gt; {
+  const line = event.data?.cartLine;
+  console.log('[pixel test]', {
+    event: event.name,
+    variantId: line?.merchandise?.id,
+    quantity: line?.quantity,
+    unitPrice: line?.merchandise?.price?.amount,
+    currency: line?.merchandise?.price?.currencyCode
+  });
+});</code></pre>
+<p>With the synthetic mug used later in this guide, you&rsquo;d expect a quantity of 1, a unit price of 18 and USD. Keep the pixel&rsquo;s privacy settings as they&rsquo;d be on the live store, and delete it when you&rsquo;re done. Don&rsquo;t log the whole event: checkout events can contain names, emails and addresses.</p>
+<h3>When the Pixel Helper won&rsquo;t work</h3>
+<p>Shopify says the helper <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/custom-pixels/testing" target="_blank" rel="noopener">isn&rsquo;t compatible with headless stores or stores in private mode</a>. Don&rsquo;t open an unpublished store to the public just to debug a pixel. Test the same code on a separate development store that has no real customers or data, and mark the original store as unverified until you can repeat the test there.</p>
+</section>
+
+<section id="event-mapping">
+<h2><span class="ar-step">Step 4<span class="ar-sr">: </span></span>Check the event mapping</h2>
+<p>The table shows how these events are usually translated. <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events" target="_blank" rel="noopener">Shopify defines the first column</a>. The other two are choices made by whoever built the pixel, so they aren&rsquo;t automatic, and your store may be different on purpose.</p>
+<div class="ar-table ar-wide"><table><caption>Shopify standard events and their usual equivalents</caption><thead><tr><th scope="col">Shopify source event</th><th scope="col">User action</th><th scope="col">Typical GA4 mapping</th><th scope="col">Typical Meta mapping</th><th scope="col">What to verify</th></tr></thead><tbody><tr><th scope="row"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/page_viewed" target="_blank" rel="noopener"><code>page_<wbr>viewed</code></a></th><td data-l="User action">Opens any page</td><td data-l="Typical GA4 mapping"><code>page_view</code></td><td data-l="Typical Meta mapping"><code>PageView</code></td><td data-l="What to verify">One per page. The address is the store&rsquo;s, not the sandbox&rsquo;s</td></tr><tr><th scope="row"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/collection_viewed" target="_blank" rel="noopener"><code>collection_<wbr>viewed</code></a></th><td data-l="User action">Opens a collection</td><td data-l="Typical GA4 mapping"><code>view_item_list</code></td><td data-l="Typical Meta mapping">Not applicable</td><td data-l="What to verify">The items belong to that collection</td></tr><tr><th scope="row"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/product_viewed" target="_blank" rel="noopener"><code>product_<wbr>viewed</code></a></th><td data-l="User action">Opens a product page</td><td data-l="Typical GA4 mapping"><code>view_item</code></td><td data-l="Typical Meta mapping"><code>ViewContent</code></td><td data-l="What to verify">Variant or product ID, price and currency</td></tr><tr><th scope="row"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/product_added_to_cart" target="_blank" rel="noopener"><code>product_<wbr>added_<wbr>to_<wbr>cart</code></a></th><td data-l="User action">Adds a product</td><td data-l="Typical GA4 mapping"><code>add_to_cart</code></td><td data-l="Typical Meta mapping"><code>AddToCart</code></td><td data-l="What to verify">Same ID as the product view, quantity, value</td></tr><tr><th scope="row"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/product_removed_from_cart" target="_blank" rel="noopener"><code>product_<wbr>removed_<wbr>from_<wbr>cart</code></a></th><td data-l="User action">Removes a product</td><td data-l="Typical GA4 mapping"><code>remove_from_cart</code></td><td data-l="Typical Meta mapping">Not applicable</td><td data-l="What to verify">The removed item and quantity</td></tr><tr><th scope="row"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/cart_viewed" target="_blank" rel="noopener"><code>cart_<wbr>viewed</code></a></th><td data-l="User action">Opens the cart page</td><td data-l="Typical GA4 mapping"><code>view_cart</code></td><td data-l="Typical Meta mapping">Not applicable</td><td data-l="What to verify">All lines. An opening cart drawer doesn&rsquo;t prove this event. Test the cart page on its own</td></tr><tr><th scope="row"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/search_submitted" target="_blank" rel="noopener"><code>search_<wbr>submitted</code></a></th><td data-l="User action">Searches the store</td><td data-l="Typical GA4 mapping"><code>search</code></td><td data-l="Typical Meta mapping"><code>Search</code></td><td data-l="What to verify">The search term, with no personal data typed into it</td></tr><tr><th scope="row"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_started" target="_blank" rel="noopener"><code>checkout_<wbr>started</code></a></th><td data-l="User action">Enters checkout</td><td data-l="Typical GA4 mapping"><code>begin_checkout</code></td><td data-l="Typical Meta mapping"><code>InitiateCheckout</code></td><td data-l="What to verify">Items, value and currency. It can fire again on re-entry</td></tr><tr><th scope="row"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_shipping_info_submitted" target="_blank" rel="noopener"><code>checkout_<wbr>shipping_<wbr>info_<wbr>submitted</code></a></th><td data-l="User action">Chooses a shipping rate</td><td data-l="Typical GA4 mapping"><code>add_shipping_info</code></td><td data-l="Typical Meta mapping">Not applicable</td><td data-l="What to verify">The checkout supports it. Shopify limits it to Checkout Extensibility</td></tr><tr><th scope="row"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/payment_info_submitted" target="_blank" rel="noopener"><code>payment_<wbr>info_<wbr>submitted</code></a></th><td data-l="User action">Submits payment details</td><td data-l="Typical GA4 mapping"><code>add_payment_info</code></td><td data-l="Typical Meta mapping"><code>AddPaymentInfo</code></td><td data-l="What to verify">The event only, never card details</td></tr><tr><th scope="row"><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_completed" target="_blank" rel="noopener"><code>checkout_<wbr>completed</code></a></th><td data-l="User action">Completes a purchase</td><td data-l="Typical GA4 mapping"><code>purchase</code></td><td data-l="Typical Meta mapping"><code>Purchase</code></td><td data-l="What to verify">One per order, with order ID, value and currency</td></tr></tbody></table></div>
+<p>&ldquo;Not applicable&rdquo; means <a href="https://developers.facebook.com/documentation/meta-pixel/reference" target="_blank" rel="noopener">Meta&rsquo;s reference</a> lists no standard event for that action. A custom event is possible, but its absence isn&rsquo;t a fault.</p>
+<p>One pairing deserves care. Shopify&rsquo;s <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/custom-pixels/gtm-tutorial" target="_blank" rel="noopener">Tag Manager tutorial</a> maps <code>checkout_address_info_submitted</code> to <code>add_shipping_info</code>, while many setups use the shipping event above. Pick one. If both are mapped, one checkout sends the GA4 event twice.</p>
+<h3>Theme events aren&rsquo;t pixel events</h3>
+<p>Some themes also announce cart changes on the page itself, with names like <code>shopify:cart:<wbr>lines-update</code>. Those are <a href="https://shopify.dev/docs/apps/build/online-store/standard-events-and-actions" target="_blank" rel="noopener">storefront events meant for reacting on the page</a>, such as refreshing a cart drawer. This one <a href="https://shopify.dev/docs/api/storefront-events-and-actions/events/cart-lines-update" target="_blank" rel="noopener">fires before the cart changes, even if the change then fails</a>. It&rsquo;s separate from <code>product_added_<wbr>to_cart</code> in Customer events, so seeing both after one click doesn&rsquo;t prove double tracking. Count the requests to each destination ID instead.</p>
+<p>Shopify says these events fire whether or not the visitor has consented. One that appears after a rejection isn&rsquo;t a consent failure by itself. Check whether an analytics or advertising request left the browser. For the same reason, don&rsquo;t send tracking from theme or page events to get around consent. Shopify points to web pixels for analytics, because they respect the visitor&rsquo;s choice.</p>
+<h3>Which details matter on each platform</h3>
+<div class="ar-table"><table><caption>Parameters to check, by platform</caption><thead><tr><th scope="col">Detail</th><th scope="col">Shopify field</th><th scope="col">GA4</th><th scope="col">Meta</th></tr></thead><tbody><tr><th scope="row">Product or variant</th><td data-l="Shopify field"><code>productVariant.id</code>, or <code>cartLine.merchandise.id</code> for the cart</td><td data-l="GA4">Each item needs <code>item_id</code> or <code>item_name</code></td><td data-l="Meta"><code>content_ids</code> or <code>contents</code>. Catalog ads need them</td></tr><tr><th scope="row">Quantity</th><td data-l="Shopify field"><code>cartLine.quantity</code></td><td data-l="GA4"><code>quantity</code>, counted as 1 if missing</td><td data-l="Meta"><code>quantity</code> inside <code>contents</code></td></tr><tr><th scope="row">Value</th><td data-l="Shopify field"><code>price.amount</code> is per unit. <code>cost.totalAmount.amount</code> is the line total</td><td data-l="GA4">Needed for revenue reports</td><td data-l="Meta">Required on <code>Purchase</code>, optional earlier</td></tr><tr><th scope="row">Currency</th><td data-l="Shopify field"><code>currencyCode</code></td><td data-l="GA4">Required whenever <code>value</code> is sent</td><td data-l="Meta">Required on <code>Purchase</code></td></tr><tr><th scope="row">Order ID</th><td data-l="Shopify field"><code>checkout.order.id</code>, filled only on <code>checkout_completed</code></td><td data-l="GA4"><code>transaction_id</code>, required on <code>purchase</code></td><td data-l="Meta">Not required. An event ID is what matters for deduplication</td></tr></tbody></table></div>
+<p>Sources: <a href="https://developers.google.com/analytics/devguides/collection/ga4/reference/events" target="_blank" rel="noopener">Google&rsquo;s event reference</a>, <a href="https://developers.facebook.com/documentation/meta-pixel/reference" target="_blank" rel="noopener">Meta&rsquo;s pixel reference</a> and <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/product_added_to_cart" target="_blank" rel="noopener"><code>product_<wbr>added_<wbr>to_<wbr>cart</code></a> at Shopify.</p>
+<ul>
+<li><strong>A missing optional field isn&rsquo;t a defect.</strong> Meta&rsquo;s <code>AddToCart</code> without a value is a possible improvement. A <code>Purchase</code> without a currency is an error.</li>
+<li><strong>Use one ID format everywhere.</strong> If your product feed lists variant IDs and the pixel sends the parent product ID, the platform can&rsquo;t match them. Neither is wrong alone. They have to agree.</li>
+<li><strong>Know what your value includes.</strong> Shopify&rsquo;s checkout <code>totalPrice</code> includes duties, taxes and discounts. Google describes <code>value</code> as price times quantity, without shipping and tax. Choose one rule and write it down.</li>
+<li><strong>Watch quantities.</strong> Two mugs at 18.00 USD are worth 36.00, not 18.00. Testing only one unit hides this mistake.</li>
+</ul>
+</section>
+
+<section id="walkthrough">
+<h2><span class="ar-step">Step 5<span class="ar-sr">: </span></span>Walk through the store, one action at a time</h2>
+<div class="ar-call ex"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4"/></svg>Example</p><p><strong>Example Mug Store</strong> is made up. It sells one &ldquo;Example mug&rdquo;, green variant, ID <code>1000000001</code>, for 18.00 USD. It has one custom pixel that sends events to GA4 <code>G-EXAMPLE1</code> and Meta pixel <code>1234567890</code>.</p></div>
+<p>Keep two windows side by side: the storefront tab with the Pixel Helper, and its developer tools on the Network tab with <strong>Preserve log</strong> switched on. The helper forgets events on navigation, and the preserved network log doesn&rsquo;t.</p>
+<div class="ar-table ar-wide"><table><caption><span class="ar-ex">Example</span> The test, step by step</caption><thead><tr><th scope="col">User action</th><th scope="col">Shopify event and fields</th><th scope="col">Browser request to look for</th><th scope="col">Destination check, if authorized</th><th scope="col">If evidence is missing</th></tr></thead><tbody><tr><th scope="row">1. Open the homepage</th><td data-l="Shopify event and fields"><code>page_viewed</code>, page address</td><td data-l="Browser request to look for">GA4: <code>/g/collect</code> with <code>en=page_view</code>. Meta: <code>facebook.com/tr</code> with <code>ev=PageView</code></td><td data-l="Destination check, if authorized">DebugView and Test events</td><td data-l="If evidence is missing">Check connection and consent first. Every later step depends on them</td></tr><tr><th scope="row">2. Open the mug</th><td data-l="Shopify event and fields"><code>product_viewed</code>, variant <code>1000000001</code>, 18.00 USD</td><td data-l="Browser request to look for"><code>view_item</code> and <code>ViewContent</code></td><td data-l="Destination check, if authorized">Item ID and price</td><td data-l="If evidence is missing">Event but no request: check the callback and mapping</td></tr><tr><th scope="row">3. Add one mug</th><td data-l="Shopify event and fields"><code>product_added_to_cart</code>, quantity 1</td><td data-l="Browser request to look for"><code>add_to_cart</code> and <code>AddToCart</code></td><td data-l="Destination check, if authorized">Value 18.00, currency USD</td><td data-l="If evidence is missing">Record it before the cart opens. Then repeat once with quantity 2</td></tr><tr><th scope="row">4. Open the cart page</th><td data-l="Shopify event and fields"><code>cart_viewed</code>, one line</td><td data-l="Browser request to look for"><code>view_cart</code>. No standard Meta event</td><td data-l="Destination check, if authorized">Same item as step 3</td><td data-l="If evidence is missing">If only a drawer opened, visit the cart page itself</td></tr><tr><th scope="row">5. Enter checkout, if allowed</th><td data-l="Shopify event and fields"><code>checkout_started</code>, total and items</td><td data-l="Browser request to look for"><code>begin_checkout</code> and <code>InitiateCheckout</code></td><td data-l="Destination check, if authorized">Items and value</td><td data-l="If evidence is missing">Checkout may be on another address. Keep the same tab open</td></tr><tr><th scope="row">6. Purchase</th><td data-l="Shopify event and fields"><code>checkout_completed</code></td><td data-l="Browser request to look for"><code>purchase</code> and <code>Purchase</code></td><td data-l="Destination check, if authorized">One order ID, once</td><td data-l="If evidence is missing">Not tested here. See below</td></tr></tbody></table></div>
+<p>The short names such as <code>en</code> and <code>ev</code> come from watching live requests. Neither company documents them as a fixed reference. If the store uses a tagging server, the GA4 request may go to an address on the store&rsquo;s own domain instead.</p>
+<h3>Write down a status for every step</h3>
+<div class="ar-table"><table><caption>Six statuses, and when to use them</caption><thead><tr><th scope="col">Status</th><th scope="col">Use it when</th></tr></thead><tbody><tr><th scope="row"><span class="ar-b obs">Observed</span></th><td data-l="Use it when">You did the action and saw the evidence at that stage</td></tr><tr><th scope="row"><span class="ar-b imp">Not observed</span></th><td data-l="Use it when">You did the action under known conditions and the evidence didn&rsquo;t appear</td></tr><tr><th scope="row"><span class="ar-b unv">Not tested</span></th><td data-l="Use it when">You didn&rsquo;t do the action</td></tr><tr><th scope="row"><span class="ar-b imp">Blocked</span></th><td data-l="Use it when">Consent, an ad blocker or the store stopped the test</td></tr><tr><th scope="row"><span class="ar-b unv">Unverified</span></th><td data-l="Use it when">Evidence exists for an earlier stage, but you couldn&rsquo;t check this one</td></tr><tr><th scope="row"><span class="ar-b crit">Duplicate candidate</span></th><td data-l="Use it when">One action sent the same event to the same destination ID more than once</td></tr></tbody></table></div>
+<p>Four observed steps and one untested step isn&rsquo;t a pass. The result is &ldquo;observed up to the cart, purchase not tested&rdquo;.</p>
+<h3>Your worksheet</h3>
+<p>The first row shows how to fill it in. Copy the table into a spreadsheet and add a row for each destination.</p>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" data-copy="ar-sheet">Copy worksheet</button><span role="status"></span></div>
+<div id="ar-sheet">
+<div class="ar-table ar-wide sheet"><table><caption>Shopify pixel testing worksheet</caption><thead><tr><th scope="col">Expected</th><th scope="col">Shopify callback</th><th scope="col">Browser request</th><th scope="col">Destination observation</th><th scope="col">Consent state</th><th scope="col">Status</th><th scope="col">Next action</th></tr></thead><tbody><tr><th scope="row">Example: product view, one <code>view_item</code></th><td data-l="Shopify callback">Success</td><td data-l="Browser request">1 request, <code>G-EXAMPLE1</code></td><td data-l="Destination observation">No access</td><td data-l="Consent state">Accepted</td><td data-l="Status">Unverified</td><td data-l="Next action">Ask the owner to check DebugView</td></tr><tr><th scope="row">Homepage: <code>page_view</code></th><td data-l="Shopify callback">&ndash;</td><td data-l="Browser request">&ndash;</td><td data-l="Destination observation">&ndash;</td><td data-l="Consent state">&ndash;</td><td data-l="Status">Not tested</td><td data-l="Next action">Start here</td></tr><tr><th scope="row">Product: <code>view_item</code></th><td data-l="Shopify callback">&ndash;</td><td data-l="Browser request">&ndash;</td><td data-l="Destination observation">&ndash;</td><td data-l="Consent state">&ndash;</td><td data-l="Status">Not tested</td><td data-l="Next action">&ndash;</td></tr><tr><th scope="row">Add to cart: <code>add_to_cart</code></th><td data-l="Shopify callback">&ndash;</td><td data-l="Browser request">&ndash;</td><td data-l="Destination observation">&ndash;</td><td data-l="Consent state">&ndash;</td><td data-l="Status">Not tested</td><td data-l="Next action">Record before opening the cart</td></tr><tr><th scope="row">Cart: <code>view_cart</code></th><td data-l="Shopify callback">&ndash;</td><td data-l="Browser request">&ndash;</td><td data-l="Destination observation">&ndash;</td><td data-l="Consent state">&ndash;</td><td data-l="Status">Not tested</td><td data-l="Next action">&ndash;</td></tr><tr><th scope="row">Checkout: <code>begin_checkout</code></th><td data-l="Shopify callback">&ndash;</td><td data-l="Browser request">&ndash;</td><td data-l="Destination observation">&ndash;</td><td data-l="Consent state">&ndash;</td><td data-l="Status">Not tested</td><td data-l="Next action">Only if allowed</td></tr><tr><th scope="row">Purchase: <code>purchase</code></th><td data-l="Shopify callback">&ndash;</td><td data-l="Browser request">&ndash;</td><td data-l="Destination observation">&ndash;</td><td data-l="Consent state">&ndash;</td><td data-l="Status">Not tested</td><td data-l="Next action">Authorized test order only</td></tr></tbody></table></div>
+</div>
+<h3>Purchase stays &ldquo;not tested&rdquo; until you can test it safely</h3>
+<p>Never place an order on a store you don&rsquo;t control. On your own store, use a development store or a payment test mode, and note these points from <a href="https://help.shopify.com/en/manual/checkout-settings/test-orders/payments-test-mode" target="_blank" rel="noopener">Shopify&rsquo;s test mode guide</a>:</p>
+<ul>
+<li>Store-wide test mode blocks real credit card orders. Don&rsquo;t switch it on in a live store.</li>
+<li>With Shopify Payments, you can test a single checkout session instead, so real orders continue.</li>
+<li>Test orders don&rsquo;t appear in payouts or sales reports, but they may count toward your conversion rate.</li>
+</ul>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p>A test order can still reach your ad accounts. If the pixels point to live GA4, Meta or Google Ads accounts, a test purchase looks like a real one there. Use separate test destinations where you can.</p></div>
+<p><strong>An order, a payment and ad revenue are three different things.</strong> <code>checkout_completed</code> says that checkout finished. With cash on delivery, the money comes later or not at all. And whether an ad gets credit is decided by each platform&rsquo;s own attribution rules. A perfect purchase event doesn&rsquo;t make those three numbers equal.</p>
+</section>
+
+<section id="gtm">
+<h2><span class="ar-step">Step 6<span class="ar-sr">: </span></span>Test Google Tag Manager inside a custom pixel</h2>
+<p>Many stores load Tag Manager through a custom pixel. The path then has one more link: Shopify publishes the event, the pixel&rsquo;s callback receives it, and the callback pushes it to a <code>dataLayer</code> that lives inside the sandbox. Tag Manager listens to that one.</p>
+<div class="ar-table"><table><caption>Two data layers that look the same and aren&rsquo;t</caption><thead><tr><th scope="col">Question</th><th scope="col">On the main page</th><th scope="col">Inside the custom pixel</th></tr></thead><tbody><tr><th scope="row">Who fills it?</th><td data-l="On the main page">The theme or an app</td><td data-l="Inside the custom pixel">Your pixel&rsquo;s callback</td></tr><tr><th scope="row">What does typing <code>dataLayer</code> in the console show?</th><td data-l="On the main page">The page&rsquo;s list</td><td data-l="Inside the custom pixel">Nothing from the sandbox, until you select its iframe in the console&rsquo;s context menu</td></tr><tr><th scope="row">Do click and element triggers work?</th><td data-l="On the main page">Yes</td><td data-l="Inside the custom pixel">No, because the sandbox can&rsquo;t see the page</td></tr><tr><th scope="row">Does it remember earlier values?</th><td data-l="On the main page">Until the next page</td><td data-l="Inside the custom pixel">Don&rsquo;t rely on it. <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/custom-pixels/gtm-tutorial" target="_blank" rel="noopener">Shopify says it isn&rsquo;t stateful in the sandbox</a></td></tr></tbody></table></div>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>Tag Assistant can&rsquo;t judge this setup.</strong> Its Troubleshoot tag feature <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/custom-pixels/gtm-tutorial" target="_blank" rel="noopener">doesn&rsquo;t detect Google tags inside a custom pixel</a>. &ldquo;No tag found&rdquo; there isn&rsquo;t evidence that the tag is missing.</p></div>
+<h3>One focused example</h3>
+<p>A shopper adds a mug, but GA4 shows no <code>add_to_cart</code>. Follow the event:</p>
+<ol>
+<li><strong>Pixel Helper:</strong> <code>product_added_to_cart</code> has a green dot. Shopify and the callback are fine.</li>
+<li><strong>Sandbox console:</strong> select the pixel&rsquo;s iframe and look at its <code>dataLayer</code>. The push says <code>event: 'product_added_to_cart'</code>.</li>
+<li><strong>Tag Manager:</strong> the trigger listens for <code>add_to_cart</code>. The names don&rsquo;t match, so no tag fires.</li>
+<li><strong>Fix:</strong> make the trigger&rsquo;s event name equal to the pushed name, letter for letter. Publish the container.</li>
+<li><strong>Network tab:</strong> repeat the action and look for one GA4 request with <code>en=add_to_cart</code>.</li>
+<li><strong>DebugView:</strong> confirm it arrived.</li>
+</ol>
+<h3>Getting events into DebugView</h3>
+<p><a href="https://support.google.com/analytics/answer/7201382" target="_blank" rel="noopener">DebugView shows only events sent in debug mode</a>. Usually Tag Assistant switches that on, which doesn&rsquo;t help here. On a development store you can set <code>debug_mode</code> to <code>true</code> on the Google tag instead. Remove the parameter afterwards: Google notes that setting it to <code>false</code> doesn&rsquo;t switch it off. Events also stay out of DebugView while Analytics consent is denied.</p>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>Don&rsquo;t paste a sample pixel unchanged.</strong> Shopify&rsquo;s tutorial code sets every Google consent signal to granted, and says itself that this may not suit your region. Remove any line that grants consent for everyone, and any field that carries an email, phone number, address or customer ID you don&rsquo;t need.</p></div>
+<p>If the container itself is the problem, see how I approach <a href="/google-tag-manager-consultant">Tag Manager and data layer work</a>.</p>
+</section>
+
+<section id="consent">
+<h2><span class="ar-step">Step 7<span class="ar-sr">: </span></span>Test consent, privacy and delayed events</h2>
+<p>In regions where consent is required, Shopify <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/overview" target="_blank" rel="noopener">runs a pixel only after the visitor grants the permissions in its settings</a>. A new custom pixel asks for Marketing and Analytics by default. So &ldquo;Pixel is awaiting consent&rdquo; usually means the privacy setup is working, not that the pixel is broken.</p>
+<h3>Three runs, each in a fresh private window</h3>
+<div class="ar-table"><table><caption>Consent test runs</caption><thead><tr><th scope="col">Run</th><th scope="col">What to do</th><th scope="col">What to look for</th></tr></thead><tbody><tr><th scope="row">Accept first</th><td data-l="What to do">Accept the banner, then do one action</td><td data-l="What to look for">The pixel runs and sends one event</td></tr><tr><th scope="row">Reject</th><td data-l="What to do">Reject, then do the same action</td><td data-l="What to look for">Pixels that need consent stay silent. Google tags may still send cookieless measurements in an advanced setup</td></tr><tr><th scope="row">Accept later</th><td data-l="What to do">Do one action, wait, then accept</td><td data-l="What to look for">The earlier event may be sent now. That&rsquo;s a replay, explained below</td></tr></tbody></table></div>
+<p>If the banner comes from another company, accepting it has to reach Shopify too. <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/custom-pixels/testing" target="_blank" rel="noopener">Third-party consent tools must sync through Shopify&rsquo;s Customer Privacy API</a>, or the pixel may never fire. The sign to look for: the banner says accepted and the Pixel Helper still says awaiting consent.</p>
+<h3>Replay or duplicate?</h3>
+<p>Shopify&rsquo;s developer documentation describes the replay for app pixels: where consent is required, <a href="https://shopify.dev/docs/apps/build/marketing/pixels" target="_blank" rel="noopener">callbacks run only after consent, and earlier events are then replayed</a>. Several events can arrive at once, well after the actions. To tell a replay from a fault, keep three times apart:</p>
+<div class="ar-table"><table><caption><span class="ar-ex">Example</span> Four tests, four explanations</caption><thead><tr><th scope="col">Action</th><th scope="col">Consent accepted</th><th scope="col">Requests seen</th><th scope="col">Most likely</th></tr></thead><tbody><tr><th scope="row">One product view, 10:02:05</th><td data-l="Consent accepted">10:02:31</td><td data-l="Requests seen">One, 10:02:32</td><td data-l="Most likely">Replay after consent. Expected</td></tr><tr><th scope="row">Two adds to cart, 10:04:10 and 10:04:18</th><td data-l="Consent accepted">Earlier</td><td data-l="Requests seen">Two, one after each</td><td data-l="Most likely">Two real actions</td></tr><tr><th scope="row">One add to cart, 10:06:00</th><td data-l="Consent accepted">Earlier</td><td data-l="Requests seen">Two, 10:06:01, same event and same pixel ID</td><td data-l="Most likely">Duplicate candidate</td></tr><tr><th scope="row">One add to cart, time not noted</th><td data-l="Consent accepted">Unknown</td><td data-l="Requests seen">Two</td><td data-l="Most likely">Unknown. Repeat the test and note the times</td></tr></tbody></table></div>
+<p>If you didn&rsquo;t record a time, leave it as unknown. Don&rsquo;t fill it in from memory.</p>
+<h3>Google Consent Mode</h3>
+<p><a href="https://developers.google.com/tag-platform/security/concepts/consent-mode" target="_blank" rel="noopener">Google describes two setups</a>. In basic mode, Google tags don&rsquo;t load until the visitor chooses, and send nothing after a rejection. In advanced mode, tags load with consent denied and send measurements without cookies. Version 2 has four signals: <code>ad_storage</code>, <code>analytics_storage</code>, <code>ad_user_data</code> and <code>ad_personalization</code>.</p>
+<p>So a Google request before consent isn&rsquo;t automatically a violation. Find out which mode the store intends, then check what the request carried.</p>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p>A browser test shows behavior, not legal compliance. Never bypass a banner or change a pixel to &ldquo;Not required&rdquo; to make a test pass, and keep personal data out of your screenshots. Legal questions belong with a privacy professional.</p></div>
+</section>
+
+<section id="troubleshooting">
+<h2><span class="ar-step">Step 8<span class="ar-sr">: </span></span>Find the failing stage and fix it</h2>
+<p>Start with the first missing stage. Then use the table for the exact symptom.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/shopify-pixel-testing/shopify-pixel-debugging-flow-mobile.svg" width="640" height="1180" /><img src="/assets/images/shopify-pixel-testing/shopify-pixel-debugging-flow.svg" width="1200" height="560" alt="Shopify pixel debugging flow: check the source event, then the callback, then the outgoing request, then destination receipt, and fix the first one that is missing." loading="lazy" decoding="async" /></picture><figcaption>Ask the four questions in order and stop at the first &ldquo;no&rdquo;. The fixes further down won&rsquo;t help until that one is solved.</figcaption></figure>
+<div class="ar-table ar-wide"><table><caption>Shopify pixel troubleshooting table</caption><thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">Evidence to collect</th><th scope="col">Targeted fix</th><th scope="col">Retest</th></tr></thead><tbody><tr><th scope="row">1. Pixel is disconnected</th><td data-l="Likely cause">Saved but never connected, or someone disconnected it</td><td data-l="Evidence to collect">Status on the Customer events page</td><td data-l="Targeted fix">Connect it, after checking that nothing else sends the same events</td><td data-l="Retest">Repeat <code>page_viewed</code></td></tr><tr><th scope="row">2. Pixel is awaiting consent</th><td data-l="Likely cause">No choice made yet, or the banner doesn&rsquo;t tell Shopify</td><td data-l="Evidence to collect">Banner state next to the helper&rsquo;s message</td><td data-l="Targeted fix">Accept the banner. If nothing changes, fix the consent tool&rsquo;s sync</td><td data-l="Retest">Accept first, in a fresh window</td></tr><tr><th scope="row">3. Shopify event not observed</th><td data-l="Likely cause">No subscription, a misspelled name, or an action that doesn&rsquo;t trigger it</td><td data-l="Evidence to collect">Code, event list, exact page and action</td><td data-l="Targeted fix">Subscribe to the right event</td><td data-l="Retest">The same action, once</td></tr><tr><th scope="row">4. Callback fails</th><td data-l="Likely cause">The code reads a field that&rsquo;s empty for this product or page</td><td data-l="Evidence to collect">The message behind the red dot</td><td data-l="Targeted fix">Handle the empty field. For an app pixel, contact its developer</td><td data-l="Retest">The same product, then a simple one</td></tr><tr><th scope="row">5. Callback succeeds, no request</th><td data-l="Likely cause">Consent, an ad blocker, a script that didn&rsquo;t load, or no matching trigger</td><td data-l="Evidence to collect">Network tab and sandbox console, in a clean browser profile</td><td data-l="Targeted fix">Fix whichever one held it back</td><td data-l="Retest">Look for one request</td></tr><tr><th scope="row">6. Tag Assistant sees no tag</th><td data-l="Likely cause">The tag runs in a custom pixel, where that feature can&rsquo;t look</td><td data-l="Evidence to collect">Pixel Helper and Network tab</td><td data-l="Targeted fix">None needed if the request leaves</td><td data-l="Retest">Check DebugView</td></tr><tr><th scope="row">7. GA4 event has the wrong name or items</th><td data-l="Likely cause">The mapping is wrong, or <code>items</code> isn&rsquo;t in GA4&rsquo;s format</td><td data-l="Evidence to collect">Request parameters next to the Shopify event data</td><td data-l="Targeted fix">Correct the mapping. Use <code>item_id</code> or <code>item_name</code></td><td data-l="Retest">DebugView, item details</td></tr><tr><th scope="row">8. Meta event goes to the wrong pixel</th><td data-l="Likely cause">An old ID in the app or code</td><td data-l="Evidence to collect">The <code>id</code> in the <code>facebook.com/tr</code> request</td><td data-l="Targeted fix">Choose the right pixel in the app, or correct the code</td><td data-l="Retest">Test events of the right pixel</td></tr><tr><th scope="row">9. Duplicates from theme and app</th><td data-l="Likely cause">The same platform is installed twice</td><td data-l="Evidence to collect">Two requests, same event and ID, and what started each</td><td data-l="Targeted fix">Keep one source. Plan the switch, so no gap opens</td><td data-l="Retest">One action, one request</td></tr><tr><th scope="row">10. Wrong variant ID or currency</th><td data-l="Likely cause">Parent product ID sent, or a fixed currency in the code</td><td data-l="Evidence to collect">Request next to the product feed and the shopper&rsquo;s market</td><td data-l="Targeted fix">Read both from the event data</td><td data-l="Retest">A second variant and a second market</td></tr><tr><th scope="row">11. Event log disappears</th><td data-l="Likely cause">You opened a new page. The helper clears its log</td><td data-l="Evidence to collect">None needed</td><td data-l="Targeted fix">Record each result before you navigate</td><td data-l="Retest">Repeat the action and stay on the page</td></tr><tr><th scope="row">12. Checkout event appears again</th><td data-l="Likely cause">The shopper entered checkout again. <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_started" target="_blank" rel="noopener">With Checkout Extensibility, it fires every time</a> there</td><td data-l="Evidence to collect">Times of each entry</td><td data-l="Targeted fix">None, if each event matches an entry</td><td data-l="Retest">Enter once, count once</td></tr><tr><th scope="row">13. Purchase missing on the Thank you page</th><td data-l="Likely cause">It may have fired earlier, on the <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_completed" target="_blank" rel="noopener">first upsell page</a>. It doesn&rsquo;t fire if that page fails to load</td><td data-l="Evidence to collect">Whether the store uses upsells, and the requests on that page</td><td data-l="Targeted fix">Test the whole path from payment onward</td><td data-l="Retest">One authorized test order</td></tr><tr><th scope="row">14. Server delivery can&rsquo;t be confirmed</th><td data-l="Likely cause">Server events never pass through the browser</td><td data-l="Evidence to collect">Destination account or server logs</td><td data-l="Targeted fix">Get access. Don&rsquo;t mark it as passed or failed</td><td data-l="Retest">Test events, or the server&rsquo;s own preview</td></tr></tbody></table></div>
+<h3>What counts as a duplicate</h3>
+<p>One add to cart that goes to GA4, Meta and Google Ads is three correct events. A duplicate is the same action, the same event and the same destination ID, sent twice. Compare all three before you remove anything.</p>
+<p>A browser event and its server copy are meant to exist together. Meta merges them when <a href="https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events" target="_blank" rel="noopener">the event name and event ID match, within 48 hours</a>. You can only confirm that in Events Manager. The details are in <a href="/guides/meta-capi-deduplication-event-id">how <code>event_id</code> stops double counting</a>.</p>
+<h3>Numbers that changed after a migration</h3>
+<p>Shopify says a <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/pixel-migration#troubleshooting-after-migration" target="_blank" rel="noopener">single-digit percentage drop is expected</a> after moving to web pixels, because some bots don&rsquo;t trigger the sandbox. A larger drop needs a closer look. Compare the same platform before and after, not GA4 against Meta.</p>
+</section>
+
+<section id="checklist">
+<h2>Shopify pixel testing checklist</h2>
+<p>Work from top to bottom, for one pixel at a time. Your ticks stay in this browser and aren&rsquo;t sent anywhere. Need the instructions? Go to <a href="#app-pixels">app pixels</a>, <a href="#custom-pixels">custom pixels</a> or <a href="#troubleshooting">troubleshooting</a>.</p>
+<div class="ar-progress" data-progress="ar-list" data-key="shopify-pixel-testing">
+<p class="ar-progress-n" id="ar-progress-n" role="status"><strong>0 of 20</strong> checks completed</p>
+<progress max="20" value="0" aria-labelledby="ar-progress-n"></progress>
+<p class="ar-progress-d">This counts the boxes you tick. It doesn&rsquo;t check your store or give it a score.</p>
+</div>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" id="ar-print">Print checklist</button><button type="button" class="btn btn-secondary" data-copy="ar-list">Copy for a spreadsheet</button><button type="button" class="btn ar-reset" data-reset aria-expanded="false" aria-controls="ar-confirm">Reset ticks</button><span role="status"></span></div>
+<div class="ar-confirm" id="ar-confirm" role="group" aria-labelledby="ar-confirm-q" hidden><p id="ar-confirm-q">Clear all your ticks? This can&rsquo;t be undone.</p><button type="button" class="btn btn-primary" data-reset-yes>Yes, clear them</button><button type="button" class="btn btn-secondary" data-reset-no>Keep my ticks</button></div>
+<div class="ar-list" id="ar-list"><table><caption>Shopify pixel testing checklist, 20 checks</caption><thead><tr><th scope="col">Done</th><th scope="col">Check</th><th scope="col" class="nt">Evidence or notes</th></tr></thead><tbody><tr class="grp"><th scope="colgroup" colspan="3">Before you start<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck1" /></td><td><label for="ck1">Every app pixel, custom pixel and theme tag is listed, with its destination ID</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck2" /></td><td><label for="ck2">Expected Shopify events and their GA4, Meta and Google Ads names are written down</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck3" /></td><td><label for="ck3">The consent setup is known, and tests run in a fresh private window</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Pixel status<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck4" /></td><td><label for="ck4">Each custom pixel shows as connected</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck5" /></td><td><label for="ck5">Each app points to the right account, and its data access isn&rsquo;t paused</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck6" /></td><td><label for="ck6">The Pixel Helper loads with no top-level error</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Shopify events<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck7" /></td><td><label for="ck7">Page, product, add to cart and cart events appear for one action each</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck8" /></td><td><label for="ck8">Every callback has a green dot, or its error message is saved</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck9" /></td><td><label for="ck9">Results are recorded before each navigation</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Mapping<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck10" /></td><td><label for="ck10">Destination event names match the plan</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck11" /></td><td><label for="ck11">Variant or product IDs match the product feed</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck12" /></td><td><label for="ck12">Value, currency and quantity are right, also for two units</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Requests and receipt<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck13" /></td><td><label for="ck13">Each callback has a matching browser request to the right ID</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck14" /></td><td><label for="ck14">The destination account shows the event, or it&rsquo;s marked unverified</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck15" /></td><td><label for="ck15">One action sends one event per destination ID</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Consent<span class="ar-count">0 of 1</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck16" /></td><td><label for="ck16">Accept first, reject and accept later were each tested</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Checkout and purchase<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck17" /></td><td><label for="ck17">Repeated checkout events match repeated entries</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck18" /></td><td><label for="ck18">Purchase was tested with an authorized test order, or is marked not tested</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Evidence and retest<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck19" /></td><td><label for="ck19">Evidence contains no personal data</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck20" /></td><td><label for="ck20">Every change was retested the same way, with a date</label></td><td class="nt" aria-label="Notes"></td></tr></tbody></table></div>
+</section>
+
+<section id="tools">
+<h2>When to use a free checker, and when to get help</h2>
+<p>The free checker opens your store in a real browser, views a product, adds it to the cart and, where the store allows it, enters checkout. It records the browser events it can see for GA4, Meta, Google Ads and TikTok. That&rsquo;s a quick way to spot a missing step before you start testing by hand.</p>
+<p>It has clear limits. It can&rsquo;t open your Customer events page or read Pixel Helper results, and it may not see every event sent from a sandbox. It doesn&rsquo;t place orders, and it can&rsquo;t confirm server events, deduplication or what an account received. Only scan a store you own or have permission to test.</p>
+<div class="guide-cta">
+<h3>Free Website Tracking Checker</h3>
+<p>See which browser events your store sends on the way to checkout. No sign-up.</p>
+<a href="/tracking-audit-tool" class="btn">Check my store <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+</div>
+<p class="ar-second">Some problems need account access and experience: a large migration, a custom pixel that keeps failing, several installations that overlap, or a tagging server. For those, there&rsquo;s <a href="/shopify-ga4-tracking">Shopify GA4 tracking setup</a> or a <a href="/audit">professional tracking audit</a>, which checks the destination accounts too.</p>
+</section>
+<section id="faq" class="ar-faq"><h2>Common questions</h2><details><summary><h3>How do I know if my Shopify pixel is working?</h3></summary><p>Follow one action through every stage. The Pixel Helper shows the event with a green dot, the Network tab shows a request to the right ID, and the destination account shows the event. If you can only confirm the first two, the pixel sends data, but receipt is unverified.</p></details><details><summary><h3>How do I test a Shopify custom pixel?</h3></summary><p>Go to Settings &gt; Customer events, check that the pixel is connected, click it and choose Test. Do one action at a time in the store tab that opens, and save each result before you change pages.</p></details><details><summary><h3>How do I test an installed app pixel?</h3></summary><p>On the same page, open the More options menu next to the app&rsquo;s pixel and choose Test. You can test one at a time. If a callback fails, you can&rsquo;t edit the code, so send the error message to the app&rsquo;s developer.</p></details><details><summary><h3>Why is my Shopify pixel awaiting consent?</h3></summary><p>The pixel needs a permission that the visitor hasn&rsquo;t given yet. Accept the cookie banner and look again. If the message stays, your consent tool probably isn&rsquo;t passing the choice to Shopify.</p></details><details><summary><h3>Why does Tag Assistant not detect my Shopify custom pixel?</h3></summary><p>The tag runs in a sandboxed iframe that Tag Assistant&rsquo;s Troubleshoot tag feature can&rsquo;t look into. Use the Pixel Helper, the Network tab and DebugView instead.</p></details><details><summary><h3>Why did the Shopify Pixel Helper event disappear?</h3></summary><p>The helper clears its log each time you open a new page. The event may still have been sent. Switch on Preserve log in the Network tab to keep the request.</p></details><details><summary><h3>Can I test Shopify tracking without admin access?</h3></summary><p>Partly. You can watch the requests that leave your own browser and what they carry. You can&rsquo;t see the Customer events page, callback results, consent settings or account receipt.</p></details><details><summary><h3>Can a browser audit verify server-side tracking or purchase receipt?</h3></summary><p>No. Server events go from a server to the platform, so they never reach the browser. A purchase needs an authorized test order, and receipt has to be checked in the destination account.</p></details></section>
+<section id="next">
+<h2>Start with one pixel and one action</h2>
+<p>Pick the pixel your ads depend on, open one product, and follow that single event from Shopify to the destination account. Write down the last stage you can prove. That tells you whether to fix consent, the code, the mapping or the account, and it&rsquo;s a better starting point than testing everything at once. If GA4 receives the events but conversions still look wrong, continue with <a href="/ga4-not-tracking-conversions">why GA4 isn&rsquo;t tracking conversions</a>.</p>
+</section>
+</div>
+      </div></div>
+    </article>
+    <section class="ar-rel tint" aria-labelledby="rel-a"><div class="ds-container"><h2 id="rel-a">Related guides</h2><ul class="ar-cards"><li><img src="/assets/images/shopify-pixel-testing/tracking-audit-checklist-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/website-tracking-audit-checklist">Website Tracking Audit Checklist: Verify Tags, Events and Consent</a></h3><p>The same evidence-first method for any website, from tag inventory to retest, in 35 checks.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/tracking-audit/ga4-crm-mismatch-guide-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/ga4-conversions-dont-match-crm">Why GA4 Conversions Don&rsquo;t Match Your CRM or Shopify Orders</a></h3><p>Find out whether the gap comes from tracking, attribution or the way orders are counted.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/tracking-audit/meta-capi-deduplication-guide-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/meta-capi-deduplication-event-id">Meta CAPI Deduplication: How event_id Stops Double Counting</a></h3><p>Stop browser and server events from being counted twice with one shared ID.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li></ul></div></section>
+    <section class="ar-rel" aria-labelledby="rel-s"><div class="ds-container"><h2 id="rel-s">Related tracking services</h2><ul class="ar-cards"><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.5 12h-15zM9 11V7a3 3 0 0 1 6 0v4"/></svg></span><h3><a href="/shopify-ga4-tracking">Shopify GA4 Tracking</a></h3><p>A clean ecommerce setup, from product view to purchase, that matches your Shopify orders.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9zM9 12h6"/></svg></span><h3><a href="/google-tag-manager-consultant">Google Tag Manager Consultant</a></h3><p>Clean containers, a proper data layer and triggers that fire when they should.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/></svg></span><h3><a href="/audit">Professional Tracking Audit</a></h3><p>A full check of your tracking, with account access you approve, and a prioritized fix list.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li></ul></div></section>
+    <div data-lead-form-slot></div>
+  </main>
+
+  <!-- =========================================================================
+       11. SHARED SITE FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="ds-container">
+      <div class="footer-top">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <a href="/" class="site-logo">
+            rehan<span>.</span>asadi
+          </a>
+          <p>
+            Tracking today. Smarter decisions tomorrow. GA4, GTM, and Server-Side tracking specialist.
+          </p>
+          <div class="footer-badge" style="margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--ds-accent);">
+            <span class="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--ds-success); display: inline-block;"></span> Available for New Projects
+          </div>
+        </div>
+
+        <!-- Navigation Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/case-studies">Case Studies</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/tracking-audit-tool">Free Tracking Checker</a></li>
+            <li><a href="/audit">Contact &amp; Audit</a></li>
+          </ul>
+        </div>
+
+        <!-- Services Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Services</div>
+          <ul class="footer-links">
+            <li><a href="/ga4-consultant">GA4 Consultant</a></li>
+            <li><a href="/google-tag-manager-consultant">Google Tag Manager</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side Tracking</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-conversion-tracking">Google Ads Tracking</a></li>
+            <li><a href="/services#shopify">Shopify Tracking</a></li>
+            <li><a href="/services#retainer">Retainer Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Guides Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Guides</div>
+          <ul class="footer-links">
+            <li><a href="/shopify-ga4-tracking">Shopify GA4 Fix</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side GTM</a></li>
+            <li><a href="/ga4-not-tracking-conversions">GA4 Troubleshooting</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-for-doctors-guide">Doctors Ads Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rehan Asadi. All rights reserved. Clean data. Confident scaling.</p>
+        <div class="footer-meta-links" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Proof</a>
+          <a href="https://linkedin.com/in/rehanasadi" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/Iamrehan__" target="_blank" rel="noopener">X</a>
+          <a href="https://www.instagram.com/measurewithrehan" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp CTA Button -->
+  <a class="whatsapp-float-cta" href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20want%20to%20discuss%20GA4%20setup." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+    <span class="wa-icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M13.601 2.326A7.854 7.854 0 0 0 6.546 14.8L6 16.8l2.048-.537a7.854 7.854 0 1 0 5.553-13.937zm4.423 11.36c-.186.523-.996.978-1.39 1.043-.36.058-.821.082-1.325-.08-.306-.099-.699-.229-1.206-.447-2.123-.918-3.509-3.061-3.616-3.205-.106-.143-.864-1.15-.864-2.194 0-1.044.548-1.558.743-1.77.194-.212.424-.266.566-.266.142 0 .283.001.407.007.131.006.306-.05.478.363.186.449.63 1.551.686 1.664.056.114.093.247.018.39-.074.143-.111.231-.222.354-.112.123-.236.274-.337.368-.112.111-.228.231-.099.453.13.223.576.949 1.235 1.537.848.757 1.563.991 1.785 1.102.223.111.353.093.484-.056.13-.149.557-.649.706-.871.149-.223.298-.186.502-.112.205.075 1.299.612 1.522.723.223.112.372.168.427.261.056.093.056.539-.13 1.062z"></path></svg>
+    </span>
+    <span class="wa-text">Chat on WhatsApp</span>
+  </a>
+
+  <!-- Mobile Drawer Toggle Script -->
+  <script>
+    (function() {
+      var toggle = document.getElementById('mobile-toggle');
+      var drawer = document.getElementById('mobile-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function() {
+          var expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', !expanded);
+          drawer.hidden = expanded;
+        });
+      }
+    })();
+  </script>
+  <script src="/assets/lead-form.js" defer></script>
+  <script src="/assets/article.js" defer></script>
+</body>
+</html>

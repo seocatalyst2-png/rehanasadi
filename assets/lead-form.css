@@ -39,6 +39,15 @@
 body.lf-lock { overflow: hidden; }
 body.lf-lock .whatsapp-float-cta { visibility: hidden; }
 
+/* WhatsApp button inside <main> (lead-form.js moves it there): it floats while you
+   read and stops at the end of the content, so it never covers the footer. */
+main > .whatsapp-float-cta.wa-rest { position: sticky; bottom: 24px; display: flex; width: max-content; height: 40px; box-sizing: border-box; margin: -64px 24px 24px auto; color: #0F172A; }
+main > .whatsapp-float-cta.wa-rest:hover { color: #0F172A; }
+main > .whatsapp-float-cta.wa-rest:focus-visible { outline: 3px solid #0F172A; outline-offset: 3px; }
+@media (max-width: 768px) {
+  main > .whatsapp-float-cta.wa-rest { bottom: 16px; margin: -56px 16px 16px auto; }
+}
+
 @media (max-width: 640px) {
   .lf-section { padding: 3rem 0; }
   .lf-card { padding: 1.5rem; }

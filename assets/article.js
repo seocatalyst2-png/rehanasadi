@@ -56,7 +56,7 @@
   /* ---------- Checklist ---------- */
   var box = document.querySelector('[data-progress]');
   if (box) {
-    var key = 'tracking-audit-checklist';
+    var key = box.getAttribute('data-key') || 'tracking-audit-checklist'; // one per article, so ticks don't mix
     var list = document.getElementById(box.getAttribute('data-progress'));
     var ticks = all('input[type=checkbox]', list);
     var bar = box.querySelector('progress');

@@ -25,11 +25,11 @@
   <title>Website Tracking Audit Checklist: GA4, Meta &amp; Google Ads</title>
   <meta name="description" content="Audit your website tracking step by step. Check GA4, Meta Pixel, Google Ads, GTM, ecommerce events, consent, duplicates and data quality." />
   <meta name="author" content="Rehan Asadi" />
-  <link rel="canonical" href="https://www.rehanasadi.com/website-tracking-audit-checklist" />
+  <link rel="canonical" href="https://www.rehanasadi.com/guides/website-tracking-audit-checklist" />
 
   <!-- Open Graph / Meta -->
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="https://www.rehanasadi.com/website-tracking-audit-checklist" />
+  <meta property="og:url" content="https://www.rehanasadi.com/guides/website-tracking-audit-checklist" />
   <meta property="og:title" content="Website Tracking Audit Checklist: GA4, Meta &amp; Google Ads" />
   <meta property="og:description" content="Audit your website tracking step by step. Check GA4, Meta Pixel, Google Ads, GTM, ecommerce events, consent, duplicates and data quality." />
   <meta property="og:image" content="https://www.rehanasadi.com/assets/images/tracking-audit/website-tracking-audit-checklist.webp" />
@@ -69,20 +69,20 @@
           "@type": "ListItem",
           "position": 2,
           "name": "Website Tracking Audit Checklist",
-          "item": "https://www.rehanasadi.com/website-tracking-audit-checklist"
+          "item": "https://www.rehanasadi.com/guides/website-tracking-audit-checklist"
         }
       ]
     },
     {
       "@type": "BlogPosting",
-      "@id": "https://www.rehanasadi.com/website-tracking-audit-checklist#article",
+      "@id": "https://www.rehanasadi.com/guides/website-tracking-audit-checklist#article",
       "headline": "Website Tracking Audit Checklist: Verify Tags, Events and Consent",
       "description": "Audit your website tracking step by step. Check GA4, Meta Pixel, Google Ads, GTM, ecommerce events, consent, duplicates and data quality.",
       "image": "https://www.rehanasadi.com/assets/images/tracking-audit/website-tracking-audit-checklist.webp",
       "datePublished": "2026-12-27",
       "dateModified": "2026-12-27",
       "inLanguage": "en",
-      "mainEntityOfPage": "https://www.rehanasadi.com/website-tracking-audit-checklist",
+      "mainEntityOfPage": "https://www.rehanasadi.com/guides/website-tracking-audit-checklist",
       "author": {
         "@type": "Person",
         "name": "Rehan Asadi",
@@ -310,7 +310,7 @@
 <li>On stores with Checkout Extensibility, <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_started" target="_blank" rel="noopener"><code>checkout_started</code> fires every time</a> a shopper enters checkout. A second event may be a shopper who went back to the cart.</li>
 <li><a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_completed" target="_blank" rel="noopener"><code>checkout_completed</code> fires once per checkout</a>, on the first upsell page if there is one. It doesn&rsquo;t fire at all if that page never loads.</li>
 </ul>
-<p>There&rsquo;s more on this in <a href="/shopify-ga4-tracking">Shopify GA4 tracking</a>.</p>
+<p>To test each pixel step by step, follow <a href="/guides/shopify-pixel-testing">how to test Shopify customer events and web pixels</a>. If you need the setup built, see <a href="/shopify-ga4-tracking">Shopify GA4 tracking</a>.</p>
 <h3>An order isn&rsquo;t the same as revenue</h3>
 <p>A purchase event records that an order was placed. It doesn&rsquo;t know about later cancellations, returns or unpaid orders. Cash on delivery makes the gap larger, because the money arrives days later or not at all. Send a <code>refund</code> event with the original <code>transaction_id</code> where you can, and compare revenue with your order system, not with the pixel.</p>
 </section>

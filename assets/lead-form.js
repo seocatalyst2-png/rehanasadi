@@ -158,7 +158,17 @@
     window.lfOpenPopup = function () { shown = false; open(); }; // handy for testing
   }
 
-  function init() { var inline = addInline(); if (!document.querySelector('[data-no-lead-popup]')) addPopup(inline); }
+  /* ---------- WhatsApp button ---------- */
+  // Last item in <main>: part of the page's main landmark, and clear of the footer (see lead-form.css).
+  // The homepage and Florida page style their own button in whatsapp-float.js.
+  function placeWhatsApp() {
+    var cta = document.querySelector('.whatsapp-float-cta'), main = document.querySelector('main');
+    if (!cta || !main) return;
+    main.appendChild(cta);
+    if (!document.getElementById('wa-float-inline-styles')) cta.classList.add('wa-rest');
+  }
+
+  function init() { var inline = addInline(); placeWhatsApp(); if (!document.querySelector('[data-no-lead-popup]')) addPopup(inline); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
