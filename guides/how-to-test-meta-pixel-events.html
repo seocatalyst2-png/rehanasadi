@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E7CHCE0W9C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-E7CHCE0W9C');
+  </script>
+
+    <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Test Meta Pixel Events: Step-by-Step Guide</title>
+  <meta name="description" content="Learn how to test Meta Pixel events with Pixel Helper, Chrome DevTools and Events Manager. Check event IDs, values, consent and duplicates, step by step." />
+  <meta name="author" content="Rehan Asadi" />
+  <link rel="canonical" href="https://www.rehanasadi.com/guides/how-to-test-meta-pixel-events" />
+
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.rehanasadi.com/guides/how-to-test-meta-pixel-events" />
+  <meta property="og:title" content="How to Test Meta Pixel Events: Step-by-Step Guide" />
+  <meta property="og:description" content="Learn how to test Meta Pixel events with Pixel Helper, Chrome DevTools and Events Manager. Check event IDs, values, consent and duplicates, step by step." />
+  <meta property="og:image" content="https://www.rehanasadi.com/assets/images/meta-pixel-testing/meta-pixel-event-testing.webp" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="Meta Pixel event testing: a store action, the browser events it sends, and evidence that still needs checking in Events Manager." />
+  <meta property="article:published_time" content="2026-12-28" />
+  <meta property="article:modified_time" content="2026-12-28" />
+  <meta property="article:author" content="https://www.rehanasadi.com/about" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How to Test Meta Pixel Events: Step-by-Step Guide" />
+  <meta name="twitter:description" content="Learn how to test Meta Pixel events with Pixel Helper, Chrome DevTools and Events Manager. Check event IDs, values, consent and duplicates, step by step." />
+  <meta name="twitter:image" content="https://www.rehanasadi.com/assets/images/meta-pixel-testing/meta-pixel-event-testing.webp" />
+
+  <!-- Fonts & Stylesheets -->
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Rules this page uses from design-system.css and inner-pages.css, inlined so nothing blocks the first paint -->
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url(/assets/fonts/plus-jakarta-sans-latin.woff2) format('woff2')}@font-face{font-family:'DM Mono';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-mono-500-latin.woff2) format('woff2')}:root{--ds-bg: #FFFFFF;--ds-surface: #FFFFFF;--ds-surface-subtle: #F8FAFC;--ds-surface-muted: #F1F5F9;--ds-surface-dark: #0F172A;--ds-surface-card: #FFFFFF;--ds-surface-green-tint: #F2F8F5;--ds-border: #E5E7EB;--ds-border-subtle: #F3F4F6;--ds-border-strong: #CBD5E1;--ds-border-green: #D1E7DD;--ds-text: #0F172A;--ds-text-secondary: #475569;--ds-text-muted: #64748B;--ds-text-light: #94A3B8;--ds-text-inverse: #FFFFFF;--ds-accent: #155E49;--ds-accent-hover: #0F4736;--ds-accent-light: #EBF7F2;--ds-accent-border: #A7F3D0;--ds-accent-text: #0F5132;--ds-accent-tint: rgba(21,94,73,0.08);--ds-success: #16A34A;--ds-success-bg: #DCFCE7;--ds-success-text: #15803D;--ds-font-sans: 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--ds-font-mono: 'DM Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--ds-font-script: 'Caveat',cursive,sans-serif;--ds-text-xs: 0.75rem;--ds-text-sm: 0.875rem;--ds-text-base: 1rem;--ds-text-lg: 1.125rem;--ds-text-xl: 1.25rem;--ds-text-2xl: 1.5rem;--ds-text-3xl: 1.875rem;--ds-text-4xl: 2.25rem;--ds-text-5xl: 3rem;--ds-text-6xl: 3.75rem;--ds-radius-xs: 4px;--ds-radius-sm: 8px;--ds-radius-md: 12px;--ds-radius-lg: 16px;--ds-radius-xl: 20px;--ds-radius-full: 9999px;--ds-shadow-sm: 0 1px 2px 0 rgba(16,24,40,0.04);--ds-shadow-card: 0 1px 3px 0 rgba(16,24,40,0.06),0 1px 2px -1px rgba(16,24,40,0.04);--ds-shadow-md: 0 4px 8px -2px rgba(16,24,40,0.06),0 2px 4px -2px rgba(16,24,40,0.03);--ds-shadow-hover: 0 12px 24px -4px rgba(16,24,40,0.08),0 4px 6px -2px rgba(16,24,40,0.03);--ds-shadow-lg: 0 20px 30px -6px rgba(16,24,40,0.1),0 8px 10px -4px rgba(16,24,40,0.04);--ds-max-width: 1200px;--ds-container-px: 1.5rem;--ds-section-py: 5rem;--ds-section-py-sm: 3.5rem;}*,::before,::after{box-sizing: border-box;margin: 0px;padding: 0px;}html{scroll-behavior: smooth;text-size-adjust: 100%;}body{background-color: var(--ds-bg);color: var(--ds-text);font-family: var(--ds-font-sans);font-size: var(--ds-text-base);line-height: 1.6;-webkit-font-smoothing: antialiased;overflow-x: hidden;}img,svg,picture{display: block;max-width: 100%;}a{color: inherit;text-decoration: none;transition: color 0.15s;}button{font-family: inherit;border-width: medium;border-style: none;border-color: currentcolor;border-image: none;background: none;cursor: pointer;}.ds-container{width: 100%;max-width: var(--ds-max-width);margin-left: auto;margin-right: auto;padding-left: var(--ds-container-px);padding-right: var(--ds-container-px);}.btn{display: inline-flex;align-items: center;justify-content: center;gap: 0.5rem;font-family: var(--ds-font-sans);font-size: var(--ds-text-sm);font-weight: 600;line-height: 1;padding: 0.75rem 1.4rem;border-radius: var(--ds-radius-full);border: 1px solid transparent;transition: 0.18s;white-space: nowrap;text-decoration: none;}.btn-primary{background-color: var(--ds-accent);color: rgb(255,255,255);border-color: var(--ds-accent);box-shadow: rgba(21,94,73,0.15) 0px 1px 2px;}.btn-primary:hover{background-color: var(--ds-accent-hover);border-color: var(--ds-accent-hover);color: rgb(255,255,255);box-shadow: rgba(21,94,73,0.25) 0px 4px 12px;transform: translateY(-1px);}.btn-secondary{background-color: rgb(255,255,255);color: var(--ds-text);border-color: var(--ds-border);box-shadow: var(--ds-shadow-sm);}.btn-secondary:hover{background-color: var(--ds-surface-subtle);border-color: var(--ds-border-strong);color: var(--ds-text);transform: translateY(-1px);}.btn-icon-arrow{display: inline-block;transition: transform 0.18s;}.btn:hover .btn-icon-arrow{transform: translateX(3px);}.site-header{position: sticky;top: 0px;z-index: 1000;background-color: rgba(255,255,255,0.95);backdrop-filter: blur(12px);border-bottom: 1px solid var(--ds-border);}.site-header-inner{display: flex;align-items: center;justify-content: space-between;height: 72px;}.site-logo{font-size: 1.15rem;font-weight: 800;letter-spacing: -0.02em;color: var(--ds-text);display: inline-flex;align-items: center;}.site-logo span{color: var(--ds-accent);}.site-nav{display: flex;align-items: center;gap: 2rem;list-style: none;}.site-nav a{font-size: var(--ds-text-sm);font-weight: 500;color: var(--ds-text-secondary);transition: color 0.15s;}.site-nav a:hover,.site-nav a.active{color: var(--ds-text);font-weight: 600;}.nav-actions{display: flex;align-items: center;gap: 1rem;}.mobile-nav-toggle{display: none;padding: 0.5rem;color: var(--ds-text);border-radius: var(--ds-radius-sm);}.mobile-nav-toggle:focus-visible{outline: 2px solid var(--ds-accent);}.mobile-nav-drawer{display: none;background: rgb(255,255,255);border-bottom: 1px solid var(--ds-border);padding: 1.5rem;}.mobile-nav-drawer.is-open{display: block;}.site-footer{background-color: rgb(255,255,255);border-top: 1px solid var(--ds-border);padding: 4.5rem 0px 2.5rem;}.footer-top{display: grid;grid-template-columns: 1.8fr 1fr 1fr 1fr;gap: 3.5rem;margin-bottom: 3.5rem;}.footer-brand p{color: var(--ds-text-secondary);font-size: var(--ds-text-sm);line-height: 1.7;margin-top: 0.85rem;max-width: 320px;}.footer-links{list-style: none;display: flex;flex-direction: column;gap: 0.75rem;}.footer-links a{font-size: var(--ds-text-sm);color: var(--ds-text-secondary);transition: color 0.15s;}.footer-links a:hover{color: var(--ds-accent);}.footer-bottom{display: flex;align-items: center;justify-content: space-between;padding-top: 2rem;border-top: 1px solid var(--ds-border-subtle);font-size: var(--ds-text-xs);color: var(--ds-text-muted);}@media (max-width: 1024px){:root{--ds-section-py: 4rem;}.footer-top{grid-template-columns: 1fr 1fr;gap: 2.5rem;}}@media (max-width: 768px){:root{--ds-section-py: 3.5rem;--ds-container-px: 1.25rem;}.site-nav{display: none;}.mobile-nav-toggle{display: block;}.footer-top{grid-template-columns: 1fr;gap: 2rem;}.footer-bottom{flex-direction: column;gap: 1rem;text-align: center;}}.whatsapp-float-cta{position: fixed;bottom: 24px;right: 24px;z-index: 999;display: inline-flex;align-items: center;gap: 8px;background-color: rgb(37,211,102);color: rgb(255,255,255);padding: 10px 18px;border-radius: var(--ds-radius-full);font-size: var(--ds-text-xs);font-weight: 700;text-decoration: none;box-shadow: rgba(37,211,102,0.4) 0px 4px 14px;transition: transform 0.2s,box-shadow 0.2s;}.whatsapp-float-cta:hover{transform: translateY(-2px);box-shadow: rgba(37,211,102,0.5) 0px 6px 20px;color: rgb(255,255,255);}.wa-icon{width: 18px;height: 18px;min-width: 18px;min-height: 18px;display: flex;align-items: center;justify-content: center;flex-shrink: 0;}.wa-icon svg{fill: currentcolor;display: block;width: 18px !important;height: 18px !important;max-width: 18px !important;max-height: 18px !important;}@media (max-width: 768px){.whatsapp-float-cta{bottom: 16px;right: 16px;padding: 8px 14px;font-size: 11px;}}.site-nav a.active{color: var(--ds-text);font-weight: 700;position: relative;}.site-nav a.active::after{content: "";position: absolute;bottom: -6px;left: 0px;right: 0px;height: 2.5px;background-color: var(--ds-accent);border-radius: 2px;}</style>
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.rehanasadi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Meta Pixel Event Testing",
+          "item": "https://www.rehanasadi.com/guides/how-to-test-meta-pixel-events"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://www.rehanasadi.com/guides/how-to-test-meta-pixel-events#article",
+      "headline": "How to Test Meta Pixel Events (Browser and Events Manager)",
+      "description": "Learn how to test Meta Pixel events with Pixel Helper, Chrome DevTools and Events Manager. Check event IDs, values, consent and duplicates, step by step.",
+      "image": "https://www.rehanasadi.com/assets/images/meta-pixel-testing/meta-pixel-event-testing.webp",
+      "datePublished": "2026-12-28T00:30:00+05:00",
+      "dateModified": "2026-12-28T00:30:00+05:00",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://www.rehanasadi.com/guides/how-to-test-meta-pixel-events",
+      "author": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/about"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/"
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/assets/article.css" />
+  <noscript><style>.ar-nav{position:static!important}.ar-nav-in{display:block!important;position:static!important;max-height:none!important}.ar-progress,.ar-tools{display:none}</style></noscript>
+
+  <link rel="stylesheet" href="/assets/lead-form.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/assets/lead-form.css"></noscript>
+</head>
+<body data-no-lead-popup>
+
+  <!-- =========================================================================
+       1. SHARED SITE HEADER
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="ds-container">
+      <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="Rehan Asadi Home">
+          rehan<span>.</span>asadi
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Work</a>
+          <a href="/about">About</a>
+          <a href="/tracking-audit-tool">Free Checker</a>
+          <a href="/audit">Audit</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20Meta%20Pixel%20testing%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener">
+            Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+          </a>
+          <button class="mobile-nav-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Navigation -->
+  <div class="mobile-nav-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-nav-inner">
+      <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+        <a href="/services">Services</a>
+        <a href="/case-studies">Work</a>
+        <a href="/about">About</a>
+        <a href="/tracking-audit-tool">Free Checker</a>
+        <a href="/audit">Audit</a>
+      </nav>
+      <div class="mobile-nav-cta">
+        <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20Meta%20Pixel%20testing%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener" style="width: 100%; justify-content: center;">
+          Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main class="ar-page" id="top">
+    <article>
+      <header class="guide-hero"><div class="ds-container"><div class="ar-hero-in"><div>
+        <nav class="guide-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Meta Pixel Event Testing</span></nav>
+        <h1>How to Test Meta Pixel Events (Browser and Events Manager)</h1>
+        <p class="guide-lead">Find out whether your Meta Pixel sends the right events, at the right moment, with the right details. Four methods, one store walkthrough and a clear way to record what you can prove.</p>
+        <ul class="ar-stats"><li><strong>4</strong> testing methods</li><li><strong>20</strong> checks</li><li>About <strong>22 min</strong> read</li></ul>
+        <div class="ar-actions"><a href="#checklist" class="btn btn-primary">Jump to the checklist</a><a href="/tracking-audit-tool" class="btn btn-secondary">Run Free Tracking Check</a></div>
+        <p class="guide-meta">By <a href="/about">Rehan Asadi</a>, tracking and measurement specialist. Published <time datetime="2026-12-28">28 December 2026</time>.</p>
+        </div>
+        <figure class="ar-hero"><picture><source media="(min-width:761px) and (max-width:999px)" srcset="/assets/images/meta-pixel-testing/meta-pixel-event-testing.webp" width="1200" height="675" /><img src="/assets/images/meta-pixel-testing/meta-pixel-event-testing-mobile.webp" width="750" height="960" alt="Meta Pixel event testing: a store action, the browser events it sends, and evidence that still needs checking in Events Manager." fetchpriority="high" /></picture><figcaption>An action, the events it sends, and the proof that&rsquo;s still open. Illustration with synthetic data.</figcaption></figure>
+      </div></div></header>
+      <div class="ds-container"><div class="ar-layout">
+<nav class="ar-nav" aria-label="Sections of this article"><button type="button" class="ar-nav-btn" aria-expanded="false" aria-controls="ar-nav-in"><b>Jump to section</b><span class="ar-nav-now"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ar-nav-in" id="ar-nav-in"><p class="ar-nav-t">In this guide</p><ol><li><a href="#quick-answer">Quick answer</a></li><li><a href="#pixel-events">What a Pixel event is</a></li><li><a href="#before">Before you test</a></li><li><a href="#pixel-helper">Method 1: Pixel Helper</a></li><li><a href="#devtools">Method 2: Chrome DevTools</a></li><li><a href="#test-events">Method 3: Test Events</a></li><li><a href="#signal-audit">Method 4: Free website scan</a></li><li><a href="#event-table">Which events to expect</a></li><li><a href="#store-test">Test a store step by step</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#consent">Events and consent</a></li><li><a href="#fix-retest">Fix, retest and record</a></li><li><a href="#checklist">Testing checklist</a></li><li><a href="#faq">Common questions</a></li></ol><div class="ar-nav-x"><a href="#checklist" class="ar-nav-m">Full checklist</a><a href="/tracking-audit-tool">Free checker</a><a href="#top">Back to top</a></div></div></nav>
+<div class="guide-body">
+<section id="quick-answer">
+<h2>How do I test Meta Pixel events?</h2>
+<p><strong>Open your website in a clean browser session, do one action, and check three things. The Pixel Helper extension should show the event. The browser&rsquo;s Network tab should show one request to facebook.com/tr with your Pixel ID. Then Test Events in Meta Events Manager should show that Meta received it. The first two need no account access. The third does.</strong></p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/meta-pixel-testing/meta-pixel-testing-workflow-mobile.svg" width="640" height="1190" /><img src="/assets/images/meta-pixel-testing/meta-pixel-testing-workflow.svg" width="1200" height="520" alt="Meta Pixel testing workflow: a user action triggers the browser Pixel, which sends a network request that is verified in Events Manager. Server events reach Events Manager by a separate path that needs account access." loading="lazy" decoding="async" /></picture><figcaption>The browser path can be followed step by step. Server events take their own path, so nothing you see in the browser can prove them.</figcaption></figure>
+<p>Most wrong conclusions come from mixing up four levels of evidence. Each one proves less than people expect:</p>
+<div class="ar-table"><table><caption>Four levels of evidence</caption><thead><tr><th scope="col">Level</th><th scope="col">What you saw</th><th scope="col">What it proves</th><th scope="col">What it doesn&rsquo;t prove</th></tr></thead><tbody><tr><th scope="row">1. Script detected</th><td data-l="What you saw">The Pixel&rsquo;s code is on the page</td><td data-l="What it proves">Somebody installed it</td><td data-l="What it doesn&rsquo;t prove">That any event works</td></tr><tr><th scope="row">2. Event called</th><td data-l="What you saw">The site asked the Pixel to send an event</td><td data-l="What it proves">The trigger works</td><td data-l="What it doesn&rsquo;t prove">That anything left the browser</td></tr><tr><th scope="row">3. Request captured</th><td data-l="What you saw">A request to <code>facebook.com/tr</code> with an event name and Pixel ID</td><td data-l="What it proves">The browser sent the event</td><td data-l="What it doesn&rsquo;t prove">That Meta accepted it</td></tr><tr><th scope="row">4. Receipt verified</th><td data-l="What you saw">The event appears in Events Manager</td><td data-l="What it proves">Meta received it for that Pixel</td><td data-l="What it doesn&rsquo;t prove">That an ad will get credit for it</td></tr></tbody></table></div>
+<h3>With and without Events Manager access</h3>
+<p>Anyone can check levels 1 to 3 on a site they&rsquo;re allowed to test. Level 4 needs access to the business&rsquo;s Events Manager. If you don&rsquo;t have it, write &ldquo;receipt not verified&rdquo; and stop there. That&rsquo;s an honest result, not a failed test.</p>
+</section>
+
+<section id="pixel-events">
+<h2>What is a Meta Pixel event?</h2>
+<p>A Meta Pixel event is a message that a website sends to Meta when a visitor does something, such as viewing a product. The Pixel, still often called the Facebook Pixel, is the JavaScript that sends it. Each message carries the Pixel ID, an event name and sometimes details such as a product ID, a value and a currency.</p>
+<ul>
+<li><strong>Standard events</strong> have names Meta defines, such as <code>AddToCart</code>. <a href="https://developers.facebook.com/documentation/meta-pixel/reference" target="_blank" rel="noopener">Meta&rsquo;s reference lists 17 of them</a>.</li>
+<li><strong>Custom events</strong> have names you choose, up to <a href="https://developers.facebook.com/documentation/meta-pixel/implementation/conversion-tracking" target="_blank" rel="noopener">50 characters</a>. <code>addtocart</code> isn&rsquo;t <code>AddToCart</code>: a misspelled standard event is simply a different event.</li>
+<li><strong>Automatic data</strong> comes without anyone adding code. By default <a href="https://developers.facebook.com/documentation/meta-pixel/advanced" target="_blank" rel="noopener">the Pixel also sends button clicks and page metadata</a>. In the Network tab these can show up as extra events, so don&rsquo;t count them as duplicates of your own.</li>
+</ul>
+<h3>The Pixel and the Conversions API are tested differently</h3>
+<p>The Pixel sends events from the visitor&rsquo;s browser. The Conversions API sends them from a server. You can watch the first with browser tools. The second never passes through your browser, so a perfect Network tab says nothing about it, good or bad. If you need server events built or checked, see <a href="/meta-capi-setup">Meta Conversions API setup</a>.</p>
+</section>
+
+<section id="before">
+<h2>Before you test: get the basics right</h2>
+<p>Five minutes here decides whether your results mean anything.</p>
+<ul>
+<li><strong>Permission.</strong> Test a site you own or are authorized to test. Your test events are real events, and they land in somebody&rsquo;s ad account.</li>
+<li><strong>The right Pixel ID.</strong> Copy it from Events Manager or ask the account owner. Don&rsquo;t assume that the ID you find on the page is the right one.</li>
+<li><strong>A short plan.</strong> List the pages, the actions and the event you expect from each.</li>
+<li><strong>A clean session.</strong> Use a separate browser profile or a private window, with ad blockers and privacy extensions off. An empty cart helps too.</li>
+<li><strong>Consent, device and country.</strong> Note your cookie choice, the device and the country you&rsquo;re testing from. Each one can change what fires.</li>
+<li><strong>The full path.</strong> If checkout runs on another domain, note that address as well.</li>
+</ul>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>No real personal data, no real payments.</strong> Don&rsquo;t type customer details or card numbers into a test, don&rsquo;t buy anything without the owner&rsquo;s approval, and hide personal data in screenshots. A Pixel request can carry hashed contact details.</p></div>
+</section>
+
+<section id="pixel-helper">
+<h2><span class="ar-step">Method 1<span class="ar-sr">: </span></span>Test events with the Meta Pixel Helper</h2>
+<p>The quickest Meta Pixel event tester is Meta&rsquo;s own browser extension. One thing has changed: <a href="https://developers.facebook.com/documentation/meta-pixel/support/meta-ads-data-advisor" target="_blank" rel="noopener">the Meta Pixel Helper is now called Meta Ads Data Advisor</a>. The old installs move over automatically, and the event checks are still there. Install it from <a href="https://chromewebstore.google.com/detail/meta-ads-data-advisor/fdgfkebogiimcoedlicjlajpkdmockpc" target="_blank" rel="noopener">the official Chrome listing</a> and check that Meta is the publisher, because other tools use similar names.</p>
+<ol>
+<li>Install the extension in the browser profile you use for testing. Basic detection <a href="https://developers.facebook.com/documentation/meta-pixel/support/meta-ads-data-advisor" target="_blank" rel="noopener">works without logging in</a>.</li>
+<li>Open your site with the ad blocker off. A badge on the icon means events were found. No badge means no Pixel was detected on that page.</li>
+<li>Click the icon and compare the Pixel ID with the one you expect.</li>
+<li>Do one action, such as adding a product to the cart, and look for the event.</li>
+<li>Open the event to see its details, such as content IDs, value and currency. <strong>Show all events</strong> keeps a log for the whole browser session.</li>
+<li>Write the result down before you go on.</li>
+</ol>
+<div class="ar-table"><table><caption>What the extension&rsquo;s event labels mean</caption><thead><tr><th scope="col">Label</th><th scope="col">Meta&rsquo;s meaning</th><th scope="col">What you do</th></tr></thead><tbody><tr><th scope="row">Active</th><td data-l="Meta&rsquo;s meaning">The event is sending correctly</td><td data-l="What you do">Confirm receipt in Events Manager</td></tr><tr><th scope="row">Warning</th><td data-l="Meta&rsquo;s meaning">Something may affect performance</td><td data-l="What you do">Read it, then check whether that detail is required for you</td></tr><tr><th scope="row">Error</th><td data-l="Meta&rsquo;s meaning">A serious problem, such as blocked parameters or duplicates</td><td data-l="What you do">Find the cause with the steps below</td></tr><tr><th scope="row">Auto-detected</th><td data-l="Meta&rsquo;s meaning">Found from site activity, with no event code added</td><td data-l="What you do">Don&rsquo;t mistake it for the event your developer built</td></tr><tr><th scope="row">Inactive</th><td data-l="Meta&rsquo;s meaning">Not sending data at the moment</td><td data-l="What you do">Repeat the action, then check triggers and consent</td></tr></tbody></table></div>
+<p>It&rsquo;s a helper, not a judge. Meta says <a href="https://developers.facebook.com/documentation/meta-pixel/support/meta-ads-data-advisor" target="_blank" rel="noopener">button-click events, custom conversions and some advanced events may not be detected</a>, even when they&rsquo;re sent. So a missing event here is a reason to open the Network tab, not proof of a fault.</p>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>Use it to look, not to change.</strong> With a login and your approval, the extension can now set up Pixels, the Conversions API and catalogs, and apply fixes. None of that belongs in a test. Stay logged out, use only the event checks, and never approve a change on a site you&rsquo;re not authorized to edit. It also asks for permission to read and change data on every website, which is another reason for a separate browser profile.</p></div>
+</section>
+
+<section id="devtools">
+<h2><span class="ar-step">Method 2<span class="ar-sr">: </span></span>Inspect the request in Chrome DevTools</h2>
+<p>The Network tab shows what actually leaves the browser. It&rsquo;s the best evidence you can get without account access.</p>
+<ol>
+<li>Right-click the page, choose <strong>Inspect</strong> and open the <strong>Network</strong> tab before you do anything else. Chrome <a href="https://developer.chrome.com/docs/devtools/network/reference/" target="_blank" rel="noopener">records requests only while DevTools is open</a>.</li>
+<li>Tick <strong>Preserve log</strong>. Otherwise the list empties when the page changes, and an add to cart that leads to a new page disappears with it.</li>
+<li>Type <code>facebook.com/tr</code> in the <strong>Filter</strong> box.</li>
+<li>Reload the page. You should see a request for <code>PageView</code>.</li>
+<li>Note the time, do one action once, and look for a new row.</li>
+<li>Click the row and open the <strong>Payload</strong> tab. Longer events may be sent as form data, so look there if the address looks short.</li>
+</ol>
+<p>This is what a healthy <code>AddToCart</code> looks like, with made-up data. The event ID is only there if the site sends one.</p>
+<pre tabindex="0" aria-label="Synthetic example of a Meta Pixel request"><code>// SYNTHETIC EXAMPLE
+https://www.facebook.com/tr/
+id: 12345•••••••      // Pixel ID
+ev: AddToCart         // event name
+dl: https://shop.example/mug
+cd[content_ids]: ["MUG-GREEN"]
+cd[content_type]: product
+cd[contents]:
+  [{"id":"MUG-GREEN","quantity":1}]
+cd[value]: 18.00
+cd[currency]: USD
+eid: evt-0001         // event ID</code></pre>
+<p>For its image version of the Pixel, Meta documents <a href="https://developers.facebook.com/documentation/meta-pixel/advanced" target="_blank" rel="noopener"><code>id</code>, <code>ev</code> and <code>cd[&hellip;]</code></a>, and <a href="https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events" target="_blank" rel="noopener"><code>eid</code></a> for the event ID. The name <code>dl</code> comes from watching live requests, so treat it as a guide.</p>
+<ul>
+<li><strong>Read the ID first.</strong> A perfect event sent to the wrong Pixel is still a failure. In practice, this filter is your Pixel ID detector.</li>
+<li><strong>Loading isn&rsquo;t sending.</strong> A request for <code>fbevents.js</code> only loads the Pixel&rsquo;s code. It isn&rsquo;t an event.</li>
+<li><strong>A red or blocked row isn&rsquo;t a sent event.</strong> <strong>More filters &gt; Blocked requests</strong> shows only the blocked ones.</li>
+<li><strong>Want to know what sent it?</strong> The <strong>Initiator</strong> column points to the script. That helps when an app and the theme both send the same event.</li>
+</ul>
+<div class="ar-call untested"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M8 12h8"/></svg>Not tested</p><p>A normal-looking request proves that the browser sent the event. It doesn&rsquo;t prove that Meta kept it. Write &ldquo;sent, receipt not verified&rdquo; until you&rsquo;ve looked in Events Manager.</p></div>
+</section>
+
+<section id="test-events">
+<h2><span class="ar-step">Method 3<span class="ar-sr">: </span></span>Verify receipt with Test Events in Events Manager</h2>
+<p>This is the only method here that shows Meta&rsquo;s side. You need access to the business&rsquo;s Pixel, which Events Manager may call a dataset.</p>
+<ol>
+<li>Open Events Manager and go to <a href="https://developers.facebook.com/documentation/ads-commerce/conversions-api/using-the-api" target="_blank" rel="noopener"><strong>Data Sources</strong>, your Pixel, then <strong>Test Events</strong></a>.</li>
+<li>Check that the Pixel ID is the one from your plan.</li>
+<li>Enter your website&rsquo;s address in the browser test area and open the site from there, in the same browser.</li>
+<li>Make your cookie choice, then do one action.</li>
+<li>Go back to Events Manager and look for the event. Check its name, time and details.</li>
+<li>Match it with the request you saw in the Network tab: same event, same time, same ID.</li>
+</ol>
+<p>Meta moves these screens around and shows different versions to different accounts. If a label doesn&rsquo;t match, look for the testing area of your Pixel or dataset.</p>
+<h3>Browser and server evidence sit side by side</h3>
+<p>Server events show up in Test Events when they&rsquo;re sent with <a href="https://developers.facebook.com/documentation/ads-commerce/conversions-api/using-the-api" target="_blank" rel="noopener">a temporary code called <code>test_event_code</code></a>. For everyday traffic, the Overview has a connection method that tells you whether an event came from the browser, the server or both. <a href="https://help.shopify.com/en/manual/promoting-marketing/analyze-marketing/meta-data-sharing" target="_blank" rel="noopener">Shopify&rsquo;s own help page</a> makes the same point: Overview alone includes browser activity, so open the event&rsquo;s details to confirm server delivery.</p>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>A test event still counts.</strong> Meta says that server events sent with a test code <a href="https://developers.facebook.com/documentation/ads-commerce/conversions-api/using-the-api" target="_blank" rel="noopener">aren&rsquo;t thrown away and are used for targeting and measurement</a>. Browser events in a test come from the normal Pixel as well. Remove the code from production when you&rsquo;re done, and don&rsquo;t run dozens of test purchases on a live Pixel.</p></div>
+<h3>Nothing appears?</h3>
+<p>Check in this order: the right Pixel is selected, the site was opened from the tool, the ad blocker is off, consent was given, and the Network tab shows a request with the same ID. If the request is there and Events Manager stays empty, the result is inconclusive. Don&rsquo;t call it passed or failed yet. The <a href="#troubleshooting">troubleshooting table</a> has the next steps.</p>
+</section>
+
+<section id="signal-audit">
+<h2><span class="ar-step">Method 4<span class="ar-sr">: </span></span>Run a free website scan first</h2>
+<p>If you&rsquo;d like an overview before you test by hand, my free checker opens your site in a real browser. On a store it views a product, adds it to the cart and opens checkout. It lists the Pixel IDs it finds and the events it sees for Meta, GA4, Google Ads and TikTok.</p>
+<div class="ar-table"><table><caption>What the free scan can and can&rsquo;t tell you</caption><thead><tr><th scope="col">Question</th><th scope="col">Can the scan answer it?</th></tr></thead><tbody><tr><th scope="row">Which Pixel IDs are on the site?</th><td data-l="Can the scan answer it?">Yes, for the pages it opens</td></tr><tr><th scope="row">Does the site call an event at each step?</th><td data-l="Can the scan answer it?">Yes, up to checkout, if the site lets the scan through</td></tr><tr><th scope="row">Did a Meta request leave the browser?</th><td data-l="Can the scan answer it?">Sometimes. Many Pixels filter automated browsers. The report then says &ldquo;Triggered&rdquo; instead of &ldquo;Seen&rdquo;</td></tr><tr><th scope="row">Does the product ID match your catalog?</th><td data-l="Can the scan answer it?">No. It can only see that an ID was sent. Compare it with your product feed</td></tr><tr><th scope="row">Did Meta receive the event? Do the Conversions API and deduplication work? Which ad gets credit?</th><td data-l="Can the scan answer it?">No. That needs account access</td></tr><tr><th scope="row">Does Purchase work?</th><td data-l="Can the scan answer it?">No. The scan never buys anything</td></tr></tbody></table></div>
+<p>A step the scan couldn&rsquo;t test is inconclusive, not clean. Use the report to decide where to look, then confirm with methods 1 to 3. There&rsquo;s a small daily limit, and you should only scan sites you have permission to test.</p>
+<div class="guide-cta">
+<h3>Free Website Tracking Checker</h3>
+<p>See which Meta events your website triggers on the way to checkout. No sign-up.</p>
+<a href="/tracking-audit-tool" class="btn">Check my website <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+</div>
+<p class="ar-second">Already know what you want to scan? <a href="/signal-audit/">Open the scanner on its own</a>.</p>
+</section>
+
+<section id="event-table">
+<h2>Which Meta Pixel events should you expect?</h2>
+<p>Here&rsquo;s what each event should follow, and what the request should show. The names and rules come from <a href="https://developers.facebook.com/documentation/meta-pixel/reference" target="_blank" rel="noopener">Meta&rsquo;s Pixel reference</a>. Your store doesn&rsquo;t need all of them. A shop without a wishlist has no <code>AddToWishlist</code> to fix.</p>
+<div class="ar-table ar-wide"><table><caption>Meta Pixel ecommerce events</caption><thead><tr><th scope="col">Event</th><th scope="col">Visitor&rsquo;s action</th><th scope="col">Evidence to look for</th><th scope="col">Useful details</th><th scope="col">Signs of a problem</th></tr></thead><tbody><tr><th scope="row"><code>PageView</code></th><td data-l="Visitor&rsquo;s action">Opens a page</td><td data-l="Evidence to look for">One request per page</td><td data-l="Useful details">Page address in <code>dl</code></td><td data-l="Signs of a problem">None at all, or two for the same Pixel on one page load</td></tr><tr><th scope="row"><code>ViewContent</code></th><td data-l="Visitor&rsquo;s action">Opens a product</td><td data-l="Evidence to look for">A request on the product page</td><td data-l="Useful details"><code>content_ids</code> or <code>contents</code>, <code>content_type</code></td><td data-l="Signs of a problem">Fires on every page, or carries the last product&rsquo;s ID</td></tr><tr><th scope="row"><code>Search</code></th><td data-l="Visitor&rsquo;s action">Searches the store</td><td data-l="Evidence to look for">A request on or after the results page</td><td data-l="Useful details"><code>search_string</code>, with nothing personal typed into it</td><td data-l="Signs of a problem">Only works from one of two search boxes</td></tr><tr><th scope="row"><code>AddToWishlist</code></th><td data-l="Visitor&rsquo;s action">Saves a product</td><td data-l="Evidence to look for">A request after the click</td><td data-l="Useful details">Product ID</td><td data-l="Signs of a problem">Only applies if the store has a wishlist</td></tr><tr><th scope="row"><code>AddToCart</code></th><td data-l="Visitor&rsquo;s action">Adds a product</td><td data-l="Evidence to look for">A request after the click, once per add</td><td data-l="Useful details"><code>contents</code> with ID and quantity, value, currency</td><td data-l="Signs of a problem">Fires when the page loads, or not from quick-add buttons</td></tr><tr><th scope="row"><code>InitiateCheckout</code></th><td data-l="Visitor&rsquo;s action">Enters checkout</td><td data-l="Evidence to look for">A request as checkout starts</td><td data-l="Useful details"><code>contents</code>, <code>num_items</code>, value</td><td data-l="Signs of a problem">Fires on the cart page, or is lost on another domain</td></tr><tr><th scope="row"><code>AddPaymentInfo</code></th><td data-l="Visitor&rsquo;s action">Submits payment details</td><td data-l="Evidence to look for">A request at the payment step</td><td data-l="Useful details">The event only, never card data</td><td data-l="Signs of a problem">Wallet buttons can skip this step completely</td></tr><tr><th scope="row"><code>Purchase</code></th><td data-l="Visitor&rsquo;s action">Completes an order</td><td data-l="Evidence to look for">A request on the confirmation page</td><td data-l="Useful details">Value and currency, both required. IDs for catalog ads</td><td data-l="Signs of a problem">Fires on a checkout click, or again when the page is reloaded</td></tr></tbody></table></div>
+<h3>Required, or just useful?</h3>
+<p><code>Purchase</code> is the only event in this table where <a href="https://developers.facebook.com/documentation/meta-pixel/reference" target="_blank" rel="noopener">Meta always requires <code>value</code> and <code>currency</code></a>. On the others they&rsquo;re optional. An <code>AddToCart</code> without a currency isn&rsquo;t broken, although a value without a currency is worth fixing.</p>
+<p><strong>Dynamic ads are stricter.</strong> Meta now calls them Advantage+ catalog ads. For those, <code>AddToCart</code> needs <code>contents</code>, and <code>ViewContent</code>, <code>Search</code> and <code>Purchase</code> need <code>contents</code> or <code>content_ids</code>. Each entry in <code>contents</code> needs an <code>id</code> and a <code>quantity</code>.</p>
+<div class="ar-call key"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>Key check</p><p><strong>A click on &ldquo;Checkout&rdquo; isn&rsquo;t a purchase.</strong> Most people who click it never finish. If <code>Purchase</code> fires there, your reports count orders that don&rsquo;t exist. And no public scan or browser check can validate <code>Purchase</code> without a real, approved test order.</p></div>
+</section>
+
+<section id="store-test">
+<h2>Test a store step by step</h2>
+<p>Do these steps in order, one action at a time, with the Pixel Helper and the Network tab open. For every step, note the time and use one of four results.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/meta-pixel-testing/meta-pixel-ecommerce-event-flow-mobile.svg" width="640" height="1124" /><img src="/assets/images/meta-pixel-testing/meta-pixel-ecommerce-event-flow.svg" width="1200" height="484" alt="Meta Pixel ecommerce event flow: PageView on the homepage, ViewContent on a product, AddToCart after the cart action, InitiateCheckout at checkout, and Purchase marked separately as not tested until an approved test order." loading="lazy" decoding="async" /></picture><figcaption>Four events can be checked on a live store without buying. Purchase stays &ldquo;not tested&rdquo; until the owner approves a test order.</figcaption></figure>
+<div class="ar-table"><table><caption>Four results, and when to use them</caption><thead><tr><th scope="col">Result</th><th scope="col">Use it when</th></tr></thead><tbody><tr><th scope="row"><span class="ar-b obs">Passed</span></th><td data-l="Use it when">You did the action once and saw the right event, Pixel ID and details in the browser. Note receipt separately</td></tr><tr><th scope="row"><span class="ar-b crit">Failed</span></th><td data-l="Use it when">You did the action properly and the evidence shows a fault, such as the wrong product ID</td></tr><tr><th scope="row"><span class="ar-b unv">Not tested</span></th><td data-l="Use it when">You didn&rsquo;t do the action, or weren&rsquo;t allowed to</td></tr><tr><th scope="row"><span class="ar-b imp">Inconclusive</span></th><td data-l="Use it when">You did it, but something blocks a clear answer, such as missing access or a blocked request</td></tr></tbody></table></div>
+<p>Not tested and inconclusive never turn into passed just because nothing looked wrong.</p>
+<h3>1. Homepage: the Meta Pixel installation and PageView test</h3>
+<ul>
+<li><strong>Do:</strong> open the homepage in a clean session and make your cookie choice.</li>
+<li><strong>Expect:</strong> one <code>PageView</code> with your Pixel ID.</li>
+<li><strong>Pass:</strong> one request, right ID. <strong>Fail:</strong> consent given, no blocker, and still nothing. <strong>Inconclusive:</strong> you can&rsquo;t tell whether something blocked it.</li>
+<li><strong>Retest:</strong> reload once, then open a second page. Sites that change pages without a full reload need this second check.</li>
+</ul>
+<h3>2. Product page: ViewContent</h3>
+<ul>
+<li><strong>Do:</strong> open one product.</li>
+<li><strong>Expect:</strong> <code>ViewContent</code> with this product&rsquo;s ID.</li>
+<li><strong>Pass:</strong> the ID on the request belongs to this product, and <code>content_type</code> fits it: <code>product</code> for a product or variant ID, <code>product_group</code> for a group ID.</li>
+<li><strong>Catalog match:</strong> a separate check. Until you&rsquo;ve compared the ID with the product feed, write &ldquo;ID sent, catalog not checked&rdquo;.</li>
+<li><strong>Retest:</strong> open a second product and check that the ID changes.</li>
+</ul>
+<h3>3. Variant: the detail people skip</h3>
+<ul>
+<li><strong>Do:</strong> choose another size or color.</li>
+<li><strong>Expect:</strong> not necessarily a new event. Many stores send nothing here, and that&rsquo;s fine.</li>
+<li><strong>Check:</strong> the next <code>AddToCart</code> must carry the variant you chose and its price, not the default one.</li>
+</ul>
+<h3>4. Add to cart: AddToCart</h3>
+<ul>
+<li><strong>Do:</strong> add the product once. Then wait a few seconds.</li>
+<li><strong>Expect:</strong> one <code>AddToCart</code> after the click. If a cart drawer slides open, the page hasn&rsquo;t changed, so don&rsquo;t expect another <code>PageView</code>.</li>
+<li><strong>Pass:</strong> one request, right variant, right quantity. <strong>Fail:</strong> the cart shows the product, consent is given and nothing was sent.</li>
+<li><strong>Retest:</strong> add two units, and use the quick-add button on a collection page. They&rsquo;re often built separately.</li>
+</ul>
+<h3>5. Checkout: InitiateCheckout</h3>
+<ul>
+<li><strong>Do:</strong> enter checkout in the same tab. Don&rsquo;t fill in anything personal.</li>
+<li><strong>Expect:</strong> one <code>InitiateCheckout</code>. Entering checkout again can send it again, and that&rsquo;s a second action.</li>
+<li><strong>Inconclusive:</strong> checkout opens on a domain or in a sandbox that your tools can&rsquo;t follow.</li>
+</ul>
+<h3>6. Purchase: only with an approved test order</h3>
+<ul>
+<li><strong>Do:</strong> use a development store or a payment test mode, with the owner&rsquo;s yes. On Shopify, <a href="https://help.shopify.com/en/manual/checkout-settings/test-orders/payments-test-mode" target="_blank" rel="noopener">store-wide test mode blocks real card orders</a>, so don&rsquo;t switch it on in a live store.</li>
+<li><strong>Expect:</strong> one <code>Purchase</code> with the order&rsquo;s value and currency.</li>
+<li><strong>Pass:</strong> one request, correct value, and receipt confirmed in Events Manager.</li>
+<li><strong>Retest:</strong> reload the confirmation page. A second <code>Purchase</code> for the same order is a fault.</li>
+</ul>
+<div class="ar-call ex"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4"/></svg>Example</p><p>On Shopify, pixels often run in a sandbox and wait for the store&rsquo;s cookie banner. Browser helpers can miss them. My guide to <a href="/guides/shopify-pixel-testing">testing Shopify pixels and customer events</a> covers Shopify&rsquo;s own test tool, consent and test orders.</p></div>
+</section>
+
+<section id="troubleshooting">
+<h2>Why isn&rsquo;t my Meta event firing?</h2>
+<p>Four questions find most faults. Stop at the first &ldquo;no&rdquo; and go to the matching row.</p>
+<ol>
+<li><strong>Does <code>fbevents.js</code> load?</strong> No: rows 1 to 3, or row 8.</li>
+<li><strong>Is <code>PageView</code> sent to the right ID?</strong> No: rows 2, 3 and 8.</li>
+<li><strong>Is the event sent after the action?</strong> No: row 4. With wrong details: rows 5 and 6. Twice: row 7.</li>
+<li><strong>Does it show in Events Manager?</strong> No: row 9.</li>
+</ol>
+<div class="ar-table ar-wide"><table><caption>Meta Pixel troubleshooting table</caption><thead><tr><th scope="col">Symptom</th><th scope="col">Likely causes</th><th scope="col">How to check</th><th scope="col">Fix</th><th scope="col">Evidence after the fix</th></tr></thead><tbody><tr><th scope="row">1. No Pixel found</th><td data-l="Likely causes">Never installed, removed with a theme change, or only on some pages</td><td data-l="How to check">Search the Network tab for <code>fbevents.js</code> on several page types</td><td data-l="Fix">Install it once, in one place</td><td data-l="Evidence after the fix"><code>PageView</code> on every page type</td></tr><tr><th scope="row">2. Wrong Pixel ID</th><td data-l="Likely causes">An old account, a copied theme, an agency&rsquo;s Pixel</td><td data-l="How to check">Compare <code>id</code> in the request with Events Manager</td><td data-l="Fix">Correct the ID in the app, tag or theme</td><td data-l="Evidence after the fix">The new ID in the request, and no old one</td></tr><tr><th scope="row">3. Script blocked</th><td data-l="Likely causes">Ad blocker, browser privacy, or the site&rsquo;s own security policy</td><td data-l="How to check">Clean profile first. Then look for a blocked row and a console message</td><td data-l="Fix">For a security policy, <a href="https://developers.facebook.com/documentation/meta-pixel/advanced" target="_blank" rel="noopener">allow Meta&rsquo;s script address</a>. Visitors&rsquo; blockers aren&rsquo;t yours to fix</td><td data-l="Evidence after the fix">The script loads in a clean profile</td></tr><tr><th scope="row">4. Event missing after the action</th><td data-l="Likely causes">Trigger tied to an old button, a drawer or quick-add nobody covered, a script error</td><td data-l="How to check">Do the action once and watch the console. Try each button that does the same job</td><td data-l="Fix">Trigger on the real action, not on a button&rsquo;s text or color</td><td data-l="Evidence after the fix">One event for every way to do it</td></tr><tr><th scope="row">5. Wrong product ID</th><td data-l="Likely causes">Parent ID instead of variant ID, a prefix the feed doesn&rsquo;t use, the last product&rsquo;s ID</td><td data-l="How to check">Compare <code>content_ids</code> with the feed for two products</td><td data-l="Fix">Send the ID format your catalog uses</td><td data-l="Evidence after the fix">Two products, two matching IDs</td></tr><tr><th scope="row">6. Wrong value or currency</th><td data-l="Likely causes">A currency symbol in the value, a comma as decimal sign, a fixed currency</td><td data-l="How to check">Compare with the price on the page. Test a second currency if you sell in one</td><td data-l="Fix">Send a plain number and a three-letter code, such as <code>18.00</code> and <code>USD</code></td><td data-l="Evidence after the fix">Right values for one and two units</td></tr><tr><th scope="row">7. The same event twice</th><td data-l="Likely causes">Theme code plus app, or two tags in Tag Manager</td><td data-l="How to check">Same action, event name <em>and</em> Pixel ID. Then compare <code>eid</code> and the Initiator column</td><td data-l="Fix">Keep one source. Plan the switch so no gap opens</td><td data-l="Evidence after the fix">One action, one request</td></tr><tr><th scope="row">8. Nothing before or after consent</th><td data-l="Likely causes">The banner&rsquo;s choice never reaches the Pixel</td><td data-l="How to check">Repeat with accept, reject and accept later</td><td data-l="Fix">Fix the link between the banner and the tag</td><td data-l="Evidence after the fix">The three results in the <a href="#consent">consent table</a></td></tr><tr><th scope="row">9. Request sent, Events Manager empty</th><td data-l="Likely causes">Wrong Pixel selected, site not opened from the tool, a delay, or an event Meta filters</td><td data-l="How to check">Match ID and time. Try again later, in a clean profile</td><td data-l="Fix">Whatever that check shows. If all fits, ask someone with account access to read the diagnostics</td><td data-l="Evidence after the fix">The event in Test Events, at your test time</td></tr></tbody></table></div>
+<h3>What&rsquo;s a real duplicate?</h3>
+<p>Count one action, one event name and one Pixel ID. Then:</p>
+<ul>
+<li><strong>Two Pixel IDs, one event each:</strong> not a duplicate. <a href="https://developers.facebook.com/documentation/meta-pixel/guides/track-multiple-events" target="_blank" rel="noopener">Every Pixel on the page receives a normal <code>track</code> call</a>, so check whether both are meant to be there.</li>
+<li><strong>One browser event and one server event:</strong> usually a planned pair. Meta merges them when <a href="https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events" target="_blank" rel="noopener">the event name and event ID match, within 48 hours</a>. The browser shows you only half of that pair. How it works is explained in <a href="/guides/meta-capi-deduplication-event-id">how <code>event_id</code> stops double counting</a>.</li>
+<li><strong>Two browser requests, same Pixel, same action:</strong> a duplicate candidate. Repeat the test once before you remove anything.</li>
+</ul>
+<p>On Shopify, there&rsquo;s a common version of row 7: <a href="https://help.shopify.com/en/manual/promoting-marketing/analyze-marketing/meta-pixel" target="_blank" rel="noopener">a Pixel left in the theme while the Meta app adds its own</a>. If the tags live in Google Tag Manager, a messy container is often the cause, and that&rsquo;s <a href="/google-tag-manager-consultant">Tag Manager work</a> rather than a Pixel problem.</p>
+</section>
+
+<section id="consent">
+<h2>How do I test event firing after consent?</h2>
+<p>Run the same action three times, each in a fresh private window. Write down three times for each run: the action, the cookie choice and the request.</p>
+<div class="ar-table"><table><caption>Three consent runs</caption><thead><tr><th scope="col">Run</th><th scope="col">What to do</th><th scope="col">What you might see</th><th scope="col">What to conclude</th></tr></thead><tbody><tr><th scope="row">Accept first</th><td data-l="What to do">Accept, then add to cart</td><td data-l="What you might see">One event after the action</td><td data-l="What to conclude">This is your normal test</td></tr><tr><th scope="row">Reject</th><td data-l="What to do">Reject, then add to cart</td><td data-l="What you might see">No Meta request, if the site is set up to wait</td><td data-l="What to conclude">A request here deserves a question to the site&rsquo;s owner. It isn&rsquo;t proof of a violation</td></tr><tr><th scope="row">Accept later</th><td data-l="What to do">Add to cart, wait, then accept</td><td data-l="What you might see">Nothing, a late event, or events from then on</td><td data-l="What to conclude">Depends on the setup. Compare the three times before you call it a duplicate</td></tr></tbody></table></div>
+<p>Meta gives sites a way to hold the Pixel back: <a href="https://developers.facebook.com/documentation/meta-pixel/implementation/gdpr" target="_blank" rel="noopener"><code>fbq(&#39;consent&#39;, &#39;revoke&#39;)</code> pauses it and <code>grant</code> resumes it</a>. That page doesn&rsquo;t say what happens to events in between, so test it instead of assuming. Other sites don&rsquo;t load the Pixel at all before consent. Both designs can be right.</p>
+<p>Rules differ by country and by how a site uses the data. A browser test shows what happened, not whether it was legal, so leave that question to a privacy professional.</p>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p>Never get around a consent banner to make a test pass, and don&rsquo;t loosen its settings on a live site. If an event only works when consent is ignored, the event isn&rsquo;t working.</p></div>
+</section>
+
+<section id="fix-retest">
+<h2>Fix, retest and record</h2>
+<p>Meta&rsquo;s ad delivery and reports work with the events they get. If <code>Purchase</code> is missing, a campaign can look worse than it is. If it&rsquo;s sent twice, it can look better. Wrong product IDs can show people the wrong products. How much that costs depends on the account, so be careful with anyone who gives you a percentage before looking at it.</p>
+<ol>
+<li><strong>Record the fault</strong> with the action, time, Pixel ID and consent choice.</li>
+<li><strong>Find the first broken level:</strong> script, event call, request or receipt.</li>
+<li><strong>Change one thing.</strong> Two changes at once, and you won&rsquo;t know which one helped.</li>
+<li><strong>Repeat the same action</strong> in a clean session.</li>
+<li><strong>Check the neighbors.</strong> Test one event before and one after, because a fix often touches both.</li>
+<li><strong>Date the result</strong> and test again after theme, app or consent changes.</li>
+</ol>
+<h3>Example evidence log</h3>
+<p>The data is made up. Copy the table and replace the rows with your own.</p>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" data-copy="ar-sheet">Copy evidence log</button><span role="status"></span></div>
+<div id="ar-sheet">
+<div class="ar-table ar-wide sheet"><table><caption><span class="ar-ex">Example</span> Meta Pixel evidence log</caption><thead><tr><th scope="col">Action</th><th scope="col">Event</th><th scope="col">Pixel ID</th><th scope="col">Parameter evidence</th><th scope="col">Consent</th><th scope="col">Status</th><th scope="col">Recommendation</th></tr></thead><tbody><tr><th scope="row">Opened homepage</th><td data-l="Event"><code>PageView</code></td><td data-l="Pixel ID">12345•••</td><td data-l="Parameter evidence">Page address correct</td><td data-l="Consent">Accepted</td><td data-l="Status"><span class="ar-b obs">Passed</span></td><td data-l="Recommendation">None. Receipt confirmed</td></tr><tr><th scope="row">Opened green mug</th><td data-l="Event"><code>View<wbr>Content</code></td><td data-l="Pixel ID">12345•••</td><td data-l="Parameter evidence">ID <code>MUG-GREEN</code> sent. Catalog not checked</td><td data-l="Consent">Accepted</td><td data-l="Status"><span class="ar-b obs">Passed</span></td><td data-l="Recommendation">Receipt confirmed. Compare the ID with the product feed</td></tr><tr><th scope="row">Added green mug</th><td data-l="Event"><code>AddToCart</code></td><td data-l="Pixel ID">&ndash;</td><td data-l="Parameter evidence">No request in two tries</td><td data-l="Consent">Accepted</td><td data-l="Status"><span class="ar-b crit">Failed</span></td><td data-l="Recommendation">Check the trigger on the cart drawer</td></tr><tr><th scope="row">Entered checkout</th><td data-l="Event"><code>Initiate<wbr>Checkout</code></td><td data-l="Pixel ID">12345•••</td><td data-l="Parameter evidence">Sent, 1 item, 18.00 USD</td><td data-l="Consent">Accepted</td><td data-l="Status"><span class="ar-b imp">Inconclusive</span></td><td data-l="Recommendation">Not in Test Events yet. Compare ID and time, then test again</td></tr><tr><th scope="row">Completed order</th><td data-l="Event"><code>Purchase</code></td><td data-l="Pixel ID">&ndash;</td><td data-l="Parameter evidence">&ndash;</td><td data-l="Consent">&ndash;</td><td data-l="Status"><span class="ar-b unv">Not tested</span></td><td data-l="Recommendation">Needs an approved test order</td></tr></tbody></table></div>
+</div>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/meta-pixel-testing/meta-pixel-event-evidence-mobile.webp" width="750" height="604" /><img src="/assets/images/meta-pixel-testing/meta-pixel-event-evidence.webp" width="1200" height="520" alt="Illustrated evidence panel: ViewContent observed with a product ID, catalog match not checked, AddToCart expected but missing, and InitiateCheckout sent but not yet seen in Events Manager." loading="lazy" decoding="async" /></picture><figcaption>The same log as a picture: one event seen, one missing, one sent but not verified. Synthetic data, not a real Meta screen.</figcaption></figure>
+<p>The faults will rarely be only on Meta&rsquo;s side. To check GA4, Google Ads and the data layer the same way, use the <a href="/guides/website-tracking-audit-checklist">website tracking audit checklist</a>. If you&rsquo;d rather have someone check the browser and the accounts together, that&rsquo;s my <a href="/audit">professional tracking audit</a>.</p>
+</section>
+
+<section id="checklist">
+<h2>Meta Pixel testing checklist</h2>
+<p>Work from top to bottom for one Pixel at a time. Your ticks stay in this browser and aren&rsquo;t sent anywhere. Tick a box when you&rsquo;ve done the check, even if the result was a fail.</p>
+<div class="ar-progress" data-progress="ar-list" data-key="meta-pixel-testing">
+<p class="ar-progress-n" id="ar-progress-n" role="status"><strong>0 of 20</strong> checks completed</p>
+<progress max="20" value="0" aria-labelledby="ar-progress-n"></progress>
+<p class="ar-progress-d">This counts the boxes you tick. It doesn&rsquo;t check your website or give it a score.</p>
+</div>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" id="ar-print">Print checklist</button><button type="button" class="btn btn-secondary" data-copy="ar-list">Copy for a spreadsheet</button><button type="button" class="btn ar-reset" data-reset aria-expanded="false" aria-controls="ar-confirm">Reset ticks</button><span role="status"></span></div>
+<div class="ar-confirm" id="ar-confirm" role="group" aria-labelledby="ar-confirm-q" hidden><p id="ar-confirm-q">Clear all your ticks? This can&rsquo;t be undone.</p><button type="button" class="btn btn-primary" data-reset-yes>Yes, clear them</button><button type="button" class="btn btn-secondary" data-reset-no>Keep my ticks</button></div>
+<div class="ar-list" id="ar-list"><table><caption>Meta Pixel testing checklist, 20 checks</caption><thead><tr><th scope="col">Done</th><th scope="col">Check</th><th scope="col" class="nt">Evidence or notes</th></tr></thead><tbody><tr class="grp"><th scope="colgroup" colspan="3">Before you start<span class="ar-count">0 of 4</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck1" /></td><td><label for="ck1">You have permission to test this site</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck2" /></td><td><label for="ck2">The expected Pixel ID comes from the ad account, not from the page</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck3" /></td><td><label for="ck3">Pages, actions and expected events are written down</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck4" /></td><td><label for="ck4">The session is clean: no ad blocker, and consent, device and country are noted</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Pixel and PageView<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck5" /></td><td><label for="ck5">The Pixel&rsquo;s script loads on every page type</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck6" /></td><td><label for="ck6">One <code>PageView</code> per page goes to the right Pixel ID</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck7" /></td><td><label for="ck7">Any other Pixel ID on the site is there on purpose</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Shop events<span class="ar-count">0 of 5</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck8" /></td><td><label for="ck8"><code>ViewContent</code> carries the ID of the product on screen</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck9" /></td><td><label for="ck9">The variant you choose is the one in <code>AddToCart</code></label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck10" /></td><td><label for="ck10"><code>AddToCart</code> fires once per add, from every add button</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck11" /></td><td><label for="ck11"><code>InitiateCheckout</code> fires when checkout starts, not earlier</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck12" /></td><td><label for="ck12"><code>Search</code>, <code>AddToWishlist</code> and <code>AddPaymentInfo</code> were tested, or don&rsquo;t apply</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Details and duplicates<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck13" /></td><td><label for="ck13">Product IDs were compared with the catalog or feed, or are marked not checked</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck14" /></td><td><label for="ck14">Value and currency are right for one and two units</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck15" /></td><td><label for="ck15">One action sends one event per Pixel ID</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Consent and receipt<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck16" /></td><td><label for="ck16">Accept, reject and accept later were each tested</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck17" /></td><td><label for="ck17">Test Events shows the event, or receipt is marked as not verified</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Purchase and records<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck18" /></td><td><label for="ck18"><code>Purchase</code> was tested with an approved test order, or is marked not tested</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck19" /></td><td><label for="ck19">Each result has a time and a status, with no personal data</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck20" /></td><td><label for="ck20">Every fix was retested in a clean session</label></td><td class="nt" aria-label="Notes"></td></tr></tbody></table></div>
+</section>
+<section id="faq" class="ar-faq"><h2>Common questions</h2><details><summary><h3>How do I know if my Meta Pixel is working?</h3></summary><p>Do one action and look for one request to facebook.com/tr with your Pixel ID and the right event name. Then check that Test Events in Events Manager shows it. If you only have the request, the Pixel sends data, but receipt isn&rsquo;t verified.</p></details><details><summary><h3>Can I test Meta Pixel events without Events Manager?</h3></summary><p>Yes, up to a point. The Pixel Helper and the Network tab show which events leave your browser and what they carry. They can&rsquo;t show whether Meta received them, or whether server events work.</p></details><details><summary><h3>Why is ViewContent or AddToCart not firing?</h3></summary><p>The usual causes are missing consent, an ad blocker, or a trigger that doesn&rsquo;t cover the button you used. Test in a clean session, watch the browser console and try the product page and the quick-add button separately.</p></details><details><summary><h3>Why does Pixel Helper show an event but Events Manager doesn&rsquo;t?</h3></summary><p>Often a different Pixel ID is selected, or the site wasn&rsquo;t opened from Test Events. An event can also be delayed, blocked on the way or filtered by Meta. Compare the ID and the time first, and treat the result as inconclusive until you&rsquo;ve found the cause.</p></details><details><summary><h3>How can I test Purchase events safely?</h3></summary><p>Use a development store or your payment provider&rsquo;s test mode, with the owner&rsquo;s approval. If the Pixel is the live one, the test purchase can count in Meta&rsquo;s reports, so keep it to one or two and write down the times.</p></details><details><summary><h3>Can a website-only audit verify Meta CAPI?</h3></summary><p>No. Conversions API events go from a server to Meta and never reach the browser. To verify them you need Events Manager access, or the server&rsquo;s own logs plus Events Manager.</p></details><details><summary><h3>How do I check whether an event is firing twice?</h3></summary><p>Do the action once and count the requests with the same event name and the same Pixel ID. Two of them is a duplicate candidate. Different Pixel IDs, or one browser and one server event, aren&rsquo;t duplicates by themselves.</p></details><details><summary><h3>Is the Meta Pixel Helper still available?</h3></summary><p>Yes, under a new name. Meta now calls it Meta Ads Data Advisor. It still shows Pixels and events, and it can also set things up if you log in and approve it.</p></details></section>
+<section id="next">
+<h2>Start with one event</h2>
+<p>Pick the event your ads are optimized for. Do the action once and follow it as far as you can: script, event call, request, receipt. The first level where the evidence stops is where the work starts. Everything after it can wait.</p>
+</section>
+</div>
+      </div></div>
+    </article>
+    <section class="ar-rel tint" aria-labelledby="rel-a"><div class="ds-container"><h2 id="rel-a">Related guides</h2><ul class="ar-cards"><li><img src="/assets/images/shopify-pixel-testing/tracking-audit-checklist-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/website-tracking-audit-checklist">Website Tracking Audit Checklist: Verify Tags, Events and Consent</a></h3><p>Check GA4, Google Ads, consent and the data layer the same way, in 35 checks.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/meta-pixel-testing/shopify-pixel-testing-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/shopify-pixel-testing">How to Test Shopify Customer Events &amp; Web Pixels</a></h3><p>Use Shopify&rsquo;s own test tool for app pixels, custom pixels and Tag Manager.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/tracking-audit/meta-capi-deduplication-guide-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/meta-capi-deduplication-event-id">Meta CAPI Deduplication: How event_id Stops Double Counting</a></h3><p>Stop browser and server events from being counted twice with one shared ID.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li></ul></div></section>
+    <section class="ar-rel" aria-labelledby="rel-s"><div class="ds-container"><h2 id="rel-s">Related tracking services</h2><ul class="ar-cards"><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v6H4zM4 14h16v6H4zM8 8h.01M8 17h.01M12 8h4M12 17h4"/></svg></span><h3><a href="/meta-capi-setup">Meta CAPI Setup</a></h3><p>Server events next to your Pixel, matched by event ID and confirmed in your account.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/></svg></span><h3><a href="/audit">Professional Tracking Audit</a></h3><p>A full check of your tracking, with account access you approve, and a prioritized fix list.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9zM9 12h6"/></svg></span><h3><a href="/google-tag-manager-consultant">Google Tag Manager Consultant</a></h3><p>Clean containers, a proper data layer and triggers that fire when they should.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li></ul></div></section>
+    <div data-lead-form-slot></div>
+  </main>
+
+  <!-- =========================================================================
+       11. SHARED SITE FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="ds-container">
+      <div class="footer-top">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <a href="/" class="site-logo">
+            rehan<span>.</span>asadi
+          </a>
+          <p>
+            Tracking today. Smarter decisions tomorrow. GA4, GTM, and Server-Side tracking specialist.
+          </p>
+          <div class="footer-badge" style="margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--ds-accent);">
+            <span class="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--ds-success); display: inline-block;"></span> Available for New Projects
+          </div>
+        </div>
+
+        <!-- Navigation Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/case-studies">Case Studies</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/tracking-audit-tool">Free Tracking Checker</a></li>
+            <li><a href="/audit">Contact &amp; Audit</a></li>
+          </ul>
+        </div>
+
+        <!-- Services Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Services</div>
+          <ul class="footer-links">
+            <li><a href="/ga4-consultant">GA4 Consultant</a></li>
+            <li><a href="/google-tag-manager-consultant">Google Tag Manager</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side Tracking</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-conversion-tracking">Google Ads Tracking</a></li>
+            <li><a href="/services#shopify">Shopify Tracking</a></li>
+            <li><a href="/services#retainer">Retainer Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Guides Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Guides</div>
+          <ul class="footer-links">
+            <li><a href="/shopify-ga4-tracking">Shopify GA4 Fix</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side GTM</a></li>
+            <li><a href="/ga4-not-tracking-conversions">GA4 Troubleshooting</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-for-doctors-guide">Doctors Ads Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rehan Asadi. All rights reserved. Clean data. Confident scaling.</p>
+        <div class="footer-meta-links" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Proof</a>
+          <a href="https://linkedin.com/in/rehanasadi" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/Iamrehan__" target="_blank" rel="noopener">X</a>
+          <a href="https://www.instagram.com/measurewithrehan" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp CTA Button -->
+  <a class="whatsapp-float-cta" href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20want%20to%20discuss%20GA4%20setup." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+    <span class="wa-icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M13.601 2.326A7.854 7.854 0 0 0 6.546 14.8L6 16.8l2.048-.537a7.854 7.854 0 1 0 5.553-13.937zm4.423 11.36c-.186.523-.996.978-1.39 1.043-.36.058-.821.082-1.325-.08-.306-.099-.699-.229-1.206-.447-2.123-.918-3.509-3.061-3.616-3.205-.106-.143-.864-1.15-.864-2.194 0-1.044.548-1.558.743-1.77.194-.212.424-.266.566-.266.142 0 .283.001.407.007.131.006.306-.05.478.363.186.449.63 1.551.686 1.664.056.114.093.247.018.39-.074.143-.111.231-.222.354-.112.123-.236.274-.337.368-.112.111-.228.231-.099.453.13.223.576.949 1.235 1.537.848.757 1.563.991 1.785 1.102.223.111.353.093.484-.056.13-.149.557-.649.706-.871.149-.223.298-.186.502-.112.205.075 1.299.612 1.522.723.223.112.372.168.427.261.056.093.056.539-.13 1.062z"></path></svg>
+    </span>
+    <span class="wa-text">Chat on WhatsApp</span>
+  </a>
+
+  <!-- Mobile Drawer Toggle Script -->
+  <script>
+    (function() {
+      var toggle = document.getElementById('mobile-toggle');
+      var drawer = document.getElementById('mobile-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function() {
+          var expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', !expanded);
+          drawer.hidden = expanded;
+        });
+      }
+    })();
+  </script>
+  <script src="/assets/lead-form.js" defer></script>
+  <script src="/assets/article.js" defer></script>
+</body>
+</html>
