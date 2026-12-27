@@ -158,7 +158,7 @@
     window.lfOpenPopup = function () { shown = false; open(); }; // handy for testing
   }
 
-  function init() { var inline = addInline(); addPopup(inline); }
+  function init() { var inline = addInline(); if (!document.querySelector('[data-no-lead-popup]')) addPopup(inline); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
