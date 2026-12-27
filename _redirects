@@ -60,6 +60,8 @@
 # Tracking audit tool (Dec 2026)
 /tracking-audit-tool.html                               /tracking-audit-tool                               308
 /tracking-audit-tool/                                   /tracking-audit-tool                               308
+/signal-audit-extension-privacy.html                    /signal-audit-extension-privacy                    308
+/signal-audit-extension-privacy/                        /signal-audit-extension-privacy                    308
 
 # Guides live under /guides/. The checklist moved there from the root (301), so its old addresses go straight to the new one.
 /website-tracking-audit-checklist                       /guides/website-tracking-audit-checklist           301
