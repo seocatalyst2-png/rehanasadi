@@ -165,3 +165,40 @@ test('purchase sits apart: no column, no penalty, its own checklist', () => {
   assert.ok(!r.steps.some((x) => x[1] === 'purchase')); assert.equal(r.testable, 4); assert.equal(r.score, 100); assert.ok(!r.issues.some((i) => /purchase/i.test(i.title)));
   assert.match(r.purchase.todo[0], /GTM-1/); assert.deepEqual(r.purchase.tags, ['Google Analytics']); assert.equal(audit(store({ type: 'lead', steps: { home: 'ok' } })).purchase, null);
 });
+test('Meta that was only triggered is never called covered or sent', () => {
+  const four = (p, x) => ['page', 'product', 'cart', 'checkout'].map((k) => hit(p, k, k, { eid: true, ...x })), work = (hits) => audit(store({ hits })).summary.working.join(' ');
+  const asked = work([...four('meta', { called: true }), ...four('ga4')]);
+  assert.match(asked, /Google Analytics covers every step we tested/); assert.doesNotMatch(asked, /Meta[^.]*covers?\b/); assert.match(asked, /triggers Meta at every step we tested, but delivery isn't confirmed/); assert.match(asked, /Meta shop event is given an event ID/);
+  assert.match(work(four('meta')), /Meta covers every step we tested/);
+  assert.match(work([...four('meta', { called: true }).slice(1), ...four('meta').slice(0, 1)]), /some of those events weren't confirmed/);
+});
+test('exposure counts only events that left the browser', () => {
+  const four = (p, x) => ['page', 'product', 'cart', 'checkout'].map((k) => hit(p, k, k, x)), x = audit(store({ hits: [...four('meta', { called: true }), ...four('ga4')] })).exposure;
+  assert.match(x.factors[0].text, /All 4 recorded events were addressed to Google Analytics\./); assert.match(x.factors[0].text, /4 Meta events were only triggered, so they aren't counted/);
+  assert.equal(audit(store({ hits: four('meta', { called: true }) })).exposure, null);
+});
+test('tag weight: a script asked for again counts once, another tag ID does not', () => {
+  const q = (url, bytes, from) => ({ url, bytes, ms: 100, from, script: true }), g = 'https://www.googletagmanager.com/gtag/js?id=';
+  const t = sum([q(g + 'G-1', 102400, 1), q(g + 'G-1&cx=c&gtm=45', 102400, 2), q(g + 'G-1&l=dataLayer#x', 0, 3), q(g + 'AW-2', 51200, 4)], 'a.com');
+  assert.deepEqual([t.requests, t.scripts, t.kb], [4, 2, 150]); assert.deepEqual(t.top.map((r) => r.file), ['www.googletagmanager.com/gtag/js (G-1)', 'www.googletagmanager.com/gtag/js (AW-2)']);
+});
+test('tag weight: a vendor\'s own website is not weighed as its tracking', () => {
+  const q = (url, from) => ({ url, bytes: 10240, ms: 100, from, script: true });
+  const list = [q('https://stape.io/_next/static/chunks/main.js', 1), q('https://cdn.stape.io/app.js', 2), q('https://sgtm.stape.io/x.js', 3), q('https://sgtm.stape.io/_next/static/a.js', 4), q('https://connect.facebook.net/en_US/fbevents.js', 5)];
+  assert.deepEqual(sum(list, 'stape.io', ['sgtm.stape.io', 'www.stape.io']).top.map((r) => r.who), ['Your tagging server', 'Meta']);
+  assert.equal(sum([q('https://eu.stape.io/x.js', 1)], 'shop.com').top[0].who, 'Stape'); assert.equal(sum([q('https://shop.com/cdn-cgi/zaraz/s.js', 1)], 'shop.com').top[0].who, 'Cloudflare Zaraz');
+});
+test('GA4 behind a tagging server is unverified, not missing', () => {
+  const tags = (state) => [{ id: 'GTM-1', version: '1', tags: [{ p: 'ga4', type: 'x', id: 'G-9', ev: '', state, n: 1 }] }];
+  const run = (x) => audit(store({ type: 'lead', steps: { home: 'ok' }, loads: [{ p: 'gtm', id: 'GTM-1' }], hits: [hit('meta', 'page', 'PageView')], gtm: tags('live'), cookies: [{ name: 'FPID', server: true, days: 400 }], ...x }));
+  const r = run(), i = r.issues.find((x) => x.p === 'ga4'); assert.match(i.title, /likely sent through your server/); assert.equal(i.cost, 0); assert.ok(!r.issues.some((x) => /No Google Analytics 4/.test(x.title)));
+  assert.equal(r.grid.find((g) => g.p === 'ga4').cells[0], 'unverified'); assert.deepEqual(r.grid.find((g) => g.p === 'ga4').ids, ['G-9']);
+  assert.match(run({ cookies: [{ name: '_ga', server: false, days: 400 }], servers: [{ type: 'gtm', host: 'sgtm.a.com' }] }).issues.find((x) => /through your server/.test(x.title))?.title || '', /likely/);
+  for (const x of [{ gtm: tags('paused') }, { cookies: [] }, { cookies: [{ name: '_ga', server: false, days: 400 }] }, { cookies: [{ name: '_ga', server: false, days: 400 }], servers: [{ type: 'capig', host: 'capig.a.com' }] }]) assert.equal(run(x).issues.find((y) => /No Google Analytics 4/.test(y.title))?.cost, 10);
+});
+test('one answer to who set a cookie, in every part of the report', () => {
+  const r = (server) => audit(store({ hits: [hit('ga4', 'page', 'page_view')], servers: [{ type: 'cookie', host: 'stape_consent' }], cookies: [{ name: 'stape_consent', server, days: 365 }] }));
+  const js = r(false), http = r(true);
+  assert.equal(js.cookies[0].by, 'JavaScript'); assert.equal(js.server.level, 'none'); assert.doesNotMatch(js.cards.find((c) => c.title === 'Server-side tracking').text, /stape_consent/);
+  assert.equal(http.cookies[0].by, 'HTTP server'); assert.equal(http.server.level, 'strong'); assert.deepEqual(http.server.strong.map((x) => x.host), ['stape_consent']);
+});

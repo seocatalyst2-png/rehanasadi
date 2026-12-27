@@ -104,9 +104,14 @@ function isDenied(h) { const m = /^G1([01])([01])/.exec(h.gcs || ''); return !!m
 // ---- signs of server-side tracking ----
 const SIGN = { cookie: 'Cookie set by your server', stape: 'Stape', gtm: 'Google Tag Manager from your own domain', ga4: 'Analytics events to your own domain', meta: 'Meta events to your own domain', mp: 'Analytics server endpoint', snowplow: 'Snowplow collector', capig: 'Conversions API Gateway in the Meta pixel settings', zaraz: 'Cloudflare Zaraz', elevar: 'Elevar' };
 export const signName = (t) => SIGN[t] || 'Own-domain Analytics';
+/** Whether a cookie came from a server is decided in one place, the cookie list, so no two parts of the report can disagree. Reports without that list keep their own sign. */
+function serverSigns(s) {
+  const rows = s.cookies || [], byServer = rows.filter((c) => c.server).map((c) => c.name);
+  return [...s.servers.filter((x) => x.type !== 'cookie' || !rows.some((c) => c.name === x.host)), ...byServer.map((host) => ({ type: 'cookie', host }))];
+}
 /** strong: event traffic or a server cookie was seen. tool: the tool is installed, but its server events can't be seen from a browser. dns: only a DNS record points to it. */
 export function serverSide(s) {
-  const strong = s.servers.filter((x) => /^(cookie|stape|gtm|ga4|meta|mp|snowplow|capig)$/.test(x.type)), tool = s.servers.filter((x) => /^(zaraz|elevar)$/.test(x.type));
+  const signs = serverSigns(s), strong = signs.filter((x) => /^(cookie|stape|gtm|ga4|meta|mp|snowplow|capig)$/.test(x.type)), tool = signs.filter((x) => /^(zaraz|elevar)$/.test(x.type));
   const dns = (s.dns || []).filter((d) => d.tagging && !d.used && d.who !== 'Google Cloud'), own = s.servers.filter((x) => /^(ga4|meta|gtm)$/.test(x.type)).map((x) => x.host);
   const text = [...strong, ...tool].map((x) => `${signName(x.type)} (${x.host})`).join(', '), extra = dns.length ? ` DNS also points ${dns.map((d) => `${d.host} to ${d.who}`).join(', ')}, but no tracking used it in this scan.` : '';
   const shop = s.platform === 'Shopify' && s.loads.some((l) => l.p === 'meta') ? ' Shopify\'s Meta app can also send server events, depending on its data-sharing setting. That doesn\'t show from outside.' : '';
@@ -125,7 +130,8 @@ export function speedOf(s) {
   return { ...v, rows, tone: order[worst], label: v.scripts ? ['', 'Light', 'Moderate', 'Heavy'][worst] : 'No tracking scripts seen' };
 }
 export function exposure(s, server, cm, cookies) {
-  const events = s.hits.filter((h) => h.k !== 'load' && h.via !== 'config'), direct = events.filter((h) => !h.own).length, capped = cookies.filter((c) => c.risk), out = [];
+  // An event the site only asked for never left the browser, so it isn't counted here.
+  const all = s.hits.filter((h) => h.k !== 'load' && h.via !== 'config'), events = all.filter((h) => !h.called), only = all.length - events.length, direct = events.filter((h) => !h.own).length, capped = cookies.filter((c) => c.risk), out = [];
   if (!events.length) return null; // nothing to base an estimate on
   const vendors = uniq(events.filter((h) => !h.own).map((h) => name(h.p)));
   out.push(direct === events.length ? { hit: 2, title: 'Every event goes straight to the ad platforms', text: `All ${events.length} recorded events were addressed to ${list(vendors)}. Common ad blockers stop requests to these addresses.` }
@@ -134,6 +140,7 @@ export function exposure(s, server, cm, cookies) {
     : { hit: 0, title: cookies.length ? 'No cookie falls under Safari\'s 7-day limit' : 'No tracking cookies seen', text: cookies.length ? 'They are set by a server or already expire within 7 days.' : 'There was nothing for Safari to shorten in this scan.' });
   if (cm.status !== 'none') out.push(cm.status === 'v2' ? { hit: 0, title: 'Consent Mode v2 is set up', text: 'Google can model part of what is lost when a visitor declines cookies.' } : { hit: 1, title: cm.status === 'v1' ? 'Consent Mode has no v2 signals' : 'Consent Mode is not set up', text: 'Google gets no complete consent signal, so it can\'t model visitors in Europe who decline.' });
   if (server.level !== 'none') out.push({ hit: 0, title: server.level === 'strong' ? 'Signs of server-side tracking' : server.label, text: server.text });
+  if (only) out[0].text += ` ${only} Meta event${only > 1 ? 's were' : ' was'} only triggered, so ${only > 1 ? 'they aren\'t' : 'it isn\'t'} counted.`;
   const n = out.reduce((a, x) => a + x.hit, 0);
   return { factors: out, level: n >= 4 ? 'High' : n >= 2 ? 'Medium' : 'Low', tone: n >= 4 ? 'bad' : n >= 2 ? 'warn' : 'good' };
 }
@@ -156,6 +163,11 @@ export function audit(raw) {
   s.hits = s.hits.map((h) => (h.via === 'config' && h.k !== 'load' ? { ...h, ev: 'gtag.config', k: 'load' } : h)); // reports from before v3
   const live = s.hits.filter((h) => !h.blocked), blockedP = s.blockedPlatforms || [];
   const found = uniq([...s.hits.map((h) => h.p), ...s.loads.map((l) => l.p)]).filter((p) => PLATFORMS[p]);
+  // GA4 is live in Tag Manager, no GA4 request left the browser, and its cookies come with signs of a tagging server: most likely the server sends it.
+  const server = serverSide(s), ga4Tags = (s.gtm || []).flatMap((c) => c.tags.filter((t) => t.p === 'ga4' && t.state === 'live'));
+  const ga4Cookies = s.cookies.filter((c) => /^(FPID|FPLC|_ga($|_))/.test(c.name)).map((c) => c.name);
+  const routed = ga4Tags.length > 0 && ga4Cookies.length > 0 && server.strong.some((x) => /^(gtm|ga4|mp|stape)$/.test(x.type) || (x.type === 'cookie' && /^(FPID|FPLC|_ga($|_))/.test(x.host))) && !(s.consentHeld && !s.banner?.accepted) && !blockedP.includes('ga4') && !s.hits.some((h) => h.p === 'ga4');
+  if (routed && !found.includes('ga4')) found.push('ga4');
   // A tag that loaded but never sent anything we could see. That may be our view of it, so it is not called broken.
   const silent = found.filter((p) => !blockedP.includes(p) && !s.hits.some((h) => h.p === p));
   // The store is holding tags back until cookies are accepted, and we couldn't accept them. Nothing missing here counts as a fault.
@@ -174,7 +186,7 @@ export function audit(raw) {
     return held ? 'unverified' : k !== 'click' && MAIN.includes(p) ? 'missing' : 'unseen';
   };
   const grid = [...MAIN, ...found.filter((p) => !MAIN.includes(p))].map((p) => ({
-    p, found: found.includes(p), silent: silent.includes(p), ids: uniq([...s.hits, ...s.loads].filter((x) => x.p === p).map((x) => x.id).filter(Boolean)), cells: STEPS.map((st) => cell(p, st)),
+    p, found: found.includes(p), silent: silent.includes(p), ids: uniq([...s.hits, ...s.loads, ...(routed && p === 'ga4' ? ga4Tags : [])].filter((x) => x.p === p).map((x) => x.id).filter(Boolean)), cells: STEPS.map((st) => cell(p, st)),
   }));
   const idsOf = (p) => grid.find((g) => g.p === p)?.ids || [];
 
@@ -204,6 +216,11 @@ export function audit(raw) {
     ['Open the store in a private window and check that a cookie banner appears.', 'If none appears in a country where consent is required, your tags stay off for those visitors. Fix the banner first.', 'Accept cookies and repeat the steps with each platform\'s test tool.'], waits.map((p) => `${name(p)} (${idsOf(p).join(', ') || 'no ID'})`).join(', '), 'Your tags are waiting for cookie consent', 'privacy');
   else for (const p of silent) {
     const n = name(p);
+    if (p === 'ga4' && routed) {
+      add('check', 'ga4', 'GA4 is likely sent through your server', 'not verified in the browser', `Google Analytics is live in your Tag Manager container and its cookies (${list(ga4Cookies)}) are on the site, next to signs of a tagging server. We saw no Analytics request we could read in the browser, so we can't confirm that events arrive. This takes nothing off the score.`,
+        ['Open Google Analytics, go to Admin > DebugView or Realtime, and do each step yourself.', 'In your server container, open Preview and check that the GA4 tag fires on every event.'], `GA4 tags live in ${uniq((s.gtm || []).filter((c) => c.tags.some((t) => t.p === 'ga4' && t.state === 'live')).map((c) => c.id)).join(', ')}. Server side: ${server.strong.map((x) => `${signName(x.type)} (${x.host})`).join(', ')}`);
+      continue;
+    }
     add('check', p, `${n} loaded, but we saw no events from it`, 'could not be verified', `The ${n} tag is installed. No event reached our scanner's network log at any step, so we can't say whether it works. Some tags stay silent for automated visits, and some send events from a server.` + (waiting ? ' Cookies were not accepted in this scan, which may also be the reason.' : ''),
       [`Open the site with ${HELPER[p] || 'the platform\'s own test tool'} and repeat the steps.`, p === 'meta' ? 'In Meta Events Manager, compare Browser and Server events for the last day.' : `Check recent events inside your ${n} account.`], `Tag ID: ${idsOf(p).join(', ') || 'not shown'}. Events seen: 0`);
   }
@@ -249,7 +266,7 @@ export function audit(raw) {
   }
   for (const [p, d] of Object.entries(dup)) {
     const n = name(p);
-    add('warning', p, `${n} may be counting events twice`, 'possible duplicate', 'One action sent the same event more than once within a few seconds. If the platform counts both, your numbers look better than they are.',
+    add('warning', p, `${n} may be counting events twice`, 'possible duplicate', `One action ${live.some((h) => h.p === p && !h.called) ? 'sent' : 'triggered'} the same event more than once within a few seconds. If the platform counts both, your numbers look better than they are.`,
       [s.platform === 'Shopify' ? `Check for the same ID in Settings > Customer events, in the theme code and in ${gtm.length ? gtm.join(', ') : 'any tag manager'}.` : `Check for the same ID in a plugin, in the site code and in ${gtm.length ? gtm.join(', ') : 'any tag manager'}.`, `Confirm in ${n} what was received before you remove a tag.`],
       d.map((x) => `${x.ev} ×${x.n} (${x.id || 'no ID'})`).join(', '), undefined, 'tech');
   }
@@ -269,9 +286,9 @@ export function audit(raw) {
   if (noEid.length) add('minor', noEid[0].p, 'Some events have no event ID', 'duplicates if you also send from a server', 'Meta and TikTok use the event ID to match a browser event with its server copy. Without it, both can be counted.', [`Add ${list(uniq(noEid.map((h) => (h.p === 'meta' ? 'eventID to the Meta pixel call' : 'event_id to the TikTok pixel call'))))}.`, 'Send the same ID with the matching server event.', 'If you send nothing from a server, you can leave this.'], say(noEid));
 
   const early = live.filter((h) => h.early && h.k !== 'load' && !((h.p === 'gads' || h.p === 'ga4') && isDenied(h)));
-  if (s.banner?.seen && early.length) add('warning', early[0].p, 'Tracking starts before the cookie choice', 'privacy check needed', 'A cookie banner was showing, but tracking left before anyone answered it. Some regions, such as the EU and UK, generally need consent first. Google pings sent with consent denied are not counted here.',
+  if (s.banner?.seen && early.length) add('warning', early[0].p, 'Tracking starts before the cookie choice', 'privacy check needed', (early.every((h) => h.called) ? 'A cookie banner was showing, but your site already asked Meta to send events before anyone answered it.' : 'A cookie banner was showing, but tracking left before anyone answered it.') + ' Some regions, such as the EU and UK, generally need consent first. Google pings sent with consent denied are not counted here.',
     ['Set the default consent to denied for regions that need it.', `Let your cookie banner control ${list(uniq(early.map((h) => name(h.p))))}.`, 'Ask your privacy adviser which rules apply to you.'],
-    uniq(early.map((h) => `${name(h.p)} ${h.ev}${h.gcs ? ` (${h.gcs})` : ''}`)).slice(0, 8).join(', '), undefined, 'privacy');
+    uniq(early.map((h) => `${name(h.p)} ${h.ev}${h.called ? ' (triggered)' : h.gcs ? ` (${h.gcs})` : ''}`)).slice(0, 8).join(', '), undefined, 'privacy');
 
   const cm = consentMode(s);
   if (cm.status === 'off' || cm.status === 'v1') add('check', 'gads', cm.status === 'off' ? 'Google Consent Mode isn\'t set up' : 'Consent Mode is missing the v2 signals', 'needed for visitors in Europe', `${cm.text} Google asks for these signals to build ad audiences and measure ads for people in the European Economic Area and the UK.`,
@@ -296,8 +313,8 @@ export function audit(raw) {
 
   // ---- what the website pushed against what left the browser ----
   const compare = lead ? [] : STORE.slice(1, 4).filter((x) => s.steps[x[1]] === 'ok').map(([k, , title]) => {
-    const pushed = pushedAt(k), cells = Object.fromEntries(MAIN.map((p) => [p, cell(p, STORE.find((x) => x[0] === k))])), states = Object.values(cells), miss = states.includes('missing'), seen = states.includes('seen') || states.includes('called');
-    return { title, pushed, cells, verdict: pushed.length ? (miss ? 'The site did its part. Check the tag setup.' : seen ? 'Working' : 'Pushed, but no event was seen.') : seen ? (miss ? 'Some tags get this another way. The rest don\'t.' : 'Sent without the dataLayer, for example by an app.') : miss ? 'Start with the website: nothing was pushed.' : 'Nothing to compare.' };
+    const pushed = pushedAt(k), cells = Object.fromEntries(MAIN.map((p) => [p, cell(p, STORE.find((x) => x[0] === k))])), states = Object.values(cells), miss = states.includes('missing'), sent = states.includes('seen'), seen = sent || states.includes('called');
+    return { title, pushed, cells, verdict: pushed.length ? (miss ? 'The site did its part. Check the tag setup.' : sent ? 'Working' : seen ? 'Triggered. Delivery isn\'t confirmed.' : 'Pushed, but no event was seen.') : seen ? (miss ? 'Some tags get this another way. The rest don\'t.' : `${sent ? 'Sent' : 'Triggered'} without the dataLayer, for example by an app.`) : miss ? 'Start with the website: nothing was pushed.' : 'Nothing to compare.' };
   });
 
   const sentKeys = (k) => uniq(s.hits.filter((h) => h.p === 'meta').flatMap((h) => (h.d?.[k] || '').split(', ')).filter(Boolean));
@@ -319,7 +336,6 @@ export function audit(raw) {
     if (match.length) return c('Automatic matching is off', 'bad', `Pixel ${offPixels.map((m) => m.id).join(', ')} doesn't use details from your forms, and your site passed none itself.`);
     return c('Not tested', '', found.includes('meta') ? 'We couldn\'t read this pixel\'s settings. Check Event Match Quality in Events Manager.' : 'We found no Meta pixel to check.');
   };
-  const server = serverSide(s);
   const cards = [
     { title: 'Server-side tracking', label: server.label, tone: server.tone, text: server.text },
     ...(lead ? [] : [{ title: 'Event IDs for deduplication', label: !social.length ? 'Not tested' : noEid.length ? `Missing on ${noEid.length} of ${social.length} events` : 'Present on every event', tone: !social.length ? '' : noEid.length ? 'bad' : 'good', text: !social.length ? 'We saw no Meta or TikTok shop events to check.' : 'Meta and TikTok need the same ID on the browser event and its server copy.' }]),
@@ -339,9 +355,12 @@ export function audit(raw) {
 
   // ---- the short version for someone who reads nothing else ----
   const whole = grid.filter((g) => g.found && !silent.includes(g.p) && MAIN.includes(g.p) && g.cells.some((c) => c === 'seen' || c === 'called') && !g.cells.some((c) => ['missing', 'unverified', 'blocked'].includes(c)));
+  // "Covers" is a claim about real requests. A platform with a step that was only triggered gets its own, weaker sentence.
+  const proven = whole.filter((g) => !g.cells.includes('called')), asks = whole.filter((g) => g.cells.includes('called')), steps = `every step we ${lead ? 'could check' : 'tested'}`;
   const working = [
-    ...(whole.length ? [`${list(whole.map((g) => name(g.p)))} ${whole.length > 1 ? 'cover' : 'covers'} every step we ${lead ? 'could check' : 'tested'}.`] : []),
-    ...(social.length && !noEid.length ? ['Every Meta and TikTok shop event carries an event ID.'] : []),
+    ...(proven.length ? [`${list(proven.map((g) => name(g.p)))} ${proven.length > 1 ? 'cover' : 'covers'} ${steps}.`] : []),
+    ...asks.map((g) => `Your site triggers ${name(g.p)} at ${steps}, but ${g.cells.includes('seen') ? 'some of those events weren\'t' : 'delivery isn\'t'} confirmed.`),
+    ...(social.length && !noEid.length ? [`Every ${list(uniq(social.map((h) => name(h.p))))} shop event ${social.some((h) => h.called) ? 'is given' : 'carries'} an event ID.`] : []),
     ...(cm.status === 'v2' ? ['Google Consent Mode v2 is set up.'] : []),
     ...(server.level === 'strong' ? ['We saw signs of server-side tracking.'] : []),
   ];

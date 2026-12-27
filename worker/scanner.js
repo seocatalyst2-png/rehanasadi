@@ -7,7 +7,6 @@ import { meter } from './meter.js';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COOKIES = /^(_ga($|_)|_gcl_|_fbp$|_fbc$|_ttp$|_tt_enable_cookie$|ttcsid|_pin_unauth$|_scid$|_uetsid$|_uetvid$|FPID$|FPLC$|FPAU$|_gid$)/;
 const SERVER_COOKIES = /^(FPID|FPLC|FPAU)$|stape/i;
-const BY_SERVER = /^_(ga|fbp|fbc)$/; // normally set by script, so one that comes with an answer from the site's own domain points to a server
 const LIKE_COLLECT = /^\/(g\/collect|mp\/collect|metrics|data|collect|tr)\/?$/;
 export class UserError extends Error {}
 export class LaunchError extends Error {} // no browser was opened, so nothing was used up
@@ -39,7 +38,7 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
     const base0 = baseDomain(start.hostname), own = (h) => baseDomain(h) === base0;
     const record = (url, body, at = step, early = !answered, inPage = false) => {
       const r = parseRequest(url, body);
-      if (r.server && !['stape', 'elevar'].includes(r.server.type) && !own(r.server.host)) r.server = null; // only the site's own domain counts
+      if (r.server && ['stape', 'elevar'].includes(r.server.type) === own(r.server.host)) r.server = null; // only the site's own domain counts, except for tools that run on theirs
       if (!r.hits.length && !r.loads.length && !r.server) return;
       if (r.hits.length) {
         const key = url + JSON.stringify(r.hits), i = inPage ? sent.indexOf(key) : -1;
@@ -202,8 +201,6 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
     for (const c of await page.browserContext().cookies()) {
       const d = c.domain.replace(/^\./, ''); if (d !== base && !d.endsWith('.' + base)) continue;
       if (!COOKIES.test(c.name) && !SERVER_COOKIES.test(c.name)) continue;
-      if (SERVER_COOKIES.test(c.name) && !s.servers.some((x) => x.type === 'cookie')) s.servers.push({ type: 'cookie', host: c.name });
-      if (BY_SERVER.test(c.name) && (c.httpOnly || httpCookies.has(c.name))) server({ type: 'cookie', host: c.name });
       if (s.cookies.some((x) => x.name === c.name)) continue;
       s.cookies.push({ name: c.name, server: c.httpOnly || httpCookies.has(c.name), days: c.expires > 0 ? Math.round((c.expires - Date.now() / 1000) / 86400) : 0 });
     }
