@@ -31,8 +31,8 @@ export async function scan(binding, startUrl, opts, onStep, signal, debug = fals
     alive();
     const page = await browser.newPage(), httpCookies = new Set();
     page.setDefaultTimeout(15000); await page.setViewport({ width: 1280, height: 860 });
-    const agent = await browser.userAgent(); s.headless = /Headless/.test(agent);
-    await page.setUserAgent(agent + ' SignalAudit/1.0');
+    const agent = (await browser.userAgent()).replace(/HeadlessChrome/g, 'Chrome'); s.headless = false;
+    await page.setUserAgent(agent);
     let opened = 0; const server = (x) => { if (x && !s.servers.some((y) => y.host === x.host && y.type === x.type)) s.servers.push(x); };
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     const base0 = baseDomain(start.hostname), own = (h) => baseDomain(h) === base0;
