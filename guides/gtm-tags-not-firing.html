@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E7CHCE0W9C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-E7CHCE0W9C');
+  </script>
+
+    <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTM Tags Not Firing? Troubleshoot &amp; Fix Tag Manager</title>
+  <meta name="description" content="GTM tags not firing? Check the container, event, trigger, variables, consent and network request in order, with a decision tree and 14 fixes." />
+  <meta name="author" content="Rehan Asadi" />
+  <link rel="canonical" href="https://www.rehanasadi.com/guides/gtm-tags-not-firing" />
+
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.rehanasadi.com/guides/gtm-tags-not-firing" />
+  <meta property="og:title" content="GTM Tags Not Firing? Troubleshoot &amp; Fix Tag Manager" />
+  <meta property="og:description" content="GTM tags not firing? Check the container, event, trigger, variables, consent and network request in order, with a decision tree and 14 fixes." />
+  <meta property="og:image" content="https://www.rehanasadi.com/assets/images/gtm-tag-testing/gtm-tags-not-firing.webp" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="Illustration of a Tag Manager check: the timeline shows the event Demo_Lead, the trigger is set to match exactly demo_lead, and an evidence list marks the lead tag as not fired." />
+  <meta property="article:published_time" content="2026-12-28" />
+  <meta property="article:modified_time" content="2026-12-28" />
+  <meta property="article:author" content="https://www.rehanasadi.com/about" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GTM Tags Not Firing? Troubleshoot &amp; Fix Tag Manager" />
+  <meta name="twitter:description" content="GTM tags not firing? Check the container, event, trigger, variables, consent and network request in order, with a decision tree and 14 fixes." />
+  <meta name="twitter:image" content="https://www.rehanasadi.com/assets/images/gtm-tag-testing/gtm-tags-not-firing.webp" />
+
+  <!-- Fonts & Stylesheets -->
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Rules this page uses from design-system.css and inner-pages.css, inlined so nothing blocks the first paint -->
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url(/assets/fonts/plus-jakarta-sans-latin.woff2) format('woff2')}@font-face{font-family:'DM Mono';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-mono-500-latin.woff2) format('woff2')}:root{--ds-bg: #FFFFFF;--ds-surface: #FFFFFF;--ds-surface-subtle: #F8FAFC;--ds-surface-muted: #F1F5F9;--ds-surface-dark: #0F172A;--ds-surface-card: #FFFFFF;--ds-surface-green-tint: #F2F8F5;--ds-border: #E5E7EB;--ds-border-subtle: #F3F4F6;--ds-border-strong: #CBD5E1;--ds-border-green: #D1E7DD;--ds-text: #0F172A;--ds-text-secondary: #475569;--ds-text-muted: #64748B;--ds-text-light: #94A3B8;--ds-text-inverse: #FFFFFF;--ds-accent: #155E49;--ds-accent-hover: #0F4736;--ds-accent-light: #EBF7F2;--ds-accent-border: #A7F3D0;--ds-accent-text: #0F5132;--ds-accent-tint: rgba(21,94,73,0.08);--ds-success: #16A34A;--ds-success-bg: #DCFCE7;--ds-success-text: #15803D;--ds-font-sans: 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--ds-font-mono: 'DM Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--ds-font-script: 'Caveat',cursive,sans-serif;--ds-text-xs: 0.75rem;--ds-text-sm: 0.875rem;--ds-text-base: 1rem;--ds-text-lg: 1.125rem;--ds-text-xl: 1.25rem;--ds-text-2xl: 1.5rem;--ds-text-3xl: 1.875rem;--ds-text-4xl: 2.25rem;--ds-text-5xl: 3rem;--ds-text-6xl: 3.75rem;--ds-radius-xs: 4px;--ds-radius-sm: 8px;--ds-radius-md: 12px;--ds-radius-lg: 16px;--ds-radius-xl: 20px;--ds-radius-full: 9999px;--ds-shadow-sm: 0 1px 2px 0 rgba(16,24,40,0.04);--ds-shadow-card: 0 1px 3px 0 rgba(16,24,40,0.06),0 1px 2px -1px rgba(16,24,40,0.04);--ds-shadow-md: 0 4px 8px -2px rgba(16,24,40,0.06),0 2px 4px -2px rgba(16,24,40,0.03);--ds-shadow-hover: 0 12px 24px -4px rgba(16,24,40,0.08),0 4px 6px -2px rgba(16,24,40,0.03);--ds-shadow-lg: 0 20px 30px -6px rgba(16,24,40,0.1),0 8px 10px -4px rgba(16,24,40,0.04);--ds-max-width: 1200px;--ds-container-px: 1.5rem;--ds-section-py: 5rem;--ds-section-py-sm: 3.5rem;}*,::before,::after{box-sizing: border-box;margin: 0px;padding: 0px;}html{scroll-behavior: smooth;text-size-adjust: 100%;}body{background-color: var(--ds-bg);color: var(--ds-text);font-family: var(--ds-font-sans);font-size: var(--ds-text-base);line-height: 1.6;-webkit-font-smoothing: antialiased;overflow-x: hidden;}img,svg,picture{display: block;max-width: 100%;}a{color: inherit;text-decoration: none;transition: color 0.15s;}button{font-family: inherit;border-width: medium;border-style: none;border-color: currentcolor;border-image: none;background: none;cursor: pointer;}.ds-container{width: 100%;max-width: var(--ds-max-width);margin-left: auto;margin-right: auto;padding-left: var(--ds-container-px);padding-right: var(--ds-container-px);}.btn{display: inline-flex;align-items: center;justify-content: center;gap: 0.5rem;font-family: var(--ds-font-sans);font-size: var(--ds-text-sm);font-weight: 600;line-height: 1;padding: 0.75rem 1.4rem;border-radius: var(--ds-radius-full);border: 1px solid transparent;transition: 0.18s;white-space: nowrap;text-decoration: none;}.btn-primary{background-color: var(--ds-accent);color: rgb(255,255,255);border-color: var(--ds-accent);box-shadow: rgba(21,94,73,0.15) 0px 1px 2px;}.btn-primary:hover{background-color: var(--ds-accent-hover);border-color: var(--ds-accent-hover);color: rgb(255,255,255);box-shadow: rgba(21,94,73,0.25) 0px 4px 12px;transform: translateY(-1px);}.btn-secondary{background-color: rgb(255,255,255);color: var(--ds-text);border-color: var(--ds-border);box-shadow: var(--ds-shadow-sm);}.btn-secondary:hover{background-color: var(--ds-surface-subtle);border-color: var(--ds-border-strong);color: var(--ds-text);transform: translateY(-1px);}.btn-icon-arrow{display: inline-block;transition: transform 0.18s;}.btn:hover .btn-icon-arrow{transform: translateX(3px);}.site-header{position: sticky;top: 0px;z-index: 1000;background-color: rgba(255,255,255,0.95);backdrop-filter: blur(12px);border-bottom: 1px solid var(--ds-border);}.site-header-inner{display: flex;align-items: center;justify-content: space-between;height: 72px;}.site-logo{font-size: 1.15rem;font-weight: 800;letter-spacing: -0.02em;color: var(--ds-text);display: inline-flex;align-items: center;}.site-logo span{color: var(--ds-accent);}.site-nav{display: flex;align-items: center;gap: 2rem;list-style: none;}.site-nav a{font-size: var(--ds-text-sm);font-weight: 500;color: var(--ds-text-secondary);transition: color 0.15s;}.site-nav a:hover,.site-nav a.active{color: var(--ds-text);font-weight: 600;}.nav-actions{display: flex;align-items: center;gap: 1rem;}.mobile-nav-toggle{display: none;padding: 0.5rem;color: var(--ds-text);border-radius: var(--ds-radius-sm);}.mobile-nav-toggle:focus-visible{outline: 2px solid var(--ds-accent);}.mobile-nav-drawer{display: none;background: rgb(255,255,255);border-bottom: 1px solid var(--ds-border);padding: 1.5rem;}.mobile-nav-drawer.is-open{display: block;}.site-footer{background-color: rgb(255,255,255);border-top: 1px solid var(--ds-border);padding: 4.5rem 0px 2.5rem;}.footer-top{display: grid;grid-template-columns: 1.8fr 1fr 1fr 1fr;gap: 3.5rem;margin-bottom: 3.5rem;}.footer-brand p{color: var(--ds-text-secondary);font-size: var(--ds-text-sm);line-height: 1.7;margin-top: 0.85rem;max-width: 320px;}.footer-links{list-style: none;display: flex;flex-direction: column;gap: 0.75rem;}.footer-links a{font-size: var(--ds-text-sm);color: var(--ds-text-secondary);transition: color 0.15s;}.footer-links a:hover{color: var(--ds-accent);}.footer-bottom{display: flex;align-items: center;justify-content: space-between;padding-top: 2rem;border-top: 1px solid var(--ds-border-subtle);font-size: var(--ds-text-xs);color: var(--ds-text-muted);}@media (max-width: 1024px){:root{--ds-section-py: 4rem;}.footer-top{grid-template-columns: 1fr 1fr;gap: 2.5rem;}}@media (max-width: 768px){:root{--ds-section-py: 3.5rem;--ds-container-px: 1.25rem;}.site-nav{display: none;}.mobile-nav-toggle{display: block;}.footer-top{grid-template-columns: 1fr;gap: 2rem;}.footer-bottom{flex-direction: column;gap: 1rem;text-align: center;}}.whatsapp-float-cta{position: fixed;bottom: 24px;right: 24px;z-index: 999;display: inline-flex;align-items: center;gap: 8px;background-color: rgb(37,211,102);color: rgb(255,255,255);padding: 10px 18px;border-radius: var(--ds-radius-full);font-size: var(--ds-text-xs);font-weight: 700;text-decoration: none;box-shadow: rgba(37,211,102,0.4) 0px 4px 14px;transition: transform 0.2s,box-shadow 0.2s;}.whatsapp-float-cta:hover{transform: translateY(-2px);box-shadow: rgba(37,211,102,0.5) 0px 6px 20px;color: rgb(255,255,255);}.wa-icon{width: 18px;height: 18px;min-width: 18px;min-height: 18px;display: flex;align-items: center;justify-content: center;flex-shrink: 0;}.wa-icon svg{fill: currentcolor;display: block;width: 18px !important;height: 18px !important;max-width: 18px !important;max-height: 18px !important;}@media (max-width: 768px){.whatsapp-float-cta{bottom: 16px;right: 16px;padding: 8px 14px;font-size: 11px;}}.site-nav a.active{color: var(--ds-text);font-weight: 700;position: relative;}.site-nav a.active::after{content: "";position: absolute;bottom: -6px;left: 0px;right: 0px;height: 2.5px;background-color: var(--ds-accent);border-radius: 2px;}</style>
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.rehanasadi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "GTM Tags Not Firing",
+          "item": "https://www.rehanasadi.com/guides/gtm-tags-not-firing"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://www.rehanasadi.com/guides/gtm-tags-not-firing#article",
+      "headline": "GTM Tags Not Firing? How to Troubleshoot Tags and Triggers",
+      "description": "GTM tags not firing? Check the container, event, trigger, variables, consent and network request in order, with a decision tree and 14 fixes.",
+      "image": "https://www.rehanasadi.com/assets/images/gtm-tag-testing/gtm-tags-not-firing.webp",
+      "datePublished": "2026-12-28T14:09:00+05:00",
+      "dateModified": "2026-12-28T14:09:00+05:00",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://www.rehanasadi.com/guides/gtm-tags-not-firing",
+      "author": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/about"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/"
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/assets/article.css" />
+  <noscript><style>.ar-nav{position:static!important}.ar-nav-in{display:block!important;position:static!important;max-height:none!important}.ar-progress,.ar-tools{display:none}</style></noscript>
+
+  <link rel="stylesheet" href="/assets/lead-form.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/assets/lead-form.css"></noscript>
+</head>
+<body data-no-lead-popup>
+
+  <!-- =========================================================================
+       1. SHARED SITE HEADER
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="ds-container">
+      <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="Rehan Asadi Home">
+          rehan<span>.</span>asadi
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Work</a>
+          <a href="/about">About</a>
+          <a href="/tracking-audit-tool">Free Checker</a>
+          <a href="/audit">Audit</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20GTM%20tags%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener">
+            Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+          </a>
+          <button class="mobile-nav-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Navigation -->
+  <div class="mobile-nav-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-nav-inner">
+      <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+        <a href="/services">Services</a>
+        <a href="/case-studies">Work</a>
+        <a href="/about">About</a>
+        <a href="/tracking-audit-tool">Free Checker</a>
+        <a href="/audit">Audit</a>
+      </nav>
+      <div class="mobile-nav-cta">
+        <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20GTM%20tags%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener" style="width: 100%; justify-content: center;">
+          Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main class="ar-page" id="top">
+    <article>
+      <header class="guide-hero"><div class="ds-container"><div class="ar-hero-in"><div>
+        <nav class="guide-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">GTM Tags Not Firing</span></nav>
+        <h1>GTM Tags Not Firing? How to Troubleshoot Tags and Triggers</h1>
+        <p class="guide-lead">Find the one step that stops your tag: the container, the event, the trigger, the values, consent or the request. With a decision tree, a fix for 14 common symptoms and a checklist you can print.</p>
+        <ul class="ar-stats"><li><strong>14</strong> symptoms</li><li><strong>24</strong> checks</li><li>About <strong>24 min</strong> read</li></ul>
+        <div class="ar-actions"><a href="#checklist" class="btn btn-primary">Start Checklist</a><a href="/tracking-audit-tool" class="btn btn-secondary">Run Free Tracking Check</a></div>
+        <p class="guide-meta">By <a href="/about">Rehan Asadi</a>, tracking and measurement specialist. Published <time datetime="2026-12-28">28 December 2026</time>.</p>
+        </div>
+        <figure class="ar-hero"><picture><source media="(min-width:761px) and (max-width:999px)" srcset="/assets/images/gtm-tag-testing/gtm-tags-not-firing.webp" width="1200" height="675" /><img src="/assets/images/gtm-tag-testing/gtm-tags-not-firing-mobile.webp" width="750" height="960" alt="Illustration of a Tag Manager check: the timeline shows the event Demo_Lead, the trigger is set to match exactly demo_lead, and an evidence list marks the lead tag as not fired." fetchpriority="high" /></picture><figcaption>With an exact match, one capital letter is enough to stop a tag. Illustration with invented data.</figcaption></figure>
+      </div></div></header>
+      <div class="ds-container"><div class="ar-layout">
+<nav class="ar-nav" aria-label="Sections of this article"><button type="button" class="ar-nav-btn" aria-expanded="false" aria-controls="ar-nav-in"><b>Jump to section</b><span class="ar-nav-now"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ar-nav-in" id="ar-nav-in"><p class="ar-nav-t">In this guide</p><ol><li><a href="#quick-answer">Quick answer</a></li><li><a href="#evidence">Five levels of evidence</a></li><li><a href="#prepare">Before you test</a></li><li><a href="#container">Container missing or wrong</a></li><li><a href="#preview">Tag Assistant and Preview</a></li><li><a href="#triggers">Tags, triggers, variables</a></li><li><a href="#custom-event">Custom event not firing</a></li><li><a href="#order">Timing and firing order</a></li><li><a href="#consent">Consent and blocking</a></li><li><a href="#duplicates">Duplicate containers and tags</a></li><li><a href="#fixes">Symptoms and fixes</a></li><li><a href="#requests">Verify the request</a></li><li><a href="#report">Example report</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#faq">Common questions</a></li></ol><div class="ar-nav-x"><a href="#checklist" class="ar-nav-m">Full checklist</a><a href="/tracking-audit-tool">Free checker</a><a href="#top">Back to top</a></div></div></nav>
+<div class="guide-body">
+<section id="quick-answer">
+<h2>Why are your GTM tags not firing?</h2>
+<p><strong>Usually the container isn&rsquo;t the one you think, the event never arrives, or one trigger condition doesn&rsquo;t match. Confirm the container ID first. Then open Preview, select the event you expected, and read the tag&rsquo;s trigger conditions, variables, exceptions and consent. If the tag did fire, look for the request it should have sent.</strong></p>
+<p>Work through these questions in order and stop at the first &ldquo;no&rdquo;:</p>
+<ol>
+<li>Does the right container load on this page?</li>
+<li>Does the event you expect show up in the timeline?</li>
+<li>Do all conditions of the trigger match, with no exception?</li>
+<li>Did the variables have their values at that moment?</li>
+<li>Was consent given, if the tag requires it?</li>
+<li>Did a request leave the browser for the right destination?</li>
+<li>Does the account show it?</li>
+</ol>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/gtm-tag-testing/gtm-tag-not-firing-decision-tree-mobile.svg" width="640" height="2040" /><img src="/assets/images/gtm-tag-testing/gtm-tag-not-firing-decision-tree.svg" width="1200" height="978" alt="Decision tree with seven questions. No container or wrong ID: fix the installation. No event: check the page code. Conditions do not match: compare trigger and values. Value missing: send data with the event. Consent missing: check the consent setup. No request: look for blockers and script errors. Account not checked: receipt unverified." loading="lazy" decoding="async" /></picture><figcaption>Stop at the first &ldquo;no&rdquo;. Each answer has its own section below.</figcaption></figure>
+</section>
+
+<section id="evidence">
+<h2>What &ldquo;firing&rdquo; proves: five levels of evidence</h2>
+<p>People use &ldquo;the tag works&rdquo; for five different findings. Decide which one you&rsquo;ve actually seen, because each level can be fine while the next one fails.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/gtm-tag-testing/gtm-tag-firing-evidence-flow-mobile.svg" width="640" height="1286" /><img src="/assets/images/gtm-tag-testing/gtm-tag-firing-evidence-flow.svg" width="1200" height="454" alt="Five separate findings: container loaded, source event seen, trigger matched and tag executed, request captured, account verified. Under each one is a way it can fail. The last step needs account access." loading="lazy" decoding="async" /></picture><figcaption>Five separate findings. The amber line shows what can go wrong at each one.</figcaption></figure>
+<div class="ar-table"><table><caption>What each level proves</caption><thead><tr><th scope="col">Level</th><th scope="col">Where you see it</th><th scope="col">What it doesn&rsquo;t prove</th></tr></thead><tbody><tr><th scope="row">1. Container found</th><td data-l="Where you see it">Page source, Network tab, Tag Assistant</td><td data-l="What it doesn&rsquo;t prove">That any tag inside it works</td></tr><tr><th scope="row">2. Event seen</th><td data-l="Where you see it">Preview timeline, data layer</td><td data-l="What it doesn&rsquo;t prove">That a trigger listens to it</td></tr><tr><th scope="row">3. Tag fired</th><td data-l="Where you see it">Preview, under Tags Fired</td><td data-l="What it doesn&rsquo;t prove">That a request reached the vendor</td></tr><tr><th scope="row">4. Request captured</th><td data-l="Where you see it">Browser Network tab</td><td data-l="What it doesn&rsquo;t prove">That the platform accepted or counted it</td></tr><tr><th scope="row">5. Account verified</th><td data-l="Where you see it">GA4 DebugView, Google Ads, Meta Test events</td><td data-l="What it doesn&rsquo;t prove">That every future event will arrive</td></tr></tbody></table></div>
+<p>From outside, a tester can reach level 4 at best. A public page won&rsquo;t show you unpublished workspace changes, attribution, or what one server told another.</p>
+</section>
+
+<section id="prepare">
+<h2>Before you test</h2>
+<ul>
+<li><strong>Permission.</strong> Use your own site, or one whose owner agreed to the test.</li>
+<li><strong>The container.</strong> Note its <code>GTM-</code> ID, the workspace and the version that&rsquo;s live now.</li>
+<li><strong>The destinations.</strong> List <code>G-</code>, <code>AW-</code> and pixel IDs on separate lines. They name where data goes. They can&rsquo;t replace the container ID in your notes.</li>
+<li><strong>One test.</strong> Page, action, expected event, trigger, destination.</li>
+<li><strong>The conditions.</strong> Browser profile, cookie choice, and whether the Network log was open before the click.</li>
+</ul>
+<p>Test on a staging site or a page you own. Don&rsquo;t place real orders, click your own ads or type anybody&rsquo;s personal data. And don&rsquo;t publish a change just to see what happens. Preview exists so you don&rsquo;t have to.</p>
+</section>
+
+<section id="container">
+<h2>GTM container not loading, missing or wrong</h2>
+<h3>Find the container ID</h3>
+<p>Google changed the installation code, so there are now two versions in use. Both are valid. <a href="https://support.google.com/tagmanager/answer/14847097" target="_blank" rel="noopener">Google says a site with the older code doesn&rsquo;t need new tagging</a>. In both, the container ID is the part that starts with <code>GTM-</code>:</p>
+<pre style="scroll-margin-top:164px" tabindex="0" aria-label="Shortened example of the current and the older Tag Manager code"><code>&lt;!-- 1. Current version, shortened. Example ID --&gt;
+&lt;script async src="https://www.googletagmanager.com/gtm.js?id=GTM-XXXXXXX"&gt;&lt;/script&gt;
+
+&lt;!-- 2. Previous version, still valid: the ID sits at the end of a longer script --&gt;
+...(window,document,'script','dataLayer','GTM-XXXXXXX');</code></pre>
+<p>The previous version also had a second part, a <code>noscript</code> block in the page body. The current code doesn&rsquo;t include one. If a page uses the current code, a missing <code>noscript</code> block isn&rsquo;t an installation error.</p>
+<p>The current code for a Google tag looks almost the same. It can load the same <code>gtm.<wbr>js</code> file with a <code>G-</code> or <code>AW-</code> ID. So keep three findings apart: the file name, the ID in its address, and what the container then does. The file name alone doesn&rsquo;t tell you what&rsquo;s installed. The prefix tells you more: <a href="https://support.google.com/tagmanager/answer/17070049" target="_blank" rel="noopener">a <code>GTM-</code> ID allows all tag types, while <code>G-</code> and <code>AW-</code> IDs are limited to Google tags</a>. If your custom HTML or Meta tag never runs, check whether the page loads a <code>G-</code> ID where you expected <code>GTM-</code>.</p>
+<h3>Check the rendered page as well as the source</h3>
+<ol>
+<li>Open Chrome DevTools, go to <strong>Network</strong>, and reload the page.</li>
+<li>Filter by <code>gtm.<wbr>js</code>. Read the <code>id</code> in the address and compare it with your notes.</li>
+<li>Nothing there? Clear the filter and search for <code>GTM-</code>. A site with its own tagging domain can load the file from a different address.</li>
+<li>Check three page types, such as home, product and thank-you page. Templates often differ.</li>
+<li>Accept the cookie banner and look again.</li>
+</ol>
+<p>A search in the page source is a quick Google Tag Manager snippet checker, but a miss there proves little. A plugin, a consent tool or another script can add the container after the page has loaded.</p>
+<div class="ar-table"><table><caption>Why a GTM container doesn&rsquo;t load</caption><thead><tr><th scope="col">What you see</th><th scope="col">Possible reason</th><th scope="col">How to tell</th></tr></thead><tbody><tr><th scope="row">No request at all</th><td data-l="Possible reason">Snippet missing on this template, or waiting for consent</td><td data-l="How to tell">Compare page types, then accept the banner</td></tr><tr><th scope="row">Request is red or &ldquo;blocked&rdquo;</th><td data-l="Possible reason">Ad blocker, firewall or security policy</td><td data-l="How to tell">Clean browser profile, then read the console</td></tr><tr><th scope="row">Console names Content Security Policy</th><td data-l="Possible reason">The site&rsquo;s rules <a href="https://developers.google.com/tag-platform/security/guides/csp" target="_blank" rel="noopener">must allow the container code</a></td><td data-l="How to tell">Ask the developer to review the policy</td></tr><tr><th scope="row">404 or an empty answer</th><td data-l="Possible reason">Wrong ID, or a container that was deleted or never published</td><td data-l="How to tell">Compare the ID, then look at Versions</td></tr><tr><th scope="row">Loads, but with old content</th><td data-l="Possible reason"><a href="https://support.google.com/tagmanager/answer/6311518" target="_blank" rel="noopener">An environment snippet</a> or an older published version</td><td data-l="How to tell">Compare the version number with Tag Manager</td></tr><tr><th scope="row">Loads late</th><td data-l="Possible reason">Snippet far down the page, or injected by another tool</td><td data-l="How to tell"><a href="https://support.google.com/tagmanager/answer/14681508" target="_blank" rel="noopener">Tag Diagnostics</a> can report a tag found too low</td></tr></tbody></table></div>
+<h3>Which pages have it?</h3>
+<p>For a whole site, use Google&rsquo;s <a href="https://support.google.com/tagmanager/answer/12270036" target="_blank" rel="noopener">Tag coverage summary</a>. It covers up to 10,000 pages and marks each one as tagged, not tagged or without recent activity. Google notes that it counts the installed snippet and leaves out the individual tags inside the container. As a GTM tag coverage checker it answers level 1 only.</p>
+<p>Without access, my free scanner works as a GTM container ID finder. It lists the <code>GTM-</code> IDs it sees, and for standard containers it can often read the public file: the version number, the tags it recognizes, and which of them are paused or have no trigger. It then compares them with the requests it captured. It can&rsquo;t read your workspace, test every trigger or recognize every custom setup.</p>
+<div class="guide-cta">
+<h3>Free Website Tracking Checker</h3>
+<p>See which containers load on your pages and which requests they send. No login needed.</p>
+<a href="/tracking-audit-tool" class="btn">Check my website <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+</div>
+<p class="ar-second">You can also <a href="/signal-audit/">open the scanner on its own</a>.</p>
+</section>
+
+<section id="preview">
+<h2>Test the tag in GTM Preview with Tag Assistant</h2>
+<p>Preview is Google&rsquo;s own GTM tag firing checker. You need access to the container, or a preview link from someone who has it. <a href="https://support.google.com/tagmanager/answer/6107056" target="_blank" rel="noopener">The current steps</a> are:</p>
+<ol>
+<li>Open the right container and workspace. In the <strong>Workspace</strong> tab, click <strong>Preview</strong>. Tag Assistant opens in a new tab.</li>
+<li>Enter the address of the page you want to test and click <strong>Connect</strong>.</li>
+<li>When your site shows &ldquo;Connected&rdquo;, go back to Tag Assistant and click <strong>Continue</strong>.</li>
+<li>Do your one action on the site, once.</li>
+<li>In Tag Assistant, select the event that belongs to that action. This is the step people skip.</li>
+<li>Look for your tag under <strong>Tags Fired</strong> or <strong>Tags Not Fired</strong>, then click it.</li>
+<li>Compare each trigger condition with the value at that moment, and check the consent section.</li>
+</ol>
+<p>Selecting the event matters because values change from one event to the next. The summary shows everything that ran on the page. It won&rsquo;t tell you why a tag stayed quiet on your click.</p>
+<h3>Why does the tag fire in Preview but not on the live site?</h3>
+<p>Preview runs <a href="https://support.google.com/tagmanager/answer/6107056" target="_blank" rel="noopener">your current draft as if it had been published</a>. Visitors normally get the version you published last, and what runs for each of them still depends on consent and blockers. A new trigger can therefore work perfectly in Preview and do nothing for them.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/gtm-tag-testing/gtm-preview-vs-live-mobile.svg" width="640" height="1188" /><img src="/assets/images/gtm-tag-testing/gtm-preview-vs-live.svg" width="1200" height="498" alt="Two separate paths. Preview: workspace draft, your own browser, Tag Assistant shows tags and conditions. Live: the published version, for visitors depending on consent, with requests, public code and settings visible from outside. A pass in one path does not count for the other." loading="lazy" decoding="async" /></picture><figcaption>Two tests with two results. On the live site, consent, the environment and blockers decide what runs for a visitor. Neither test proves receipt in the account.</figcaption></figure>
+<p>Check three things in the container. Was the change <a href="https://support.google.com/tagmanager/answer/6107163" target="_blank" rel="noopener">submitted and published</a>, and to the live environment? Is the tag <a href="https://support.google.com/tagmanager/answer/7679308" target="_blank" rel="noopener">paused</a>? Does it have <a href="https://support.google.com/tagmanager/answer/2772421" target="_blank" rel="noopener">a firing schedule</a> that ended?</p>
+<p>The reverse exists too. A tag set to <a href="https://support.google.com/tagmanager/answer/2772421" target="_blank" rel="noopener">&ldquo;Only fire this tag in published containers&rdquo;</a> won&rsquo;t fire in Preview. Tag Manager then tells you when it would have fired.</p>
+<p>After publishing, repeat the action in a fresh private window without Preview, and look at the Network tab.</p>
+<h3>Google Tag Assistant not detecting tags</h3>
+<p>First separate two problems. If Tag Assistant can&rsquo;t connect at all, the cause lies in the connection: <a href="https://support.google.com/tagmanager/answer/10039345" target="_blank" rel="noopener">an ad blocker, a consent tool, a redirect, a late container or the debug parameter in the address</a>. If it connects and your tag is missing, the connection is fine. Look at the container, the version and the event.</p>
+<p>Some tags are out of its view:</p>
+<ul>
+<li><strong>Iframes.</strong> Google says <a href="https://support.google.com/tagmanager/answer/10039345" target="_blank" rel="noopener">tags inside an iframe need the Tag Assistant Chrome extension</a>.</li>
+<li><strong>Shopify custom pixels.</strong> They run <a href="https://shopify.dev/docs/apps/build/marketing/pixels" target="_blank" rel="noopener">in a sandbox</a>, and <a href="https://help.shopify.com/en/manual/promoting-marketing/pixels/custom-pixels/gtm-tutorial" target="_blank" rel="noopener">Tag Assistant doesn&rsquo;t detect Google tags there</a>. Use <a href="/guides/shopify-pixel-testing">Shopify&rsquo;s Pixel Helper</a>.</li>
+<li><strong>Server containers.</strong> They have <a href="https://support.google.com/tagmanager/answer/6107056" target="_blank" rel="noopener">their own Preview</a>.</li>
+</ul>
+<p>Older articles about Google Tag Manager errors often quote messages from the former extension, such as <a href="https://support.google.com/tagassistant/answer/3207128" target="_blank" rel="noopener">&ldquo;Data layer needs to be above the container snippet&rdquo;</a>. The advice about the data layer still holds. For where to place the code, follow the current installation page.</p>
+</section>
+
+<section id="triggers">
+<h2>GTM trigger not firing: read the tag, trigger and variable together</h2>
+<p>Three parts have to agree. A <strong>tag</strong> is the thing to do, such as &ldquo;send a lead to GA4&rdquo;. A <strong>trigger</strong> says when. A <strong>variable</strong> supplies a value to either of them, for example the page address.</p>
+<p>The rules are short. <a href="https://support.google.com/tagmanager/answer/7679318" target="_blank" rel="noopener">A tag fires when any one of its triggers matches</a>, so two triggers mean &ldquo;or&rdquo;. Inside one trigger, all the conditions have to be true. <a href="https://support.google.com/tagmanager/answer/7679318" target="_blank" rel="noopener">An exception blocks the tag</a>, whichever trigger matched. If you need &ldquo;this and that&rdquo;, use <a href="https://support.google.com/tagmanager/answer/9164222" target="_blank" rel="noopener">a trigger group</a>, which waits until all of its triggers have fired.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/gtm-tag-testing/gtm-trigger-variable-debug-example-mobile.webp" width="750" height="1240" /><img src="/assets/images/gtm-tag-testing/gtm-trigger-variable-debug-example.webp" width="1200" height="700" alt="Illustrative comparison of two runs. In the first, the event is Demo_Lead while the trigger is set to match exactly demo_lead, so the tag does not fire. In the second, names match and the variable lead.value is 25, so the tag fires." loading="lazy" decoding="async" /></picture><figcaption>This trigger uses an exact match, so one letter decides it. A regex trigger can be written to accept both spellings. Illustration with invented names, no real account.</figcaption></figure>
+<div class="ar-table ar-wide sheet"><table><caption><span class="ar-ex">Example</span> Expected and actual values</caption><thead><tr><th scope="col">Expected event</th><th scope="col">Trigger condition</th><th scope="col">Actual value</th><th scope="col">Outcome</th><th scope="col">Fix</th></tr></thead><tbody><tr><th scope="row"><code>demo_<wbr>lead</code></th><td data-l="Trigger condition">Event name is <code>demo_<wbr>lead</code>, exact match</td><td data-l="Actual value"><code>Demo_<wbr>Lead</code></td><td data-l="Outcome">Doesn&rsquo;t fire</td><td data-l="Fix">Use one spelling in the code and the trigger</td></tr><tr><th scope="row">Page view on the thank-you page</th><td data-l="Trigger condition">Page Path equals <code>/thank-you</code></td><td data-l="Actual value"><code>/en/<wbr>thank-you/</code></td><td data-l="Outcome">Doesn&rsquo;t fire</td><td data-l="Fix">Match the real path, and test every language</td></tr><tr><th scope="row">Click on &ldquo;Request a quote&rdquo;</th><td data-l="Trigger condition">Click Text equals &ldquo;Request a quote&rdquo;</td><td data-l="Actual value">Empty, the click landed on the icon</td><td data-l="Outcome">Doesn&rsquo;t fire</td><td data-l="Fix">Match the button with its icon, or push an event</td></tr><tr><th scope="row">Form sent</th><td data-l="Trigger condition">Click on the submit button</td><td data-l="Actual value">Click, but the form showed an error</td><td data-l="Outcome">Fires too often</td><td data-l="Fix">Fire on the confirmed success</td></tr><tr><th scope="row"><code>demo_<wbr>lead</code></th><td data-l="Trigger condition"><code>lead.<wbr>value</code> is greater than 0</td><td data-l="Actual value">undefined</td><td data-l="Outcome">Doesn&rsquo;t fire</td><td data-l="Fix">Send the value together with the event</td></tr><tr><th scope="row"><code>demo_<wbr>lead</code></th><td data-l="Trigger condition">Exception: Page Path contains <code>/contact</code></td><td data-l="Actual value"><code>/contact/<wbr>sales</code></td><td data-l="Outcome">Blocked</td><td data-l="Fix">Narrow the exception</td></tr><tr><th scope="row"><code>demo_<wbr>lead</code></th><td data-l="Trigger condition">Matches</td><td data-l="Actual value">Tag sends to <code>G-OLDEXAMPLE</code></td><td data-l="Outcome">Fires to the wrong place</td><td data-l="Fix">Correct the ID in the tag</td></tr><tr><th scope="row">Consent choice</th><td data-l="Trigger condition">Additional consent: ad storage</td><td data-l="Actual value">Denied at that moment</td><td data-l="Outcome">Blocked, as configured</td><td data-l="Fix">Test again with consent, see below</td></tr></tbody></table></div>
+<p>Click and form triggers deserve extra suspicion. <a href="https://support.google.com/tagmanager/answer/7679102" target="_blank" rel="noopener">Another script on the page can interrupt them</a> before Tag Manager sees the action. Even a clean click proves little: <a href="https://support.google.com/tagmanager/answer/7679217" target="_blank" rel="noopener">without &ldquo;Check Validation&rdquo;, a form trigger also fires on attempts</a> that never went through. A press on &ldquo;Pay now&rdquo; isn&rsquo;t a purchase either.</p>
+</section>
+
+<section id="custom-event">
+<h2>GTM custom event trigger not firing</h2>
+<p>A Custom Event trigger waits for a name in the data layer. The page&rsquo;s own code has to push that name. Here&rsquo;s the smallest useful example, with invented names:</p>
+<pre style="scroll-margin-top:164px" tabindex="0" aria-label="Illustrative data layer example"><code>// Illustrative. Goes before the container code, once per page
+window.dataLayer = window.dataLayer || [];
+
+// Later, after the form was really accepted
+dataLayer.push({ event: 'demo_lead', lead: { value: 25 } });</code></pre>
+<p>In Tag Manager, <a href="https://support.google.com/tagmanager/answer/7679219" target="_blank" rel="noopener">the event name in the trigger</a> would be <code>demo_<wbr>lead</code>, and a Data Layer Variable named <code>lead.<wbr>value</code> would read 25. Nothing has been sent at this point. The push is a message to Tag Manager, and only a tag that listens for it can turn it into a request.</p>
+<p>When the trigger stays quiet, check these in order:</p>
+<ol>
+<li><strong>Is the event in the timeline?</strong> If it isn&rsquo;t, the push never ran or went somewhere else. Tag Manager can&rsquo;t fix that.</li>
+<li><strong>Is the name identical?</strong> Copy it from the timeline into the trigger. <a href="https://developers.google.com/tag-platform/tag-manager/datalayer" target="_blank" rel="noopener">Google warns about casing</a> in data layer names, so with an exact match, treat <code>Demo_<wbr>Lead</code> and <code>demo_<wbr>lead</code> as two events.</li>
+<li><strong>Is &ldquo;use regex matching&rdquo; on?</strong> Then the pattern decides, and it can accept several spellings. A loose pattern such as <code>.*</code> <a href="https://support.google.com/tagmanager/answer/7679219" target="_blank" rel="noopener">fires on every event</a>, including Google&rsquo;s automatic ones.</li>
+<li><strong>Was the data layer replaced?</strong> A later <code>dataLayer = []</code> <a href="https://developers.google.com/tag-platform/tag-manager/datalayer" target="_blank" rel="noopener">overwrites it</a>, and Tag Manager stops hearing new pushes.</li>
+<li><strong>Is there a second one?</strong> <a href="https://developers.google.com/tag-platform/tag-manager/datalayer" target="_blank" rel="noopener">Google supports one data layer per page</a>. If the snippet uses a custom name, every push has to use it too.</li>
+<li><strong>Is the path right?</strong> <code>lead.<wbr>value</code> and <code>value</code> are different variables. <a href="https://support.google.com/tagmanager/answer/7683362" target="_blank" rel="noopener">Version 2 of the variable reads dots as levels</a>.</li>
+</ol>
+<p>Then look at the values on that event. Tag Manager <a href="https://developers.google.com/tag-platform/tag-manager/datalayer" target="_blank" rel="noopener">handles messages one at a time, in the order they arrived</a>. If the value comes in a second push after the event, the tag has already run without it. Put both in the same push.</p>
+<div class="ar-call warn"><p class="ar-call-t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>Important</p><p><strong>Don&rsquo;t paste a new <code>dataLayer = []</code> line as a fix.</strong> It can erase what&rsquo;s already there. Ask the developer to push the event at the right moment.</p></div>
+</section>
+
+<section id="order">
+<h2>Trigger timing and GTM tag firing order</h2>
+<p>Each page load runs through the same stages. <a href="https://support.google.com/tagmanager/answer/7679319" target="_blank" rel="noopener">Google documents the order</a>:</p>
+<div class="ar-table"><table><caption>Page load triggers in order</caption><thead><tr><th scope="col">Trigger</th><th scope="col">When</th><th scope="col">Use it for</th></tr></thead><tbody><tr><th scope="row">1. Consent Initialization</th><td data-l="When">Before everything else</td><td data-l="Use it for">Consent functions, such as the default settings</td></tr><tr><th scope="row">2. Initialization</th><td data-l="When">Before all remaining triggers</td><td data-l="Use it for">The Google tag and destination tags</td></tr><tr><th scope="row">3. Page View</th><td data-l="When">When the browser starts loading the page</td><td data-l="Use it for">Tags that only need the address</td></tr><tr><th scope="row">4. DOM Ready</th><td data-l="When">When the HTML is complete</td><td data-l="Use it for">Values read from the page</td></tr><tr><th scope="row">5. Window Loaded</th><td data-l="When">After images and scripts have loaded</td><td data-l="Use it for">Things that can wait</td></tr></tbody></table></div>
+<p>In Preview you may still see &ldquo;Container Loaded&rdquo; for the Page View stage. Clicks, forms and custom events come whenever the visitor acts, even before Window Loaded.</p>
+<p>&ldquo;Too early&rdquo; can mean four different things, and each has its own fix:</p>
+<ul>
+<li><strong>The trigger is too early.</strong> The tag reads a price from the page at Page View, before it&rsquo;s there. Use DOM Ready, or better, a custom event that carries the price.</li>
+<li><strong>Another tag has to run first.</strong> Use <a href="https://support.google.com/tagmanager/answer/6238868" target="_blank" rel="noopener">tag sequencing</a> with a setup tag. When the setup tag runs as part of that sequence, <a href="https://support.google.com/tagmanager/answer/7679318" target="_blank" rel="noopener">its own trigger isn&rsquo;t used</a>, which can look like a broken trigger.</li>
+<li><strong>Two tags share a trigger.</strong> <a href="https://support.google.com/tagmanager/answer/2772421" target="_blank" rel="noopener">A higher priority number starts first</a>, but tags still run asynchronously. Priority doesn&rsquo;t make one wait for the other.</li>
+<li><strong>The order in the Network tab looks wrong.</strong> Requests travel at different speeds. Their order there doesn&rsquo;t show the order inside Tag Manager.</li>
+</ul>
+<p>As a GTM tag firing order debugger, use the Preview timeline and click through the events one by one. Avoid the popular half-second delay. It hides the problem on your fast laptop and brings it back on a slow phone.</p>
+<h3>Advanced: a setup tag that supplies a value</h3>
+<p>Skip this unless your container uses tag sequencing. For normal tracking, the page pushes the event and its values together, as shown above, and no setup tag is needed.</p>
+<p>Now take a main tag that fires on <code>demo_<wbr>lead</code> and a setup tag that adds <code>lead.<wbr>value</code> just before it. A normal push from the setup tag comes too late, because Tag Manager <a href="https://developers.google.com/tag-platform/tag-manager/datalayer" target="_blank" rel="noopener">queues that message behind the ones already waiting</a>. For this one case, Google documents <a href="https://support.google.com/tagmanager/answer/6238868" target="_blank" rel="noopener"><code>dataLayer.set()</code> on the container</a>:</p>
+<pre style="scroll-margin-top:164px" tabindex="0" aria-label="Illustrative setup tag example"><code>// Illustrative. Only inside a setup tag, in a Custom HTML tag
+google_tag_manager[{{Container ID}}].dataLayer.set('lead', { value: 25 });</code></pre>
+<div class="ar-table"><table><caption>Where the value comes from</caption><thead><tr><th scope="col">Method</th><th scope="col">What the main tag reads on this event</th><th scope="col">When to use it</th></tr></thead><tbody><tr><th scope="row">The page pushes event and value together</th><td data-l="What the main tag reads on this event">25</td><td data-l="When to use it">Normal tracking</td></tr><tr><th scope="row">The setup tag uses the container&rsquo;s <code>set()</code></th><td data-l="What the main tag reads on this event">25</td><td data-l="When to use it">Only when a setup tag has to supply the value</td></tr><tr><th scope="row">The setup tag uses <code>push()</code></th><td data-l="What the main tag reads on this event">Still empty. The value comes later</td><td data-l="When to use it">Not for this event</td></tr></tbody></table></div>
+<p>Sequencing has limits that matter when you debug:</p>
+<ul>
+<li>It doesn&rsquo;t check the main tag&rsquo;s trigger again. If the trigger needed <code>lead.<wbr>value</code> and the value was empty, neither tag runs.</li>
+<li>It isn&rsquo;t a way around consent. Check the consent settings of both tags.</li>
+<li>The optional setting <a href="https://support.google.com/tagmanager/answer/6238868" target="_blank" rel="noopener">&ldquo;Don&rsquo;t fire [main tag] if [setup tag] fails&rdquo;</a> holds the main tag back after a failed setup. With the setting off, the main tag can still run without the value.</li>
+<li>A finished setup tag doesn&rsquo;t prove that a slow background task ended or that a vendor received anything. Check the request and the account.</li>
+</ul>
+<h3>Single-page sites</h3>
+<p>On a site that changes screens without loading a page, Page View fires once. Use <a href="https://support.google.com/tagmanager/answer/7679322" target="_blank" rel="noopener">the History Change trigger</a> or a custom event for later screens. If GA4 also records page changes from browser history, you may count each screen twice, and <a href="https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications" target="_blank" rel="noopener">Google advises against combining the two</a>.</p>
+<p>One special case is new. For a container that began as a Google tag and still loads through <code>/gtag/<wbr>js</code>, <a href="https://support.google.com/tagmanager/answer/18411054" target="_blank" rel="noopener">the Initialization trigger may wait for a <code>gtag('config')</code> line</a> on the page. Remove that line, and its destination tags don&rsquo;t fire.</p>
+</section>
+
+<section id="consent">
+<h2>Is it consent, a blocker or a gap in your recording?</h2>
+<p>These three look the same in a report that says &ldquo;no tag&rdquo;. They aren&rsquo;t.</p>
+<div class="ar-table"><table><caption>Three reasons for silence</caption><thead><tr><th scope="col">State</th><th scope="col">What Preview shows</th><th scope="col">What the Network tab shows</th><th scope="col">Call it</th></tr></thead><tbody><tr><th scope="row">Tag held back by consent</th><td data-l="What Preview shows">Tag not fired, consent listed as the reason</td><td data-l="What the Network tab shows">No request</td><td data-l="Call it">Works as configured, if that&rsquo;s the plan</td></tr><tr><th scope="row">Request blocked</th><td data-l="What Preview shows">Tag fired</td><td data-l="What the Network tab shows">Red or &ldquo;blocked&rdquo; line</td><td data-l="Call it">Inconclusive, repeat without blocker</td></tr><tr><th scope="row">Recording incomplete</th><td data-l="What Preview shows">Page changed, or log opened late</td><td data-l="What the Network tab shows">A gap</td><td data-l="Call it">Inconclusive, repeat the test</td></tr></tbody></table></div>
+<p>Tag Manager has two consent layers. Google&rsquo;s own tags have <a href="https://support.google.com/tagmanager/answer/10718549" target="_blank" rel="noopener">built-in checks and change their behavior</a>. On top of that, you can require additional consent for any tag. <a href="https://support.google.com/tagmanager/answer/12962079" target="_blank" rel="noopener">That second check runs when the tag is triggered</a>. If the visitor agrees ten seconds later, the tag doesn&rsquo;t catch up. It needs an event that comes after the choice. For its own tags, <a href="https://support.google.com/tagmanager/answer/12962079" target="_blank" rel="noopener">Google suggests removing this extra check</a> when consent mode is in use. That&rsquo;s a decision for the site owner.</p>
+<p>What you should see after a refusal depends on the setup. With <a href="https://developers.google.com/tag-platform/security/concepts/consent-mode" target="_blank" rel="noopener">basic consent mode</a>, Google tags stay blocked until the visitor agrees. With advanced consent mode, they load first and, after a refusal, send measurements without cookies. Such a request isn&rsquo;t automatically a mistake. Compare it with what the owner decided.</p>
+<p>Test on a site you own, each time in a fresh private window: refuse, accept first, and act before accepting. In Tag Assistant, <a href="https://developers.google.com/tag-platform/security/guides/consent-debugging" target="_blank" rel="noopener">the Consent tab shows the default and the updated state</a>. Don&rsquo;t switch the banner off on a live site to make a tag fire. And don&rsquo;t move analytics to interface events that ignore the choice.</p>
+</section>
+
+<section id="duplicates">
+<h2>Google Tag Manager duplicate containers and tags</h2>
+<p>Two container IDs on a page can be a mistake or a plan. Look at what gets sent before you call it a duplicate.</p>
+<div class="ar-table sheet"><table><caption>Duplicate or not?</caption><thead><tr><th scope="col">What you see</th><th scope="col">Is it a problem?</th><th scope="col">What to check</th></tr></thead><tbody><tr><th scope="row">The same <code>GTM-</code> ID loaded twice</th><td data-l="Is it a problem?">Often. Tags may run twice</td><td data-l="What to check">Theme, plugin and hard-coded snippet</td></tr><tr><th scope="row">Two different containers</th><td data-l="Is it a problem?">Not by itself. An agency or another team may own one</td><td data-l="What to check">Whether both send the same event to the same ID</td></tr><tr><th scope="row">Google tag installed twice, in the page and in GTM</th><td data-l="Is it a problem?">Possible. Some setups do it on purpose</td><td data-l="What to check">Same destination ID, same page view, sent twice?</td></tr><tr><th scope="row">A library file and its first configuration call</th><td data-l="Is it a problem?">No. That&rsquo;s normal loading</td><td data-l="What to check">Nothing</td></tr><tr><th scope="row">One action, two identical requests</th><td data-l="Is it a problem?">Duplicate candidate</td><td data-l="What to check">Event name, destination ID, time, event ID</td></tr><tr><th scope="row">One action, two destination IDs</th><td data-l="Is it a problem?">Usually intended</td><td data-l="What to check">Whether both accounts are still in use</td></tr><tr><th scope="row">Two clicks or two screens</th><td data-l="Is it a problem?">No. Two real events</td><td data-l="What to check">Your own notes</td></tr><tr><th scope="row">Browser and server send the same event</th><td data-l="Is it a problem?">Can be planned</td><td data-l="What to check">A shared event ID, see below</td></tr></tbody></table></div>
+<p>In a single-page site, also check whether the container code runs again on every screen. For a tag that repeats within one page, look at its <a href="https://support.google.com/tagmanager/answer/6279951" target="_blank" rel="noopener">firing options</a>, such as once per event or once per page.</p>
+<p>A pair from browser and server is normal for Meta if both carry the same ID. My guide to <a href="/guides/meta-capi-deduplication-event-id">Meta deduplication with event IDs</a> explains that check. Whether anything was counted twice can only be seen in the account.</p>
+</section>
+
+<section id="fixes">
+<h2>GTM tags not firing: symptoms, causes and fixes</h2>
+<p>Take the first row that matches. The order follows the five levels, from the container to the account.</p>
+<div class="ar-table ar-wide sheet"><table><caption>Troubleshooting table</caption><thead><tr><th scope="col">Symptom</th><th scope="col">Evidence</th><th scope="col">Likely cause</th><th scope="col">Diagnostic step</th><th scope="col">Fix</th><th scope="col">Retest</th></tr></thead><tbody><tr><th scope="row">1. No container detected</th><td data-l="Evidence">No <code>GTM-</code> in source or Network</td><td data-l="Likely cause">Snippet missing on this template, consent</td><td data-l="Diagnostic step">Three page types, before and after accepting</td><td data-l="Fix">Add the snippet to that template</td><td data-l="Retest">Same three pages</td></tr><tr><th scope="row">2. Container in the code, doesn&rsquo;t load</th><td data-l="Evidence">Red request, console message</td><td data-l="Likely cause">Blocker, CSP, firewall</td><td data-l="Diagnostic step">Clean profile, then the console</td><td data-l="Fix">Allow it in the security policy</td><td data-l="Retest">Clean profile again</td></tr><tr><th scope="row">3. Wrong container ID</th><td data-l="Evidence">ID differs from your notes</td><td data-l="Likely cause">Old agency, staging code</td><td data-l="Diagnostic step">Compare ID and version in Tag Manager</td><td data-l="Fix">Replace the ID after the owner agrees</td><td data-l="Retest">Fresh window, right version</td></tr><tr><th scope="row">4. Tag Assistant finds no tag</th><td data-l="Evidence">Connected, list is empty</td><td data-l="Likely cause">Iframe, sandbox, other container</td><td data-l="Diagnostic step">Extension, or the platform&rsquo;s own test tool</td><td data-l="Fix">Test in the right place</td><td data-l="Retest">Same action there</td></tr><tr><th scope="row">5. Custom Event trigger silent</th><td data-l="Evidence">Event missing or spelled differently</td><td data-l="Likely cause">No push, replaced data layer, casing</td><td data-l="Diagnostic step">Timeline, then the exact name</td><td data-l="Fix">Correct the push or the trigger</td><td data-l="Retest">One action, one event</td></tr><tr><th scope="row">6. Trigger conditions don&rsquo;t match</th><td data-l="Evidence">One condition is false</td><td data-l="Likely cause">Path, click text, language</td><td data-l="Diagnostic step">Open the tag under Tags Not Fired</td><td data-l="Fix">Change that one condition</td><td data-l="Retest">Matching and non-matching page</td></tr><tr><th scope="row">7. Variable is undefined</th><td data-l="Evidence">Value empty on this event</td><td data-l="Likely cause">Wrong path, data comes later</td><td data-l="Diagnostic step">Same event, Variables tab</td><td data-l="Fix">Correct the path, send data with the event</td><td data-l="Retest">Value on the same event</td></tr><tr><th scope="row">8. Blocked by exception or consent</th><td data-l="Evidence">Exception or required consent shown</td><td data-l="Likely cause">Old blocking trigger, refused consent</td><td data-l="Diagnostic step">Read the triggering and consent sections</td><td data-l="Fix">Narrow the exception. Leave consent to the owner</td><td data-l="Retest">Refuse, accept, accept late</td></tr><tr><th scope="row">9. Tag runs before its data</th><td data-l="Evidence">Value empty, later filled</td><td data-l="Likely cause">Trigger too early</td><td data-l="Diagnostic step">Compare two neighboring events</td><td data-l="Fix">Later trigger, or a custom event</td><td data-l="Retest">Slow connection</td></tr><tr><th scope="row">10. Works in Preview only</th><td data-l="Evidence">No request on the live site</td><td data-l="Likely cause">Not published, paused, schedule, environment</td><td data-l="Diagnostic step">Compare draft and live version</td><td data-l="Fix">Publish after approval</td><td data-l="Retest">Private window, no Preview</td></tr><tr><th scope="row">11. Container or tag twice</th><td data-l="Evidence">Two loads or two identical requests</td><td data-l="Likely cause">Theme plus plugin, page plus GTM</td><td data-l="Diagnostic step">Destination ID and event of each</td><td data-l="Fix">Agree on one source, remove the other</td><td data-l="Retest">One action, one request</td></tr><tr><th scope="row">12. Fired, no request</th><td data-l="Evidence">Tag fired, Network empty</td><td data-l="Likely cause">Script error, blocker, consent, server route</td><td data-l="Diagnostic step">Console, clean profile, own tagging domain</td><td data-l="Fix">Repair the tag code or its settings</td><td data-l="Retest">Same action, full log</td></tr><tr><th scope="row">13. Request seen, receipt unknown</th><td data-l="Evidence">Right ID in the request</td><td data-l="Likely cause">Not checked yet</td><td data-l="Diagnostic step">DebugView or test view, with access</td><td data-l="Fix">None until you know more</td><td data-l="Retest">One event with the owner watching</td></tr><tr><th scope="row">14. SPA or iframe</th><td data-l="Evidence">Event missing or on another page address</td><td data-l="Likely cause">No page load, other document</td><td data-l="Diagnostic step">History events, frame in the Network tab</td><td data-l="Fix">History or custom event, tag inside the frame</td><td data-l="Retest">Three screens in a row</td></tr></tbody></table></div>
+<p>You won&rsquo;t find &ldquo;reinstall Tag Manager&rdquo; or &ldquo;publish everything again&rdquo; here. Both change many things at once and leave you without a cause. Change one setting in a workspace, preview it, and let the owner approve the publish. Site code can also <a href="https://developers.google.com/tag-platform/tag-manager/restrict" target="_blank" rel="noopener">block certain tag types</a> with a list in the data layer. Ask the developer about it when nothing else explains the silence.</p>
+</section>
+
+<section id="requests">
+<h2>Verify the actual network request</h2>
+<ol>
+<li>Open DevTools before the action, since Chrome <a href="https://developer.chrome.com/docs/devtools/network/reference/" target="_blank" rel="noopener">records only while it&rsquo;s open</a>. Tick <strong>Preserve log</strong>.</li>
+<li>Do the action once and note the second.</li>
+<li>Filter by the vendor: <code>collect</code> for GA4, <code>/tr</code> for Meta.</li>
+<li>Open the request. Check the destination ID, the event name and the value.</li>
+<li>Hide user data, click IDs and cookies before you share a screenshot.</li>
+</ol>
+<p>For this guide, 20 short tests ran on a small imitation of a tag manager on a local machine, in December 2026. It isn&rsquo;t Google&rsquo;s code, and every request went to a mock receiver. The tests show how to read a result. They don&rsquo;t prove how Tag Manager behaves. Nine of them:</p>
+<div class="ar-table ar-wide sheet"><table><caption><span class="ar-ex">Example</span> Results from the local imitation</caption><thead><tr><th scope="col">Action</th><th scope="col">Source event</th><th scope="col">Trigger</th><th scope="col">Tag</th><th scope="col">Destination</th><th scope="col">Request</th><th scope="col">Consent</th><th scope="col">Account</th></tr></thead><tbody><tr><th scope="row">Form accepted</th><td data-l="Source event"><code>demo_<wbr>lead</code></td><td data-l="Trigger">Matched</td><td data-l="Tag">Ran, value 25</td><td data-l="Destination">DEMO-1</td><td data-l="Request">1</td><td data-l="Consent">Granted</td><td data-l="Account">Not checked</td></tr><tr><th scope="row">Same, other casing</th><td data-l="Source event"><code>Demo_<wbr>Lead</code></td><td data-l="Trigger">No exact match</td><td data-l="Tag">Didn&rsquo;t run</td><td data-l="Destination">DEMO-1</td><td data-l="Request">None</td><td data-l="Consent">Granted</td><td data-l="Account">Nothing to check</td></tr><tr><th scope="row">Value pushed too late</th><td data-l="Source event"><code>demo_<wbr>lead</code></td><td data-l="Trigger">Matched</td><td data-l="Tag">Ran, value undefined</td><td data-l="Destination">DEMO-1</td><td data-l="Request">1, without a usable value</td><td data-l="Consent">Granted</td><td data-l="Account">Not checked</td></tr><tr><th scope="row">Agreed after the action</th><td data-l="Source event"><code>demo_<wbr>lead</code></td><td data-l="Trigger">Matched, held back</td><td data-l="Tag">Didn&rsquo;t run, not even later</td><td data-l="Destination">DEMO-1</td><td data-l="Request">None</td><td data-l="Consent">Refused, then granted</td><td data-l="Account">Nothing to check</td></tr><tr><th scope="row">Request blocked in the test</th><td data-l="Source event"><code>demo_<wbr>lead</code></td><td data-l="Trigger">Matched</td><td data-l="Tag">Ran</td><td data-l="Destination">DEMO-1</td><td data-l="Request">Blocked</td><td data-l="Consent">Granted</td><td data-l="Account">Inconclusive</td></tr><tr><th scope="row">Two real actions</th><td data-l="Source event">Two events</td><td data-l="Trigger">Matched twice</td><td data-l="Tag">Ran twice</td><td data-l="Destination">DEMO-1</td><td data-l="Request">2</td><td data-l="Consent">Granted</td><td data-l="Account">Not checked</td></tr><tr><th scope="row">One action, old tag left in</th><td data-l="Source event"><code>demo_<wbr>lead</code></td><td data-l="Trigger">Matched by two tags</td><td data-l="Tag">Two ran</td><td data-l="Destination">DEMO-1</td><td data-l="Request">2, identical</td><td data-l="Consent">Granted</td><td data-l="Account">Duplicate candidate</td></tr><tr><th scope="row">Setup tag uses <code>set()</code></th><td data-l="Source event"><code>demo_<wbr>lead</code></td><td data-l="Trigger">Matched</td><td data-l="Tag">Setup, then main with value 25</td><td data-l="Destination">DEMO-1</td><td data-l="Request">1</td><td data-l="Consent">Granted</td><td data-l="Account">Not checked</td></tr><tr><th scope="row">Setup tag uses <code>push()</code></th><td data-l="Source event"><code>demo_<wbr>lead</code></td><td data-l="Trigger">Matched</td><td data-l="Tag">Setup, then main with value undefined</td><td data-l="Destination">DEMO-1</td><td data-l="Request">1, without a usable value</td><td data-l="Consent">Granted</td><td data-l="Account">Not checked</td></tr></tbody></table></div>
+<p>The third row is the sneaky one. The tag fired and a request left, yet the value was useless. A status of 200 or 204 wouldn&rsquo;t have told you either, because it only means that a server answered.</p>
+<p>Next, check the platform. For analytics, follow my guide to <a href="/guides/how-to-test-ga4-events">testing GA4 events</a>. For ads, use the one on a <a href="/guides/google-ads-conversion-tag-not-firing">Google Ads conversion tag that isn&rsquo;t firing</a>. If the event arrives and the report still looks wrong, that&rsquo;s a question for a <a href="/ga4-consultant">GA4 consultant</a> or for your <a href="/google-ads-conversion-tracking">Google Ads conversion tracking setup</a>.</p>
+</section>
+
+<section id="report">
+<h2>Example GTM debugging report</h2>
+<p>This one is invented. It shows how to separate what was seen from what&rsquo;s still open:</p>
+<div class="ar-table ar-wide sheet"><table><caption><span class="ar-ex">Example</span> Findings for shop.example</caption><thead><tr><th scope="col">Finding</th><th scope="col">Evidence</th><th scope="col">Likely impact</th><th scope="col">Status and confidence</th><th scope="col">Fix</th><th scope="col">Retest</th></tr></thead><tbody><tr><th scope="row">Lead tag never fires</th><td data-l="Evidence">Timeline shows <code>Demo_<wbr>Lead</code>, trigger expects exactly <code>demo_<wbr>lead</code></td><td data-l="Likely impact">Leads from this form aren&rsquo;t sent</td><td data-l="Status and confidence"><span class="ar-b crit">Issue observed</span> High</td><td data-l="Fix">Use one spelling, publish after approval</td><td data-l="Retest">One form, Preview and live</td></tr><tr><th scope="row">Ads tag fired, no completed request</th><td data-l="Evidence">Tag under Tags Fired, request blocked in the test browser</td><td data-l="Likely impact">Unknown, may only affect this browser</td><td data-l="Status and confidence"><span class="ar-b imp">Inconclusive</span> Low</td><td data-l="Fix">None yet</td><td data-l="Retest">Clean profile, second browser</td></tr><tr><th scope="row">Two identical page views</th><td data-l="Evidence">Same GA4 ID, same second, one page load</td><td data-l="Likely impact">Page views may be too high</td><td data-l="Status and confidence"><span class="ar-b unv">Needs review</span> Medium</td><td data-l="Fix">Look for a second Google tag in the theme</td><td data-l="Retest">One load after removing it on staging</td></tr><tr><th scope="row">Signup event sent</th><td data-l="Evidence">Request with the right ID and name</td><td data-l="Likely impact">None seen</td><td data-l="Status and confidence"><span class="ar-b obs">Confirmed</span> up to the request. Receipt not verified</td><td data-l="Fix">None</td><td data-l="Retest">DebugView with the owner</td></tr></tbody></table></div>
+<p>There&rsquo;s no score and no lost revenue in it, because nobody measured either. A check that didn&rsquo;t happen stays open. It&rsquo;s neither a pass nor a failure.</p>
+<p>Do you want this done with access to your container and accounts? That&rsquo;s my <a href="/audit">professional tracking audit</a>. If the container itself needs work, see <a href="/google-tag-manager-consultant">Google Tag Manager consulting</a>.</p>
+</section>
+
+<section id="checklist">
+<h2>GTM troubleshooting checklist</h2>
+<p>Tick a check when you&rsquo;ve done it, whatever came out. An empty box means &ldquo;not checked yet&rdquo;. The printed version has room for notes. Your ticks stay in this browser.</p>
+<div class="ar-progress" data-progress="ar-list" data-key="gtm-tags-not-firing">
+<p class="ar-progress-n" id="ar-progress-n" role="status"><strong>0 of 24</strong> checks completed</p>
+<progress max="24" value="0" aria-labelledby="ar-progress-n"></progress>
+<p class="ar-progress-d">This counts finished checks. It isn&rsquo;t a score for your tracking.</p>
+</div>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" id="ar-print">Print checklist</button><button type="button" class="btn btn-secondary" data-copy="ar-list">Copy for a spreadsheet</button><button type="button" class="btn ar-reset" data-reset aria-expanded="false" aria-controls="ar-confirm">Reset ticks</button><span role="status"></span></div>
+<div class="ar-confirm" id="ar-confirm" role="group" aria-labelledby="ar-confirm-q" hidden><p id="ar-confirm-q">Clear all your ticks? This can&rsquo;t be undone.</p><button type="button" class="btn btn-primary" data-reset-yes>Yes, clear them</button><button type="button" class="btn btn-secondary" data-reset-no>Keep my ticks</button></div>
+<div class="ar-list" id="ar-list"><table><caption>GTM troubleshooting checklist, 24 checks</caption><thead><tr><th scope="col">Done</th><th scope="col">Check</th><th scope="col" class="nt">Evidence or notes</th></tr></thead><tbody><tr class="grp"><th scope="colgroup" colspan="3">Container and version<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck1" /></td><td><label for="ck1">The GTM- ID on the page matches the container you were told about</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck2" /></td><td><label for="ck2">The container loads on the home page, a key page and the thank-you page</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck3" /></td><td><label for="ck3">The live version number was compared with the workspace</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Data layer and event<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck4" /></td><td><label for="ck4">The expected event appears once in the Preview timeline</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck5" /></td><td><label for="ck5">Its name matches the trigger, letter by letter</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck6" /></td><td><label for="ck6">No script replaces the data layer or uses a second one</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Trigger and variables<span class="ar-count">0 of 4</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck7" /></td><td><label for="ck7">Every trigger condition was compared with the actual value</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck8" /></td><td><label for="ck8">Every variable has its value on that same event</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck9" /></td><td><label for="ck9">Exceptions were checked</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck10" /></td><td><label for="ck10">A page or action that shouldn&rsquo;t fire the tag was tested too</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Sequencing<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck11" /></td><td><label for="ck11">The trigger comes after the data it needs</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck12" /></td><td><label for="ck12">Tags that depend on each other use sequencing, without a fixed delay</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Consent<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck13" /></td><td><label for="ck13">Refusing, accepting first and accepting late were tested in fresh windows</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck14" /></td><td><label for="ck14">Additional consent settings match what the owner wants</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Capture coverage<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck15" /></td><td><label for="ck15">The Network log was open before the action, with &ldquo;Preserve log&rdquo; on</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck16" /></td><td><label for="ck16">The test was repeated in a profile without blockers</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck17" /></td><td><label for="ck17">Iframes, Shopify pixels and later screens were tested or marked as not covered</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Duplicates<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck18" /></td><td><label for="ck18">All container and Google tag IDs on the page have a known owner</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck19" /></td><td><label for="ck19">One action was compared with the number of matching requests</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Destination<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck20" /></td><td><label for="ck20">The request goes to the right ID with the right event and value</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck21" /></td><td><label for="ck21">Receipt was checked in the account, or marked unverified</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Fix and retest<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck22" /></td><td><label for="ck22">One change was made at a time, in a workspace</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck23" /></td><td><label for="ck23">The owner approved the publish</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck24" /></td><td><label for="ck24">The same test was repeated on the live site without Preview</label></td><td class="nt" aria-label="Notes"></td></tr></tbody></table></div>
+</section>
+<section id="faq" class="ar-faq"><h2>Common questions</h2><details><summary><h3>Why are GTM tags not firing?</h3></summary><p>Most often the event never arrives, a trigger condition doesn&rsquo;t match, or the change was never published. Exceptions, consent settings and a wrong container come next. Open Preview, select the event you expected and click the tag under Tags Not Fired. It shows which condition failed.</p></details><details><summary><h3>How do I check if GTM is installed correctly?</h3></summary><p>Open Chrome&rsquo;s Network tab, reload the page and filter by gtm.js. The id in the address should be your GTM- ID. Repeat it on several page types and after accepting cookies. This confirms that the container loads. Its tags need their own test.</p></details><details><summary><h3>Why is my custom event trigger not firing?</h3></summary><p>Check the Preview timeline first. If the event isn&rsquo;t there, the website didn&rsquo;t push it, or it went to another data layer. If it&rsquo;s there, compare the spelling with the trigger, and then the extra conditions.</p></details><details><summary><h3>Why do tags fire in Preview but not on the live site?</h3></summary><p>Preview shows your unpublished draft. The live site normally runs the last published version. Publish the workspace after approval, then check that the tag isn&rsquo;t paused, on an old schedule or published only to a test environment.</p></details><details><summary><h3>How can I detect duplicate GTM containers?</h3></summary><p>Look for all GTM- IDs in the Network tab. The same ID loaded twice is suspicious. Two different IDs may be intended. Then do one action and count the requests with the same event and destination ID.</p></details><details><summary><h3>Why is Tag Assistant not detecting my tags?</h3></summary><p>An ad blocker, a consent tool or a security policy may stop the container. Tags in an iframe need the Chrome extension, and tags inside a Shopify custom pixel aren&rsquo;t detected at all. Also make sure you selected the right container.</p></details><details><summary><h3>Why does a fired GTM tag not appear in GA4 or Google Ads?</h3></summary><p>&ldquo;Fired&rdquo; means that the tag ran. The request may still have been blocked, or it went to another ID. If it left correctly, check filters, consent, processing time and attribution in the account.</p></details><details><summary><h3>Can I audit GTM without access to the container?</h3></summary><p>Partly. The public file and the requests show which containers load, which version is live and what leaves the browser. You can&rsquo;t see the workspace, the change history or what the platforms counted. For those, ask for read access.</p></details></section>
+<section id="next">
+<h2>Start with one tag and one event</h2>
+<p>Pick the tag that matters most to your business and run a single test, first in Preview and then on the live site. Write down the first level that fails and fix only that. When it holds, take the next tag. For everything around the container, continue with the <a href="/guides/website-tracking-audit-checklist">website tracking audit checklist</a>.</p>
+</section>
+</div>
+      </div></div>
+    </article>
+    <section class="ar-rel tint" aria-labelledby="rel-a"><div class="ds-container"><h2 id="rel-a">Related guides</h2><ul class="ar-cards"><li><img src="/assets/images/shopify-pixel-testing/tracking-audit-checklist-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/website-tracking-audit-checklist">Website Tracking Audit Checklist: Verify Tags, Events and Consent</a></h3><p>Check your whole tracking setup step by step, from consent to data quality.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/ecommerce-tracking-audit/ga4-event-testing-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/how-to-test-ga4-events">How to Test GA4 Events with DebugView and Browser Requests</a></h3><p>Follow one event from Tag Assistant to the request and DebugView.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/gtm-tag-testing/google-ads-conversion-tag-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/google-ads-conversion-tag-not-firing">Google Ads Conversion Tag Not Firing? Test, Diagnose and Fix It</a></h3><p>Check the trigger, conversion ID, label and request, then the account.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li></ul></div></section>
+    <section class="ar-rel" aria-labelledby="rel-s"><div class="ds-container"><h2 id="rel-s">Related tracking services</h2><ul class="ar-cards"><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9zM12 9l3 3-3 3-3-3z"/></svg></span><h3><a href="/google-tag-manager-consultant">Google Tag Manager Consultant</a></h3><p>A clean container with triggers, variables and versions that you can follow.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><h3><a href="/ga4-consultant">GA4 Consultant</a></h3><p>GA4 events, key events and reports set up so that the numbers make sense.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/></svg></span><h3><a href="/audit">Professional Tracking Audit</a></h3><p>A full check of your tracking, with account access you approve, and a prioritized fix list.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li></ul></div></section>
+    <div data-lead-form-slot></div>
+  </main>
+
+  <!-- =========================================================================
+       11. SHARED SITE FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="ds-container">
+      <div class="footer-top">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <a href="/" class="site-logo">
+            rehan<span>.</span>asadi
+          </a>
+          <p>
+            Tracking today. Smarter decisions tomorrow. GA4, GTM, and Server-Side tracking specialist.
+          </p>
+          <div class="footer-badge" style="margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--ds-accent);">
+            <span class="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--ds-success); display: inline-block;"></span> Available for New Projects
+          </div>
+        </div>
+
+        <!-- Navigation Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/case-studies">Case Studies</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/tracking-audit-tool">Free Tracking Checker</a></li>
+            <li><a href="/audit">Contact &amp; Audit</a></li>
+          </ul>
+        </div>
+
+        <!-- Services Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Services</div>
+          <ul class="footer-links">
+            <li><a href="/ga4-consultant">GA4 Consultant</a></li>
+            <li><a href="/google-tag-manager-consultant">Google Tag Manager</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side Tracking</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-conversion-tracking">Google Ads Tracking</a></li>
+            <li><a href="/services#shopify">Shopify Tracking</a></li>
+            <li><a href="/services#retainer">Retainer Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Guides Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Guides</div>
+          <ul class="footer-links">
+            <li><a href="/shopify-ga4-tracking">Shopify GA4 Fix</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side GTM</a></li>
+            <li><a href="/ga4-not-tracking-conversions">GA4 Troubleshooting</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-for-doctors-guide">Doctors Ads Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rehan Asadi. All rights reserved. Clean data. Confident scaling.</p>
+        <div class="footer-meta-links" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Proof</a>
+          <a href="https://linkedin.com/in/rehanasadi" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/Iamrehan__" target="_blank" rel="noopener">X</a>
+          <a href="https://www.instagram.com/measurewithrehan" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp CTA Button -->
+  <a class="whatsapp-float-cta" href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20want%20to%20discuss%20GA4%20setup." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+    <span class="wa-icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M13.601 2.326A7.854 7.854 0 0 0 6.546 14.8L6 16.8l2.048-.537a7.854 7.854 0 1 0 5.553-13.937zm4.423 11.36c-.186.523-.996.978-1.39 1.043-.36.058-.821.082-1.325-.08-.306-.099-.699-.229-1.206-.447-2.123-.918-3.509-3.061-3.616-3.205-.106-.143-.864-1.15-.864-2.194 0-1.044.548-1.558.743-1.77.194-.212.424-.266.566-.266.142 0 .283.001.407.007.131.006.306-.05.478.363.186.449.63 1.551.686 1.664.056.114.093.247.018.39-.074.143-.111.231-.222.354-.112.123-.236.274-.337.368-.112.111-.228.231-.099.453.13.223.576.949 1.235 1.537.848.757 1.563.991 1.785 1.102.223.111.353.093.484-.056.13-.149.557-.649.706-.871.149-.223.298-.186.502-.112.205.075 1.299.612 1.522.723.223.112.372.168.427.261.056.093.056.539-.13 1.062z"></path></svg>
+    </span>
+    <span class="wa-text">Chat on WhatsApp</span>
+  </a>
+
+  <!-- Mobile Drawer Toggle Script -->
+  <script>
+    (function() {
+      var toggle = document.getElementById('mobile-toggle');
+      var drawer = document.getElementById('mobile-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function() {
+          var expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', !expanded);
+          drawer.hidden = expanded;
+        });
+      }
+    })();
+  </script>
+  <script src="/assets/lead-form.js" defer></script>
+  <script src="/assets/article.js" defer></script>
+</body>
+</html>
