@@ -365,7 +365,7 @@ eid: evt-0001         // event ID</code></pre>
 <ul>
 <li><strong>Two Pixel IDs, one event each:</strong> not a duplicate. <a href="https://developers.facebook.com/documentation/meta-pixel/guides/track-multiple-events" target="_blank" rel="noopener">Every Pixel on the page receives a normal <code>track</code> call</a>, so check whether both are meant to be there.</li>
 <li><strong>One browser event and one server event:</strong> usually a planned pair. Meta merges them when <a href="https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events" target="_blank" rel="noopener">the event name and event ID match, within 48 hours</a>. The browser shows you only half of that pair. How it works is explained in <a href="/guides/meta-capi-deduplication-event-id">how <code>event_id</code> stops double counting</a>.</li>
-<li><strong>Two browser requests, same Pixel, same action:</strong> a duplicate candidate. Repeat the test once before you remove anything.</li>
+<li><strong>Two browser requests, same Pixel, same action:</strong> a duplicate candidate. Repeat the test once before you remove anything. My guide to <a href="/guides/meta-pixel-duplicate-events">Meta Pixel duplicate events</a> shows how to find the second source.</li>
 </ul>
 <p>On Shopify, there&rsquo;s a common version of row 7: <a href="https://help.shopify.com/en/manual/promoting-marketing/analyze-marketing/meta-pixel" target="_blank" rel="noopener">a Pixel left in the theme while the Meta app adds its own</a>. If the tags live in Google Tag Manager, a messy container is often the cause, and that&rsquo;s <a href="/google-tag-manager-consultant">Tag Manager work</a> rather than a Pixel problem.</p>
 </section>
