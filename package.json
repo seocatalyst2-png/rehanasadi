@@ -2,7 +2,7 @@
   "name": "rehanasadi",
   "private": true,
   "type": "module",
-  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev", "test": "node --test test/unit.test.mjs" },
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev", "test": "node --test test/unit.test.mjs test/featured-badges.test.mjs" },
   "dependencies": { "@cloudflare/puppeteer": "3.0.0" },
   "devDependencies": { "wrangler": "4.177.0" }
 }

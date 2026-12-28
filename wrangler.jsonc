@@ -15,6 +15,8 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
+  // Puts the "Featured on" badges in the footers. Edit them in featured-badges/badges.js.
+  "build": { "command": "node featured-badges/build.js" },
   "browser": { "binding": "BROWSER" },
   "durable_objects": { "bindings": [{ "name": "SCANNER", "class_name": "Scanner" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Scanner"] }],
