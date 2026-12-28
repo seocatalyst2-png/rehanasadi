@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E7CHCE0W9C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-E7CHCE0W9C');
+  </script>
+
+    <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GA4 Purchase Event Not Firing? Diagnose &amp; Fix It</title>
+  <meta name="description" content="GA4 purchase event not firing? Follow one test order, check transaction ID, value and currency, and fix missing revenue, duplicates and refunds." />
+  <meta name="author" content="Rehan Asadi" />
+  <link rel="canonical" href="https://www.rehanasadi.com/guides/ga4-purchase-event-not-firing" />
+
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.rehanasadi.com/guides/ga4-purchase-event-not-firing" />
+  <meta property="og:title" content="GA4 Purchase Event Not Firing? Diagnose &amp; Fix It" />
+  <meta property="og:description" content="GA4 purchase event not firing? Follow one test order, check transaction ID, value and currency, and fix missing revenue, duplicates and refunds." />
+  <meta property="og:image" content="https://www.rehanasadi.com/assets/images/ga4-purchase-event/ga4-purchase-event-not-firing.webp" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="Illustration of a thank-you page for order 1001 and its purchase event. The transaction ID, value and items are there, the currency is missing, and revenue in GA4 is marked as not checked." />
+  <meta property="article:published_time" content="2026-12-28" />
+  <meta property="article:modified_time" content="2026-12-28" />
+  <meta property="article:author" content="https://www.rehanasadi.com/about" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GA4 Purchase Event Not Firing? Diagnose &amp; Fix It" />
+  <meta name="twitter:description" content="GA4 purchase event not firing? Follow one test order, check transaction ID, value and currency, and fix missing revenue, duplicates and refunds." />
+  <meta name="twitter:image" content="https://www.rehanasadi.com/assets/images/ga4-purchase-event/ga4-purchase-event-not-firing.webp" />
+
+  <!-- Fonts & Stylesheets -->
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Rules this page uses from design-system.css and inner-pages.css, inlined so nothing blocks the first paint -->
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;font-display:swap;src:url(/assets/fonts/plus-jakarta-sans-latin.woff2) format('woff2')}@font-face{font-family:'DM Mono';font-weight:500;font-display:swap;src:url(/assets/fonts/dm-mono-500-latin.woff2) format('woff2')}:root{--ds-bg: #FFFFFF;--ds-surface: #FFFFFF;--ds-surface-subtle: #F8FAFC;--ds-surface-muted: #F1F5F9;--ds-surface-dark: #0F172A;--ds-surface-card: #FFFFFF;--ds-surface-green-tint: #F2F8F5;--ds-border: #E5E7EB;--ds-border-subtle: #F3F4F6;--ds-border-strong: #CBD5E1;--ds-border-green: #D1E7DD;--ds-text: #0F172A;--ds-text-secondary: #475569;--ds-text-muted: #64748B;--ds-text-light: #94A3B8;--ds-text-inverse: #FFFFFF;--ds-accent: #155E49;--ds-accent-hover: #0F4736;--ds-accent-light: #EBF7F2;--ds-accent-border: #A7F3D0;--ds-accent-text: #0F5132;--ds-accent-tint: rgba(21,94,73,0.08);--ds-success: #16A34A;--ds-success-bg: #DCFCE7;--ds-success-text: #15803D;--ds-font-sans: 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--ds-font-mono: 'DM Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--ds-font-script: 'Caveat',cursive,sans-serif;--ds-text-xs: 0.75rem;--ds-text-sm: 0.875rem;--ds-text-base: 1rem;--ds-text-lg: 1.125rem;--ds-text-xl: 1.25rem;--ds-text-2xl: 1.5rem;--ds-text-3xl: 1.875rem;--ds-text-4xl: 2.25rem;--ds-text-5xl: 3rem;--ds-text-6xl: 3.75rem;--ds-radius-xs: 4px;--ds-radius-sm: 8px;--ds-radius-md: 12px;--ds-radius-lg: 16px;--ds-radius-xl: 20px;--ds-radius-full: 9999px;--ds-shadow-sm: 0 1px 2px 0 rgba(16,24,40,0.04);--ds-shadow-card: 0 1px 3px 0 rgba(16,24,40,0.06),0 1px 2px -1px rgba(16,24,40,0.04);--ds-shadow-md: 0 4px 8px -2px rgba(16,24,40,0.06),0 2px 4px -2px rgba(16,24,40,0.03);--ds-shadow-hover: 0 12px 24px -4px rgba(16,24,40,0.08),0 4px 6px -2px rgba(16,24,40,0.03);--ds-shadow-lg: 0 20px 30px -6px rgba(16,24,40,0.1),0 8px 10px -4px rgba(16,24,40,0.04);--ds-max-width: 1200px;--ds-container-px: 1.5rem;--ds-section-py: 5rem;--ds-section-py-sm: 3.5rem;}*,::before,::after{box-sizing: border-box;margin: 0px;padding: 0px;}html{scroll-behavior: smooth;text-size-adjust: 100%;}body{background-color: var(--ds-bg);color: var(--ds-text);font-family: var(--ds-font-sans);font-size: var(--ds-text-base);line-height: 1.6;-webkit-font-smoothing: antialiased;overflow-x: hidden;}img,svg,picture{display: block;max-width: 100%;}a{color: inherit;text-decoration: none;transition: color 0.15s;}button{font-family: inherit;border-width: medium;border-style: none;border-color: currentcolor;border-image: none;background: none;cursor: pointer;}.ds-container{width: 100%;max-width: var(--ds-max-width);margin-left: auto;margin-right: auto;padding-left: var(--ds-container-px);padding-right: var(--ds-container-px);}.btn{display: inline-flex;align-items: center;justify-content: center;gap: 0.5rem;font-family: var(--ds-font-sans);font-size: var(--ds-text-sm);font-weight: 600;line-height: 1;padding: 0.75rem 1.4rem;border-radius: var(--ds-radius-full);border: 1px solid transparent;transition: 0.18s;white-space: nowrap;text-decoration: none;}.btn-primary{background-color: var(--ds-accent);color: rgb(255,255,255);border-color: var(--ds-accent);box-shadow: rgba(21,94,73,0.15) 0px 1px 2px;}.btn-primary:hover{background-color: var(--ds-accent-hover);border-color: var(--ds-accent-hover);color: rgb(255,255,255);box-shadow: rgba(21,94,73,0.25) 0px 4px 12px;transform: translateY(-1px);}.btn-secondary{background-color: rgb(255,255,255);color: var(--ds-text);border-color: var(--ds-border);box-shadow: var(--ds-shadow-sm);}.btn-secondary:hover{background-color: var(--ds-surface-subtle);border-color: var(--ds-border-strong);color: var(--ds-text);transform: translateY(-1px);}.btn-icon-arrow{display: inline-block;transition: transform 0.18s;}.btn:hover .btn-icon-arrow{transform: translateX(3px);}.site-header{position: sticky;top: 0px;z-index: 1000;background-color: rgba(255,255,255,0.95);backdrop-filter: blur(12px);border-bottom: 1px solid var(--ds-border);}.site-header-inner{display: flex;align-items: center;justify-content: space-between;height: 72px;}.site-logo{font-size: 1.15rem;font-weight: 800;letter-spacing: -0.02em;color: var(--ds-text);display: inline-flex;align-items: center;}.site-logo span{color: var(--ds-accent);}.site-nav{display: flex;align-items: center;gap: 2rem;list-style: none;}.site-nav a{font-size: var(--ds-text-sm);font-weight: 500;color: var(--ds-text-secondary);transition: color 0.15s;}.site-nav a:hover,.site-nav a.active{color: var(--ds-text);font-weight: 600;}.nav-actions{display: flex;align-items: center;gap: 1rem;}.mobile-nav-toggle{display: none;padding: 0.5rem;color: var(--ds-text);border-radius: var(--ds-radius-sm);}.mobile-nav-toggle:focus-visible{outline: 2px solid var(--ds-accent);}.mobile-nav-drawer{display: none;background: rgb(255,255,255);border-bottom: 1px solid var(--ds-border);padding: 1.5rem;}.mobile-nav-drawer.is-open{display: block;}.site-footer{background-color: rgb(255,255,255);border-top: 1px solid var(--ds-border);padding: 4.5rem 0px 2.5rem;}.footer-top{display: grid;grid-template-columns: 1.8fr 1fr 1fr 1fr;gap: 3.5rem;margin-bottom: 3.5rem;}.footer-brand p{color: var(--ds-text-secondary);font-size: var(--ds-text-sm);line-height: 1.7;margin-top: 0.85rem;max-width: 320px;}.footer-links{list-style: none;display: flex;flex-direction: column;gap: 0.75rem;}.footer-links a{font-size: var(--ds-text-sm);color: var(--ds-text-secondary);transition: color 0.15s;}.footer-links a:hover{color: var(--ds-accent);}.footer-bottom{display: flex;align-items: center;justify-content: space-between;padding-top: 2rem;border-top: 1px solid var(--ds-border-subtle);font-size: var(--ds-text-xs);color: var(--ds-text-muted);}@media (max-width: 1024px){:root{--ds-section-py: 4rem;}.footer-top{grid-template-columns: 1fr 1fr;gap: 2.5rem;}}@media (max-width: 768px){:root{--ds-section-py: 3.5rem;--ds-container-px: 1.25rem;}.site-nav{display: none;}.mobile-nav-toggle{display: block;}.footer-top{grid-template-columns: 1fr;gap: 2rem;}.footer-bottom{flex-direction: column;gap: 1rem;text-align: center;}}.whatsapp-float-cta{position: fixed;bottom: 24px;right: 24px;z-index: 999;display: inline-flex;align-items: center;gap: 8px;background-color: rgb(37,211,102);color: rgb(255,255,255);padding: 10px 18px;border-radius: var(--ds-radius-full);font-size: var(--ds-text-xs);font-weight: 700;text-decoration: none;box-shadow: rgba(37,211,102,0.4) 0px 4px 14px;transition: transform 0.2s,box-shadow 0.2s;}.whatsapp-float-cta:hover{transform: translateY(-2px);box-shadow: rgba(37,211,102,0.5) 0px 6px 20px;color: rgb(255,255,255);}.wa-icon{width: 18px;height: 18px;min-width: 18px;min-height: 18px;display: flex;align-items: center;justify-content: center;flex-shrink: 0;}.wa-icon svg{fill: currentcolor;display: block;width: 18px !important;height: 18px !important;max-width: 18px !important;max-height: 18px !important;}@media (max-width: 768px){.whatsapp-float-cta{bottom: 16px;right: 16px;padding: 8px 14px;font-size: 11px;}}.site-nav a.active{color: var(--ds-text);font-weight: 700;position: relative;}.site-nav a.active::after{content: "";position: absolute;bottom: -6px;left: 0px;right: 0px;height: 2.5px;background-color: var(--ds-accent);border-radius: 2px;}</style>
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.rehanasadi.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "GA4 Purchase Event Not Firing",
+          "item": "https://www.rehanasadi.com/guides/ga4-purchase-event-not-firing"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://www.rehanasadi.com/guides/ga4-purchase-event-not-firing#article",
+      "headline": "GA4 Purchase Event Not Firing? Diagnose Missing or Duplicate Purchases",
+      "description": "GA4 purchase event not firing? Follow one test order, check transaction ID, value and currency, and fix missing revenue, duplicates and refunds.",
+      "image": "https://www.rehanasadi.com/assets/images/ga4-purchase-event/ga4-purchase-event-not-firing.webp",
+      "datePublished": "2026-12-28T16:42:00+05:00",
+      "dateModified": "2026-12-28T16:42:00+05:00",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://www.rehanasadi.com/guides/ga4-purchase-event-not-firing",
+      "author": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/about"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Rehan Asadi",
+        "url": "https://www.rehanasadi.com/"
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/assets/article.css" />
+  <noscript><style>.ar-nav{position:static!important}.ar-nav-in{display:block!important;position:static!important;max-height:none!important}.ar-progress,.ar-tools{display:none}</style></noscript>
+
+  <link rel="stylesheet" href="/assets/lead-form.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/assets/lead-form.css"></noscript>
+<style>@media(min-width:761px) and (max-width:999px){.ar-eight thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ar-eight table,.ar-eight tbody,.ar-eight tr,.ar-eight th,.ar-eight td,.ar-eight caption{display:block}.ar-eight tbody tr{border-top:1px solid #e5e7eb;padding:.85rem 1.1rem}.ar-eight tbody tr:nth-child(even){background:#F8FAFC}.ar-eight tbody th,.ar-eight tbody td{border:0;padding:.2rem 0}.ar-eight tbody th{font-size:1.02rem}.ar-eight tbody td::before{content:attr(data-l) ": ";font-weight:600;color:#0F172A}}</style>
+</head>
+<body data-no-lead-popup>
+
+  <!-- =========================================================================
+       1. SHARED SITE HEADER
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="ds-container">
+      <div class="site-header-inner">
+        <a href="/" class="site-logo" aria-label="Rehan Asadi Home">
+          rehan<span>.</span>asadi
+        </a>
+
+        <nav class="site-nav" aria-label="Main Navigation">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Work</a>
+          <a href="/about">About</a>
+          <a href="/tracking-audit-tool">Free Checker</a>
+          <a href="/audit">Audit</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20GA4%20purchase%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener">
+            Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+          </a>
+          <button class="mobile-nav-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Navigation -->
+  <div class="mobile-nav-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-nav-inner">
+      <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+        <a href="/services">Services</a>
+        <a href="/case-studies">Work</a>
+        <a href="/about">About</a>
+        <a href="/tracking-audit-tool">Free Checker</a>
+        <a href="/audit">Audit</a>
+      </nav>
+      <div class="mobile-nav-cta">
+        <a href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20read%20your%20GA4%20purchase%20guide%20and%20have%20a%20question." class="btn btn-primary" target="_blank" rel="noopener" style="width: 100%; justify-content: center;">
+          Get Quote <span class="btn-icon-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main class="ar-page" id="top">
+    <article>
+      <header class="guide-hero"><div class="ds-container"><div class="ar-hero-in"><div>
+        <nav class="guide-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">GA4 Purchase Event Not Firing</span></nav>
+        <h1>GA4 Purchase Event Not Firing? Diagnose Missing or Duplicate Purchases</h1>
+        <p class="guide-lead">Follow one test order from the store to the GA4 report, and find the point where the purchase, the revenue or the refund goes missing. With a worked calculation and a checklist you can print.</p>
+        <ul class="ar-stats"><li><strong>13</strong> symptoms</li><li><strong>26</strong> checks</li><li>About <strong>24 min</strong> read</li></ul>
+        <div class="ar-actions"><a href="#checklist" class="btn btn-primary">Start Checklist</a><a href="/tracking-audit-tool" class="btn btn-secondary">Run Free Tracking Check</a></div>
+        <p class="guide-meta">By <a href="/about">Rehan Asadi</a>, tracking and measurement specialist. Published <time datetime="2026-12-28">28 December 2026</time>.</p>
+        </div>
+        <figure class="ar-hero"><picture><source media="(min-width:761px) and (max-width:999px)" srcset="/assets/images/ga4-purchase-event/ga4-purchase-event-not-firing.webp" width="1200" height="675" /><img src="/assets/images/ga4-purchase-event/ga4-purchase-event-not-firing-mobile.webp" width="750" height="960" alt="Illustration of a thank-you page for order 1001 and its purchase event. The transaction ID, value and items are there, the currency is missing, and revenue in GA4 is marked as not checked." fetchpriority="high" /></picture><figcaption>The order went through, the event has no currency. Illustration with invented data.</figcaption></figure>
+      </div></div></header>
+      <div class="ds-container"><div class="ar-layout">
+<nav class="ar-nav" aria-label="Sections of this article"><button type="button" class="ar-nav-btn" aria-expanded="false" aria-controls="ar-nav-in"><b>Jump to section</b><span class="ar-nav-now"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ar-nav-in" id="ar-nav-in"><p class="ar-nav-t">In this guide</p><ol><li><a href="#quick-answer">Quick answer</a></li><li><a href="#what-is-missing">What exactly is missing?</a></li><li><a href="#prepare">Prepare a safe test</a></li><li><a href="#verify">Verify one purchase</a></li><li><a href="#parameters">Purchase parameters</a></li><li><a href="#revenue">Missing or wrong revenue</a></li><li><a href="#transaction-ids">IDs and duplicates</a></li><li><a href="#custom-event">Treated as a custom event</a></li><li><a href="#platforms">Shopify and WooCommerce</a></li><li><a href="#limits">Consent and server events</a></li><li><a href="#refunds">Refund events</a></li><li><a href="#fixes">Symptoms and fixes</a></li><li><a href="#report">Example report</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#faq">Common questions</a></li></ol><div class="ar-nav-x"><a href="#checklist" class="ar-nav-m">Full checklist</a><a href="/tracking-audit-tool">Free checker</a><a href="#top">Back to top</a></div></div></nav>
+<div class="guide-body">
+<section id="quick-answer">
+<h2>Why is the GA4 purchase event not firing?</h2>
+<p><strong>If GA4 purchases or revenue are missing, start with one approved test order. Confirm that the order exists in the store. Then check that the purchase event was called, that it went to the right data stream, and that its transaction ID, value, currency and items are correct. After that, look for it in GA4 and wait for the processed report.</strong></p>
+<p>The first point where the evidence stops is where you look for the fault. These questions take you there:</p>
+<ol>
+<li><strong>Does the order exist in the store?</strong> If not, fix the checkout. There&rsquo;s nothing to track yet.</li>
+<li><strong>Did the store&rsquo;s own event or trigger run?</strong> If not, go to <a href="#platforms">Shopify and WooCommerce</a>.</li>
+<li><strong>Did a request named <code>purchase</code> leave the browser?</strong> If not, check consent, blockers and the tag. If it has another name, go to <a href="#custom-event">custom events</a>.</li>
+<li><strong>Did it go to your measurement ID?</strong> If not, correct the destination first.</li>
+<li><strong>Are the ID, value, currency and items right?</strong> If not, see <a href="#revenue">revenue</a> or <a href="#transaction-ids">transaction IDs</a>.</li>
+<li><strong>Does GA4 show the event, and later the revenue?</strong> This takes account access and some patience.</li>
+</ol>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/ga4-purchase-event/ga4-purchase-evidence-workflow-mobile.svg" width="640" height="1220" /><img src="/assets/images/ga4-purchase-event/ga4-purchase-evidence-workflow.svg" width="1200" height="458" alt="Five separate findings for one test order: the store order exists, the source event ran, a purchase request left the browser, GA4 received it, and the processed report matches the order. The last two need account access." loading="lazy" decoding="async" /></picture><figcaption>Each step needs its own proof. Passing one says little about the next.</figcaption></figure>
+<p>If leads, sign-ups and other conversions are missing too, start with <a href="/ga4-not-tracking-conversions">GA4 not tracking conversions</a>. This guide covers purchases and refunds only.</p>
+</section>
+
+<section id="what-is-missing">
+<h2>What exactly is missing?</h2>
+<p>&ldquo;GA4 shows no sales&rdquo; can describe four different problems, and each one starts at a different place.</p>
+<div class="ar-table"><table><caption>Four symptoms that sound alike</caption><thead><tr><th scope="col">What you notice</th><th scope="col">What it can mean</th><th scope="col">Where to start</th></tr></thead><tbody><tr><th scope="row">No purchase event at all</th><td data-l="What it can mean">The event was never called, was blocked, or went to another property</td><td data-l="Where to start">The store order, then the source event</td></tr><tr><th scope="row">Purchases are there, revenue isn&rsquo;t</th><td data-l="What it can mean">The value or currency is missing or malformed</td><td data-l="Where to start">The event&rsquo;s parameters</td></tr><tr><th scope="row">Several requests for one order</th><td data-l="What it can mean">A reload, two tags, or an app next to custom code</td><td data-l="Where to start">The transaction ID of each request</td></tr><tr><th scope="row">Store and GA4 totals differ</th><td data-l="What it can mean">Different orders, dates or definitions of revenue</td><td data-l="Where to start">One list of orders, matched by ID</td></tr></tbody></table></div>
+<p>Don&rsquo;t let one good sign settle the matter. A thank-you page proves that a page opened. A callback in the store proves that a message was available. A response with status 200 or 204 says that a server answered. Even an event in DebugView doesn&rsquo;t tell you that the revenue is right, that a repeat was removed, or that Google Ads gave a campaign credit for the sale.</p>
+</section>
+
+<section id="prepare">
+<h2>Prepare a safe test order</h2>
+<p>Use a development store, a payment test mode or a staging site, and get the owner&rsquo;s approval. A real order with a real card isn&rsquo;t a tracking test. If you can only see the public site, write &ldquo;not tested&rdquo; next to Purchase and Refund and leave it there.</p>
+<p>Write down what you expect before you order anything:</p>
+<ul>
+<li>the measurement ID of the data stream that should receive the event</li>
+<li>the products, unit prices, quantities and discount</li>
+<li>the currency, with shipping and tax as separate amounts</li>
+<li>the order number, as soon as the store creates it</li>
+<li>your consent choice, and whether the recording was open before checkout</li>
+<li>which amount counts as revenue, and which time zone each report uses</li>
+</ul>
+<p>Use invented contact details. Don&rsquo;t send made-up purchases to a property that people use for decisions, because <a href="https://support.google.com/analytics/answer/10085872" target="_blank" rel="noopener">later corrections don&rsquo;t change historical data</a>. If you have a separate test property, use that.</p>
+</section>
+
+<section id="verify">
+<h2>Check one purchase, step by step</h2>
+<ol>
+<li><strong>Place the approved test order</strong> and wait for the confirmation page.</li>
+<li><strong>Open the order in the store&rsquo;s admin.</strong> Note its number, status and amounts.</li>
+<li><strong>Find the source event.</strong> That&rsquo;s <code>checkout_<wbr>completed</code> on Shopify, or whatever your plugin or tag manager uses.</li>
+<li><strong>Look at the browser request.</strong> The event name should be <code>purchase</code>, sent once, to your measurement ID.</li>
+<li><strong>Open DebugView.</strong> Click the event and compare every parameter with your notes. The items have <a href="https://developers.google.com/analytics/devguides/collection/ga4/validate-ecommerce" target="_blank" rel="noopener">a tab of their own</a>.</li>
+<li><strong>Come back for the report.</strong> Google says ecommerce data can take <a href="https://support.google.com/analytics/answer/12200568" target="_blank" rel="noopener">up to 24 hours</a> to appear in reports and explorations, and that numbers may still change while <a href="https://support.google.com/analytics/answer/11198161" target="_blank" rel="noopener">processing takes 24 to 48 hours</a>.</li>
+<li><strong>Compare that one order</strong> with the store&rsquo;s record, using its transaction ID.</li>
+</ol>
+<p>How to use Tag Assistant, Chrome DevTools and DebugView is explained in my guide to <a href="/guides/how-to-test-ga4-events">testing GA4 events</a>. For the steps before the order, such as product views and checkout, use the <a href="/guides/ecommerce-event-tracking-audit">ecommerce tracking audit</a>.</p>
+<p>One warning about DebugView: Google says events <a href="https://support.google.com/analytics/answer/7201382" target="_blank" rel="noopener">aren&rsquo;t visible there</a> if consent mode is in place and the visitor hasn&rsquo;t agreed to Analytics cookies. An empty screen may be a consent result.</p>
+</section>
+
+<section id="parameters">
+<h2>GA4 purchase event parameters: what&rsquo;s required</h2>
+<p>This is a complete purchase with invented data. Two mugs were reduced by 10%, and the T-shirt was sold at full price:</p>
+<pre style="scroll-margin-top:164px" tabindex="0" aria-label="Invented example of a correct purchase event"><code>// INVENTED EXAMPLE. Order 1001 in a test store
+gtag('event', 'purchase', {
+  transaction_id: '1001',
+  value: 52.00,       // 13.50 × 2 + 25.00 × 1
+  currency: 'USD',
+  shipping: 5.00,
+  tax: 4.16,
+  items: [
+    { item_id: 'MUG-GREEN', item_name: 'Green mug',
+      price: 13.50, discount: 1.50, quantity: 2 },
+    { item_id: 'TEE-BLUE', item_name: 'Blue T-shirt',
+      price: 25.00, quantity: 1 }
+  ]
+});</code></pre>
+<p>Compare your own event with <a href="https://developers.google.com/analytics/devguides/collection/ga4/reference/events#purchase" target="_blank" rel="noopener">Google&rsquo;s reference for purchase</a>. The table follows it.</p>
+<div class="ar-table ar-wide sheet"><table><caption>GA4 purchase parameters</caption><thead><tr><th scope="col">Parameter</th><th scope="col">Meaning</th><th scope="col">Requirement</th><th scope="col">Valid example</th><th scope="col">Common error</th><th scope="col">Fix</th></tr></thead><tbody><tr><th scope="row">Event name</th><td data-l="Meaning">Tells GA4 it&rsquo;s a purchase</td><td data-l="Requirement">Exactly <code>purchase</code></td><td data-l="Valid example"><code>purchase</code></td><td data-l="Common error"><code>Purchase</code>, <code>order_complete</code></td><td data-l="Fix">Use the recommended name</td></tr><tr><th scope="row"><code>transaction_id</code></th><td data-l="Meaning">Identifies the order</td><td data-l="Requirement">Required</td><td data-l="Valid example"><code>1001</code></td><td data-l="Common error">Empty, or the same for every order</td><td data-l="Fix">Pass the order number</td></tr><tr><th scope="row"><code>value</code></th><td data-l="Meaning">Sum of price × quantity, without shipping and tax</td><td data-l="Requirement">Marked as required, and needed for useful reports</td><td data-l="Valid example"><code>52.00</code></td><td data-l="Common error"><code>"$52.00"</code>, or the order total</td><td data-l="Fix">Send a plain number</td></tr><tr><th scope="row"><code>currency</code></th><td data-l="Meaning">Currency of the amounts</td><td data-l="Requirement">Required if you send <code>value</code></td><td data-l="Valid example"><code>USD</code></td><td data-l="Common error"><code>$</code>, or missing</td><td data-l="Fix">Three-letter ISO 4217 code</td></tr><tr><th scope="row"><code>items</code></th><td data-l="Meaning">The products bought</td><td data-l="Requirement">Required</td><td data-l="Valid example">A list with two products</td><td data-l="Common error">Missing or empty</td><td data-l="Fix">Build it from the order lines</td></tr><tr><th scope="row"><code>item_id</code>, <code>item_name</code></th><td data-l="Meaning">Which product it was</td><td data-l="Requirement">One of the two</td><td data-l="Valid example"><code>MUG-GREEN</code></td><td data-l="Common error">Neither one is there</td><td data-l="Fix">Use the same IDs as your catalog</td></tr><tr><th scope="row"><code>price</code>, <code>quantity</code></th><td data-l="Meaning">Unit price after discount, and units</td><td data-l="Requirement">Optional. A missing quantity counts as 1</td><td data-l="Valid example"><code>13.50</code> and <code>2</code></td><td data-l="Common error">The line total sent as price</td><td data-l="Fix">Send the price of one unit</td></tr><tr><th scope="row"><code>discount</code></th><td data-l="Meaning">Discount per unit</td><td data-l="Requirement">Optional</td><td data-l="Valid example"><code>1.50</code></td><td data-l="Common error">Subtracted a second time</td><td data-l="Fix">Leave <code>price</code> as it is</td></tr><tr><th scope="row"><code>shipping</code>, <code>tax</code></th><td data-l="Meaning">Costs next to the products</td><td data-l="Requirement">Optional</td><td data-l="Valid example"><code>5.00</code>, <code>4.16</code></td><td data-l="Common error">Added to <code>value</code></td><td data-l="Fix">Send them on their own</td></tr><tr><th scope="row"><code>coupon</code></th><td data-l="Meaning">Code the shopper used</td><td data-l="Requirement">Optional</td><td data-l="Valid example"><code>MUGS10</code></td><td data-l="Common error">Reported as an error when absent</td><td data-l="Fix">Nothing to fix</td></tr></tbody></table></div>
+<p>A purchase without a coupon or an item brand is valid. Add such details if someone will use them in a report.</p>
+<h3>Number or text?</h3>
+<p>Google wants <a href="https://support.google.com/analytics/answer/13800978" target="_blank" rel="noopener">a number for <code>value</code>, without quotation marks or a currency symbol</a>. You can&rsquo;t settle that from the request alone, because everything in a web address is text. In my local test, the number 52 and the text &ldquo;52&rdquo; looked identical once they were sent. Check the type in the data layer or in the page&rsquo;s code. And don&rsquo;t guess what GA4 did with a wrong one: look at the revenue in the report.</p>
+</section>
+
+<section id="revenue">
+<h2>GA4 purchase event missing revenue</h2>
+<p>GA4 builds revenue from what the event carries. The total comes from <a href="https://support.google.com/analytics/answer/13800978" target="_blank" rel="noopener"><code>value</code> and <code>currency</code></a>, item revenue from <code>price</code> and <code>currency</code>. That&rsquo;s why the purchase count can look fine while the revenue column stays empty.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/ga4-purchase-event/ga4-purchase-value-calculation-mobile.svg" width="640" height="974" /><img src="/assets/images/ga4-purchase-event/ga4-purchase-value-calculation.svg" width="1200" height="494" alt="Calculation for order 1001. Two green mugs at 13.50 dollars each make 27.00. One T-shirt at 25.00 makes 25.00. The GA4 value is 52.00. Shipping of 5.00 and tax of 4.16 are sent separately. The customer pays 61.16." loading="lazy" decoding="async" /></picture><figcaption>The purchase value is 52.00, although the customer pays 61.16. Invented order.</figcaption></figure>
+<p>The mug normally costs $15.00. With 10% off, one mug costs $13.50, so <code>price</code> is 13.50 and <code>discount</code> is 1.50. Two mugs make $27.00 and the T-shirt adds $25.00. The value is $52.00.</p>
+<p>The customer also pays $5.00 for shipping and $4.16 in tax, which brings the order to $61.16. That&rsquo;s a correct order total and a wrong <code>value</code>. Before you call $52.00 an error, check which of the two amounts you&rsquo;re comparing.</p>
+<h3>GA4 purchase value incorrect: common patterns</h3>
+<div class="ar-table"><table><caption>What a wrong value tells you about order 1001</caption><thead><tr><th scope="col">Value sent</th><th scope="col">What probably happened</th><th scope="col">Fix</th><th scope="col">Retest</th></tr></thead><tbody><tr><th scope="row">61.16</th><td data-l="What probably happened">Shipping and tax are included</td><td data-l="Fix">Use the sum of the items</td><td data-l="Retest">One order with shipping</td></tr><tr><th scope="row">49.00</th><td data-l="What probably happened">The $3.00 discount was subtracted again</td><td data-l="Fix">Keep <code>price</code> as the discounted price</td><td data-l="Retest">One order with a discount</td></tr><tr><th scope="row">55.00</th><td data-l="What probably happened">List prices were used</td><td data-l="Fix">Send the price the customer paid</td><td data-l="Retest">The same discounted order</td></tr><tr><th scope="row">5200</th><td data-l="What probably happened">A system passed cents</td><td data-l="Fix">Divide by 100 before sending</td><td data-l="Retest">Orders of $1.00 and $52.00</td></tr><tr><th scope="row">38.50</th><td data-l="What probably happened">A quantity was lost</td><td data-l="Fix">Take quantities from the order lines</td><td data-l="Retest">An order with 2 units of one product</td></tr><tr><th scope="row"><code>"$52.00"</code></th><td data-l="What probably happened">Text with a symbol</td><td data-l="Fix">Send 52.00, and <code>USD</code> as currency</td><td data-l="Retest">Check the type in the code</td></tr><tr><th scope="row">0, or nothing</th><td data-l="What probably happened">The value wasn&rsquo;t ready when the event ran</td><td data-l="Fix">Send the event after the order data exists</td><td data-l="Retest">A slow connection, one order</td></tr></tbody></table></div>
+<p>Not every currency has cents. If a system passes amounts in the smallest unit, divide by the factor that belongs to the currency, and don&rsquo;t assume it&rsquo;s always 100.</p>
+<p>A coupon for the whole order needs a decision. Google explains the discount for a single unit. My advice is to spread an order discount across the products, so that the item prices and <code>value</code> still add up. Use the same rule everywhere.</p>
+<h3>GA4 purchase currency missing</h3>
+<p>If you send a value, Google <a href="https://developers.google.com/analytics/devguides/collection/ga4/reference/events#purchase" target="_blank" rel="noopener">requires a currency</a> to calculate revenue correctly. Send <code>USD</code> or <code>GBP</code>, in capital letters and at the event level. A symbol isn&rsquo;t a currency code. Stores that sell in several currencies should take it from the order. A fixed code in a tag turns every euro order into dollars.</p>
+<h3>When the report shows another currency</h3>
+<p>Take an invented euro order: products for €100, €10 tax and €5 shipping, so the customer pays €115. A correct purchase sends <code>value</code> 100, <code>currency</code> EUR, <code>tax</code> 10 and <code>shipping</code> 5.</p>
+<p>The report may still show a different number. GA4 displays revenue in the <a href="https://support.google.com/analytics/answer/9796179" target="_blank" rel="noopener">property&rsquo;s own currency, which is USD by default</a>, and converts other currencies with the prior day&rsquo;s exchange rate. In a USD property, this order won&rsquo;t normally read 100, and that alone isn&rsquo;t missing revenue. Before you call it a fault, compare the same order ID, the original currency and the same meaning of revenue.</p>
+<p>In the BigQuery export, <a href="https://support.google.com/analytics/answer/7029846" target="_blank" rel="noopener"><code>purchase_revenue</code> is in the local currency</a> and <code>purchase_<wbr>revenue_<wbr>in_<wbr>usd</code> is in US dollars. Don&rsquo;t add up <code>purchase_<wbr>revenue</code> across orders in different currencies.</p>
+<p>When both fields are right and the total is still empty, wait for processing before you change more code. If only the product report is empty, look at <code>items</code>. It needs a price for each product.</p>
+</section>
+
+<section id="transaction-ids">
+<h2>Transaction IDs and GA4 duplicate purchase events</h2>
+<p>A transaction ID names one order. It isn&rsquo;t a customer number, a session ID or a page. The order number is the usual choice, because the store, your payment provider and GA4 can all be compared with it. It must not contain <a href="https://support.google.com/analytics/answer/12313109" target="_blank" rel="noopener">anything that identifies the customer</a>, so no email address and no phone number.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/ga4-purchase-event/ga4-transaction-id-duplicate-cases-mobile.svg" width="640" height="1682" /><img src="/assets/images/ga4-purchase-event/ga4-transaction-id-duplicate-cases.svg" width="1200" height="636" alt="Four cases. One order sent twice with ID 1001 is a duplicate candidate. Two orders with IDs 1001 and 1002 are expected. Two orders that share the ID ORDER may be undercounted. An order with an empty ID cannot be told apart from others. How GA4 counted them needs account access." loading="lazy" decoding="async" /></picture><figcaption>The browser shows what was sent. How GA4 counted it is an account question.</figcaption></figure>
+<p>Google says it <a href="https://support.google.com/analytics/answer/12313109" target="_blank" rel="noopener">deduplicates purchases with the same transaction ID</a>, asks for a unique ID per order, and says one ID shouldn&rsquo;t be used across different users. Its guide for the website tag adds that with a reused ID <a href="https://developers.google.com/analytics/devguides/collection/ga4/validate-ecommerce" target="_blank" rel="noopener">only the first event is kept</a>. So a repeat under another ID can still be counted, and a real second order that reuses an ID can be lost. App streams should send the ID through the Firebase SDK. For server events and imports, read <a href="#several-sources">the section on several sources</a> and test your own setup.</p>
+<div class="ar-table"><table><caption>Six cases and what the browser can tell you</caption><thead><tr><th scope="col">Case</th><th scope="col">What you see</th><th scope="col">Reading</th><th scope="col">What only the account shows</th></tr></thead><tbody><tr><th scope="row">One order, one request</th><td data-l="What you see">ID 1001 once</td><td data-l="Reading">Expected</td><td data-l="What only the account shows">Receipt and revenue</td></tr><tr><th scope="row">One order, sent again after a reload</th><td data-l="What you see">ID 1001 twice</td><td data-l="Reading">Same-order duplicate candidate</td><td data-l="What only the account shows">Whether the repeat was dropped</td></tr><tr><th scope="row">Two orders, two IDs</th><td data-l="What you see">1001 and 1002</td><td data-l="Reading">Expected</td><td data-l="What only the account shows">Two purchases</td></tr><tr><th scope="row">Two orders, one fixed ID</th><td data-l="What you see"><code>ORDER</code> twice</td><td data-l="Reading">Broken ID, risk of undercounting</td><td data-l="What only the account shows">How many were kept</td></tr><tr><th scope="row">Order without an ID, or with an empty one</th><td data-l="What you see">No ID, or a blank one</td><td data-l="Reading">Broken event</td><td data-l="What only the account shows">How it was treated</td></tr><tr><th scope="row">Browser and server, or two integrations</th><td data-l="What you see">Often one request in the browser</td><td data-l="Reading">Check that both use the same order number</td><td data-l="What only the account shows">Whether one or two were counted</td></tr></tbody></table></div>
+<h3>How to confirm a duplicate</h3>
+<p>Count sends, not rows. A redirect can add a second row for the same send, and debugging tools may list extra messages. Compare the order, the transaction ID, the measurement ID and the amounts.</p>
+<p>Then find the two senders. Typical pairs are a Shopify connection plus a custom pixel, a plugin plus Tag Manager, or a confirmation page that sends the event on every load. Keep the one you maintain. The page should also remember that it has already sent an order.</p>
+<h3>GA4 missing transaction ID</h3>
+<p>The ID is often missing because the event runs before the store has created the order, or because a tag reads a variable with the wrong name. An empty text is worse than it looks. Google warns that it <a href="https://support.google.com/analytics/answer/12313109" target="_blank" rel="noopener">deduplicates all purchase events with an empty text as their ID</a>, so separate orders can collapse into one. The warning covers an empty text, not an absent field. Either way, don&rsquo;t fill the gap with a blank or a placeholder. Send the event once the order number exists.</p>
+<h3>GA4 duplicate transaction IDs on different orders</h3>
+<p>If ten orders share an ID, somebody has probably typed a fixed value into the tag, or a cached confirmation page repeats an old one. Google says this can <a href="https://support.google.com/analytics/answer/12313109" target="_blank" rel="noopener">significantly undercount</a> your key events. Place two approved test orders in a row. Their IDs must differ.</p>
+</section>
+
+<section id="custom-event">
+<h2>GA4 purchase event treated as a custom event</h2>
+<p>There are two ways this happens. The first is a missing field: Google states that an ecommerce event without its required parameters is <a href="https://support.google.com/analytics/answer/12924131" target="_blank" rel="noopener">treated as a custom event</a> and doesn&rsquo;t appear in the Ecommerce purchases report. Compare your event with the table above before you look anywhere else.</p>
+<p>The second is the name. <code>order_<wbr>complete</code>, <code>Purchase</code> and <code>purchase_<wbr>success</code> may be useful for something else, but GA4 doesn&rsquo;t read them as a purchase.</p>
+<ul>
+<li><strong>Recommended event.</strong> <code>purchase</code> with the documented fields. It feeds the ecommerce reports.</li>
+<li><strong>Custom event.</strong> Any name of your own. It&rsquo;s counted as an event and stays outside standard purchase reporting.</li>
+<li><strong>Key event.</strong> A label that you put on an event <a href="https://support.google.com/analytics/answer/9267568" target="_blank" rel="noopener">you already collect</a>. It adds no missing value and repairs no wrong one.</li>
+</ul>
+<p>GA4 can also rename an event or create a second one from it in the admin area. Be careful there. <a href="https://support.google.com/analytics/answer/10085872" target="_blank" rel="noopener">Such changes don&rsquo;t apply to past data</a>, a renamed key event loses its status, and a created <code>purchase</code> next to an existing one may count orders twice. I&rsquo;d fix the name in the tag or the plugin, where the order data is, and leave production key events alone until the owner agrees.</p>
+</section>
+
+<section id="platforms">
+<h2>Shopify and WooCommerce purchases</h2>
+<h3>Shopify</h3>
+<p>Shopify&rsquo;s source event is <code>checkout_<wbr>completed</code>. It runs <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_completed" target="_blank" rel="noopener">once per checkout, typically on the Thank you page</a>. If the store shows an upsell after payment, the event runs on the first upsell page and not again on the Thank you page. If the page where it should run fails to load, there&rsquo;s no event at all, although the order exists.</p>
+<p>So test the upsell path separately, and don&rsquo;t report a missing purchase just because the Thank you page was quiet.</p>
+<p>The event is a message for pixels. It doesn&rsquo;t show that a GA4 request was sent. Shopify&rsquo;s pixels also run <a href="https://shopify.dev/docs/apps/build/marketing/pixels" target="_blank" rel="noopener">in a sandbox</a>, where Tag Assistant and other helpers may see little. My guide to <a href="/guides/shopify-pixel-testing">Shopify pixel testing</a> shows how to look inside.</p>
+<p>Shopify&rsquo;s <code>totalPrice</code> <a href="https://shopify.dev/docs/api/web-pixels-api/standard-events/checkout_completed" target="_blank" rel="noopener">includes taxes and duties</a>, so it isn&rsquo;t ready to use as the GA4 value. And with Google Analytics connected to Shopify, <a href="https://support.google.com/analytics/answer/12924131" target="_blank" rel="noopener"><code>purchase</code> is collected for you</a>. A custom pixel that sends it again creates a second copy.</p>
+<p>For the earlier steps, use the guide to <a href="/guides/shopify-product-cart-event-tracking">Shopify add-to-cart tracking</a>. If you want the setup done for you, see <a href="/shopify-ga4-tracking">Shopify GA4 tracking</a>.</p>
+<h3>WooCommerce</h3>
+<p>There&rsquo;s no single trigger for all WooCommerce stores. Your plugin or custom code decides. The official Google Analytics extension says purchase tracking <a href="https://woocommerce.com/document/google-analytics-integration/" target="_blank" rel="noopener">needs a payment gateway that returns to the order received page</a>. If the shopper closes the payment page early, the store may hold a paid order that the browser never reported.</p>
+<p>WooCommerce&rsquo;s own documentation describes this case: a request can end <a href="https://developer.woocommerce.com/docs/features/payments/payment-gateway-api/" target="_blank" rel="noopener">after the provider accepts a payment but before the shopper reaches the order received page</a>. Check the order in the admin first. Then test each payment method, because one gateway may return to the page and another may not.</p>
+<h3>Pending, cash on delivery and bank transfer</h3>
+<p>An order placed isn&rsquo;t always money received. WooCommerce uses <a href="https://woocommerce.com/document/managing-orders/order-statuses/" target="_blank" rel="noopener">On hold for orders that await payment confirmation</a>, and a cash on delivery order is paid at the door. Decide whether your purchase event means &ldquo;ordered&rdquo; or &ldquo;paid&rdquo;. Either can work if everyone who reads the report knows.</p>
+</section>
+
+<section id="limits">
+<h2>Consent, blocked requests and server-side purchases</h2>
+<p>If the event runs in the store but no request appears, look at the browser before you change the tag.</p>
+<ul>
+<li><strong>Consent.</strong> In basic consent mode, Google tags stay blocked until the visitor agrees. In advanced mode, they can send <a href="https://developers.google.com/tag-platform/security/concepts/consent-mode" target="_blank" rel="noopener">measurements without cookies</a> after a refusal. So a request after &ldquo;no&rdquo; isn&rsquo;t automatically a violation, and a missing one isn&rsquo;t automatically a fault. Test with the choice your site offers, and don&rsquo;t work around it.</li>
+<li><strong>Blockers.</strong> Repeat the test in a clean browser profile.</li>
+<li><strong>Recording.</strong> Checkout often moves between pages or domains. Open the Network tab first and keep the log on. If the recording started late, the result is inconclusive.</li>
+<li><strong>Frames.</strong> A pixel in a sandbox can work while the main page shows nothing.</li>
+</ul>
+<p>Some stores send purchases from a server. You won&rsquo;t see those in the browser, and a missing browser request doesn&rsquo;t mean that GA4 got nothing. The server&rsquo;s own answer isn&rsquo;t proof either: Google says the Measurement Protocol <a href="https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events" target="_blank" rel="noopener">returns no error codes, even for malformed events</a>. You need the server logs and the GA4 property.</p>
+<h3 id="several-sources">Purchases from several sources (beta)</h3>
+<p>Google has a separate beta feature for <a href="https://support.google.com/analytics/answer/16391665" target="_blank" rel="noopener">improving the measurement of purchase events</a>. It compares purchases from the tag with those from the Data Manager API, the Measurement Protocol or a data import, and can add orders that the tag never collected. It has conditions:</p>
+<ul>
+<li>The property needs a web stream and a key event. Each imported purchase needs a unique transaction ID, a time and at least one accepted identifier, such as a client ID.</li>
+<li>Only events from today and the two calendar days before are processed.</li>
+<li>If two events have the same name and ID, the earlier one takes priority. A recorded value or item can&rsquo;t be changed by a later upload.</li>
+</ul>
+<p>So it may fill recent gaps. It can&rsquo;t correct last month&rsquo;s revenue or a wrong value that&rsquo;s already recorded. I haven&rsquo;t tested this feature for the guide.</p>
+<h3>Four places that show different things</h3>
+<ul>
+<li><strong>DebugView</strong> shows single events from a device in debug mode.</li>
+<li><strong>Realtime</strong> shows recent activity. It isn&rsquo;t made for checking revenue.</li>
+<li><strong>Ecommerce reports</strong> show processed purchases and products, after the delay described above.</li>
+<li><strong>Google Ads</strong> can <a href="https://support.google.com/analytics/answer/9267568" target="_blank" rel="noopener">use a GA4 key event as a conversion</a>, with its own settings and attribution. A correct GA4 purchase doesn&rsquo;t prove that Ads imported it.</li>
+</ul>
+</section>
+
+<section id="refunds">
+<h2>GA4 refund event validation</h2>
+<p>A refund is a separate event. Never send a second purchase with a negative value to undo an order. <a href="https://developers.google.com/analytics/devguides/collection/ga4/reference/events#refund" target="_blank" rel="noopener">Google&rsquo;s reference</a> asks for the <code>transaction_<wbr>id</code> of the original order, a <code>value</code> and, with it, a <code>currency</code>. The items are optional there, but Google&rsquo;s setup page says to <a href="https://support.google.com/analytics/answer/12200568" target="_blank" rel="noopener">include each refunded item</a>, for full and partial refunds.</p>
+<div class="ar-table ar-wide"><table><caption><span class="ar-ex">Example</span> Refunds for order 1001</caption><thead><tr><th scope="col">Case</th><th scope="col"><code>transaction_id</code></th><th scope="col"><code>value</code></th><th scope="col"><code>items</code></th><th scope="col">What to compare</th></tr></thead><tbody><tr><th scope="row">Full refund</th><td data-l="transaction_id">1001</td><td data-l="value">52.00 USD</td><td data-l="items">Two mugs at 13.50 and one T-shirt at 25.00</td><td data-l="What to compare">All items refunded in the store</td></tr><tr><th scope="row">Partial refund, one mug</th><td data-l="transaction_id">1001</td><td data-l="value">13.50 USD</td><td data-l="items">One mug at 13.50, quantity 1</td><td data-l="What to compare">One unit refunded in the store</td></tr><tr><th scope="row">Second partial refund, the other mug</th><td data-l="transaction_id">1001</td><td data-l="value">13.50 USD</td><td data-l="items">One mug at 13.50, quantity 1</td><td data-l="What to compare">A second refund record in the store</td></tr><tr><th scope="row">Refund with the wrong ID</th><td data-l="transaction_id">2001</td><td data-l="value">13.50 USD</td><td data-l="items">One mug</td><td data-l="What to compare">No such order exists. Fix the ID</td></tr></tbody></table></div>
+<p>The full refund and the two partial refunds are separate examples. A refund has to carry the ID of its purchase, so seeing 1001 in both events is correct. Two partial refunds of one order also share it. Google&rsquo;s beta documentation says that <a href="https://support.google.com/analytics/answer/16391665" target="_blank" rel="noopener">standard <code>refund</code> events aren&rsquo;t deduplicated</a> there, so each partial refund is kept. A refund under a name of your own doesn&rsquo;t get that treatment. That also means a refund sent twice by mistake may count twice. Match every refund event to one refund record in the store.</p>
+<p>Refunded shipping and tax belong in their own fields, as they do in the purchase.</p>
+<p>Not everything that sounds like a refund is one. A canceled order may never have been paid. A return request can be rejected. A manual price change moves money without any product coming back. Wait until the store shows a completed refund, and compare with that record.</p>
+<p>Don&rsquo;t assume that your integration sends refunds. Many refunds are made in the store&rsquo;s admin, where no browser tag is running. Ask what sends the event, and mark it &ldquo;not tested&rdquo; until you&rsquo;ve seen one from an approved test.</p>
+</section>
+
+<section id="fixes">
+<h2>Symptoms, causes and fixes</h2>
+<p>Work from the top. An event that never arrives has no value to correct.</p>
+<div class="ar-table ar-wide sheet"><table><caption>GA4 purchase troubleshooting</caption><thead><tr><th scope="col">Symptom</th><th scope="col">Evidence to verify</th><th scope="col">Likely cause</th><th scope="col">Specific fix</th><th scope="col">Retest</th></tr></thead><tbody><tr><th scope="row">1. Order exists, no source event</th><td data-l="Evidence to verify">Store order and event log</td><td data-l="Likely cause">Page didn&rsquo;t load, or the trigger doesn&rsquo;t fit</td><td data-l="Specific fix">Correct the trigger, or cover the upsell page</td><td data-l="Retest">Normal and upsell path</td></tr><tr><th scope="row">2. Source event, no request</th><td data-l="Evidence to verify">Network tab, consent, console</td><td data-l="Likely cause">Consent, blocker, script error, tag not published</td><td data-l="Specific fix">Fix that one cause</td><td data-l="Retest">Clean profile, consent accepted</td></tr><tr><th scope="row">3. Request to another ID</th><td data-l="Evidence to verify">Measurement ID in the request</td><td data-l="Likely cause">Old or test stream</td><td data-l="Specific fix">Correct the ID in the tag or app</td><td data-l="Retest">One order, one destination</td></tr><tr><th scope="row">4. Event has another name</th><td data-l="Evidence to verify">Event name in the request</td><td data-l="Likely cause">Custom name, capital letter</td><td data-l="Specific fix">Send <code>purchase</code></td><td data-l="Retest">Name and report</td></tr><tr><th scope="row">5. No transaction ID</th><td data-l="Evidence to verify">Data layer at that moment</td><td data-l="Likely cause">Event runs before the order exists</td><td data-l="Specific fix">Wait for the order number</td><td data-l="Retest">Two orders</td></tr><tr><th scope="row">6. The same ID on several orders</th><td data-l="Evidence to verify">IDs of two test orders</td><td data-l="Likely cause">Fixed value or cached page</td><td data-l="Specific fix">Use the real order number</td><td data-l="Retest">Two orders, two IDs</td></tr><tr><th scope="row">7. Value or currency missing or invalid</th><td data-l="Evidence to verify">Type and format in the code</td><td data-l="Likely cause">Text, symbol, empty variable</td><td data-l="Specific fix">Number plus ISO code</td><td data-l="Retest">DebugView, then revenue</td></tr><tr><th scope="row">8. Items missing or malformed</th><td data-l="Evidence to verify">The <code>items</code> list</td><td data-l="Likely cause">Not a list, or no ID and name</td><td data-l="Specific fix">Build it from the order lines</td><td data-l="Retest">Two products, one with quantity 2</td></tr><tr><th scope="row">9. Revenue is wrong</th><td data-l="Evidence to verify">Item sum, shipping, tax, discount</td><td data-l="Likely cause">Order total used, or discount taken twice</td><td data-l="Specific fix">Sum of price × quantity</td><td data-l="Retest">Order with a discount and shipping</td></tr><tr><th scope="row">10. One order, two sends</th><td data-l="Evidence to verify">ID, order and senders</td><td data-l="Likely cause">Reload, or two integrations</td><td data-l="Specific fix">Remove one sender, or send once per order</td><td data-l="Retest">Reload, and return from the email</td></tr><tr><th scope="row">11. Request fine, account not checked</th><td data-l="Evidence to verify">GA4 access</td><td data-l="Likely cause">No access yet</td><td data-l="Specific fix">Ask the owner for access or a screenshot</td><td data-l="Retest">DebugView with a test order</td></tr><tr><th scope="row">12. In DebugView, no revenue in the report</th><td data-l="Evidence to verify">Time since the test, date range, filters</td><td data-l="Likely cause">Still processing, excluded test traffic, or wrong fields</td><td data-l="Specific fix">Wait, then check the filters and fields</td><td data-l="Retest">The same order a day or two later</td></tr><tr><th scope="row">13. Refund missing or on the wrong order</th><td data-l="Evidence to verify">Refund in the store, <code>transaction_id</code></td><td data-l="Likely cause">Not sent at all, or a different ID</td><td data-l="Specific fix">Send <code>refund</code> with the original ID</td><td data-l="Retest">One approved test refund</td></tr></tbody></table></div>
+<p>What comes first? A fault you&rsquo;ve confirmed on every order beats one you suspect on a few. After that, look at who depends on the number. If a Google Ads campaign bids on GA4 purchases, wrong values are urgent. I don&rsquo;t put a sum of &ldquo;lost revenue&rdquo; on such a list, because the test can&rsquo;t measure it.</p>
+<p>Not sure where your site stands before checkout? The <a href="/tracking-audit-tool">free website tracking checker</a> shows your GA4 measurement ID and the events up to checkout. It never buys anything, so purchases stay &ldquo;not tested&rdquo;.</p>
+<div class="guide-cta">
+<h3>Free Website Tracking Checker</h3>
+<p>See which tags and shopping events your site sends before the purchase. No login needed.</p>
+<a href="/tracking-audit-tool" class="btn">Check my website <span class="btn-icon-arrow" aria-hidden="true">&rarr;</span></a>
+</div>
+<p class="ar-second">You can also <a href="/signal-audit/">open the scanner on its own</a>.</p>
+</section>
+
+<section id="report">
+<h2>Example report and order comparison</h2>
+<p>Everything here is invented. The status describes what was seen, not what GA4 counted.</p>
+<figure class="ar-fig"><picture><source media="(max-width:760px)" srcset="/assets/images/ga4-purchase-event/ga4-purchase-diagnostic-report-mobile.webp" width="750" height="1300" /><img src="/assets/images/ga4-purchase-event/ga4-purchase-diagnostic-report.webp" width="1200" height="700" alt="Invented report for four test orders and one public scan. Order 1001 matches. Order 1002 has no purchase request. Order 1003 was sent twice and is a duplicate candidate. Order 1004 has the value 5200 and is marked as wrong value. The public scan is marked as not tested." loading="lazy" decoding="async" /></picture><figcaption>Four test orders and one public scan. Illustration with invented data.</figcaption></figure>
+<div class="ar-table ar-eight ar-wide sheet"><table><caption><span class="ar-ex">Example</span> Purchase findings for shop.example</caption><thead><tr><th scope="col">Order ID</th><th scope="col">Source event</th><th scope="col">Browser request</th><th scope="col">Transaction ID</th><th scope="col">Value and currency</th><th scope="col">Status</th><th scope="col">Evidence</th><th scope="col">Fix and retest</th></tr></thead><tbody><tr><th scope="row">1001</th><td data-l="Source event">Seen</td><td data-l="Browser request">1</td><td data-l="Transaction ID">1001</td><td data-l="Value and currency">52.00 USD</td><td data-l="Status"><span class="ar-b obs">Matches</span></td><td data-l="Evidence">Order and request agree. GA4 not checked yet</td><td data-l="Fix and retest">None</td></tr><tr><th scope="row">1002</th><td data-l="Source event">Seen</td><td data-l="Browser request">0</td><td data-l="Transaction ID">None</td><td data-l="Value and currency">None</td><td data-l="Status"><span class="ar-b imp">Not seen</span></td><td data-l="Evidence">Clean profile, consent accepted, full recording</td><td data-l="Fix and retest">Check the tag, repeat one order</td></tr><tr><th scope="row">1003</th><td data-l="Source event">Seen</td><td data-l="Browser request">2</td><td data-l="Transaction ID">1003, both times</td><td data-l="Value and currency">25.00 USD</td><td data-l="Status"><span class="ar-b crit">Duplicate candidate</span></td><td data-l="Evidence">Second send after a reload</td><td data-l="Fix and retest">Send once per order, then reload</td></tr><tr><th scope="row">1004</th><td data-l="Source event">Seen</td><td data-l="Browser request">1</td><td data-l="Transaction ID">1004</td><td data-l="Value and currency">5200 USD</td><td data-l="Status"><span class="ar-b crit">Wrong value</span></td><td data-l="Evidence">Store shows 52.00</td><td data-l="Fix and retest">Convert cents, repeat one order</td></tr><tr><th scope="row">1005 and 1006</th><td data-l="Source event">Seen</td><td data-l="Browser request">1 each</td><td data-l="Transaction ID"><code>ORDER</code>, both times</td><td data-l="Value and currency">27.00 and 25.00 USD</td><td data-l="Status"><span class="ar-b crit">Reused ID</span></td><td data-l="Evidence">Two orders in the store</td><td data-l="Fix and retest">Pass the order number, place two orders</td></tr><tr><th scope="row">Public scan</th><td data-l="Source event">Not reached</td><td data-l="Browser request">None</td><td data-l="Transaction ID">None</td><td data-l="Value and currency">None</td><td data-l="Status"><span class="ar-b unv">Not tested</span></td><td data-l="Evidence">No order was placed</td><td data-l="Fix and retest">Approved test order</td></tr></tbody></table></div>
+<h3>Compare the same orders</h3>
+<p>Two totals only mean something if they cover the same orders. Use one period, one time zone, one currency and one meaning of revenue. If the property reports in another currency, compare the original amounts. Then match by transaction ID:</p>
+<div class="ar-table"><table><caption><span class="ar-ex">Example</span> Orders 2001 to 2008, one day, same time zone, USD, products after discount</caption><thead><tr><th scope="col">Line</th><th scope="col">Orders</th><th scope="col">Amount</th><th scope="col">Explanation</th></tr></thead><tbody><tr><th scope="row">Orders placed in the store</th><td data-l="Orders">8</td><td data-l="Amount">400.00</td><td data-l="Explanation">Starting point</td></tr><tr><th scope="row">Order 2003 isn&rsquo;t in GA4</th><td data-l="Orders">−1</td><td data-l="Amount">−48.00</td><td data-l="Explanation">The shopper never returned from the payment page</td></tr><tr><th scope="row">Order 2005 has a higher value in GA4</th><td data-l="Orders">0</td><td data-l="Amount">+9.00</td><td data-l="Explanation">Shipping and tax were included</td></tr><tr><th scope="row">Ecommerce purchases in GA4</th><td data-l="Orders">7</td><td data-l="Amount">361.00</td><td data-l="Explanation">400.00 − 48.00 + 9.00</td></tr><tr><th scope="row">Of the 8 orders, paid the same day</th><td data-l="Orders">7</td><td data-l="Amount">365.00</td><td data-l="Explanation">Order 2008 is cash on delivery, 35.00</td></tr><tr><th scope="row">Refund for order 2006, next day</th><td data-l="Orders"></td><td data-l="Amount">−20.00</td><td data-l="Explanation">Outside this period</td></tr></tbody></table></div>
+<p>Two entries here are tracking faults: the missing order and the wrong value. The open payment and the later refund aren&rsquo;t. The table doesn&rsquo;t show lost sales, since all eight orders exist. It says nothing about which campaign deserves credit either.</p>
+<p>Check the name of the metric too. By <a href="https://support.google.com/analytics/answer/13428834" target="_blank" rel="noopener">Google&rsquo;s definitions</a>, &ldquo;Transactions&rdquo; also counts refund events, while &ldquo;Ecommerce purchases&rdquo; counts <code>purchase</code> only. For gaps in leads, CRM data or whole channels, continue with <a href="/guides/ga4-conversions-dont-match-crm">why GA4 conversions don&rsquo;t match your CRM</a>.</p>
+<p>The examples were checked with 24 short tests and a few extra controls on a local machine in December 2026, using a mock receiver. Nothing was sent to Google. The tests confirm the arithmetic and the checks in this guide. They don&rsquo;t show how GA4 counts, converts, refunds or attributes anything.</p>
+<p>If you&rsquo;d like a second pair of eyes, there&rsquo;s my <a href="/audit">professional tracking audit</a>. For ongoing help with a GA4 property, see <a href="/ga4-consultant">GA4 consulting</a>.</p>
+</section>
+
+<section id="checklist">
+<h2>GA4 purchase checklist</h2>
+<p>Tick a check when you&rsquo;ve done it and noted the result. Skipped or unclear checks stay empty, which means &ldquo;not confirmed&rdquo;. Your ticks stay in this browser.</p>
+<div class="ar-progress" data-progress="ar-list" data-key="ga4-purchase-event">
+<p class="ar-progress-n" id="ar-progress-n" role="status"><strong>0 of 26</strong> checks completed</p>
+<progress max="26" value="0" aria-labelledby="ar-progress-n"></progress>
+<p class="ar-progress-d">This counts finished checks. It isn&rsquo;t a score for your tracking.</p>
+</div>
+<div class="ar-tools"><button type="button" class="btn btn-secondary" id="ar-print">Print checklist</button><button type="button" class="btn btn-secondary" data-copy="ar-list">Copy for a spreadsheet</button><button type="button" class="btn ar-reset" data-reset aria-expanded="false" aria-controls="ar-confirm">Reset ticks</button><span role="status"></span></div>
+<div class="ar-confirm" id="ar-confirm" role="group" aria-labelledby="ar-confirm-q" hidden><p id="ar-confirm-q">Clear all your ticks? This can&rsquo;t be undone.</p><button type="button" class="btn btn-primary" data-reset-yes>Yes, clear them</button><button type="button" class="btn btn-secondary" data-reset-no>Keep my ticks</button></div>
+<div class="ar-list" id="ar-list"><table><caption>GA4 purchase checklist, 26 checks</caption><thead><tr><th scope="col">Done</th><th scope="col">Check</th><th scope="col" class="nt">Evidence or notes</th></tr></thead><tbody><tr class="grp"><th scope="colgroup" colspan="3">Test setup<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck1" /></td><td><label for="ck1">The owner approved the test, and it uses a test store or payment test mode</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck2" /></td><td><label for="ck2">Expected items, amounts, currency and time zone were written down first</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck3" /></td><td><label for="ck3">The recording was open before checkout started</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Source action<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck4" /></td><td><label for="ck4">The order exists in the store, with its number and status noted</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck5" /></td><td><label for="ck5">The store&rsquo;s own purchase event or trigger was seen</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Destination<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck6" /></td><td><label for="ck6">A request named <code>purchase</code> left the browser once</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck7" /></td><td><label for="ck7">It went to the measurement ID of the right data stream</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Purchase fields<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck8" /></td><td><label for="ck8">Every required parameter is present</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck9" /></td><td><label for="ck9">Each item has an ID or a name, a unit price and a quantity</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck10" /></td><td><label for="ck10">Missing optional fields were not reported as errors</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Transaction IDs<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck11" /></td><td><label for="ck11">The transaction ID equals the store&rsquo;s order number</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck12" /></td><td><label for="ck12">Two test orders have two different IDs</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck13" /></td><td><label for="ck13">No ID is empty, fixed or based on customer data</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Value and currency<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck14" /></td><td><label for="ck14">The value equals the sum of price × quantity</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck15" /></td><td><label for="ck15">Shipping, tax and discount were compared separately</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck16" /></td><td><label for="ck16">The value is a number and the currency a three-letter code</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Duplicates<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck17" /></td><td><label for="ck17">The confirmation page was reloaded and opened again</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck18" /></td><td><label for="ck18">Apps, theme code, plugins and Tag Manager were checked for a second sender</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Consent<span class="ar-count">0 of 1</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck19" /></td><td><label for="ck19">The test was repeated with consent refused and accepted</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Authorized reporting<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck20" /></td><td><label for="ck20">The event was found in DebugView, or marked unverified</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck21" /></td><td><label for="ck21">Revenue was checked in the processed report, or marked unverified</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Refunds and reconciliation<span class="ar-count">0 of 3</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck22" /></td><td><label for="ck22">Refunds were tested with approval, or marked not tested</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck23" /></td><td><label for="ck23">One period of orders was matched by transaction ID and original currency</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck24" /></td><td><label for="ck24">Unpaid and refunded orders were listed separately</label></td><td class="nt" aria-label="Notes"></td></tr></tbody><tbody><tr class="grp"><th scope="colgroup" colspan="3">Fix and retest<span class="ar-count">0 of 2</span></th></tr><tr><td class="ck"><input type="checkbox" id="ck25" /></td><td><label for="ck25">One thing was changed at a time, with its date</label></td><td class="nt" aria-label="Notes"></td></tr><tr><td class="ck"><input type="checkbox" id="ck26" /></td><td><label for="ck26">The same order type was tested again after the fix</label></td><td class="nt" aria-label="Notes"></td></tr></tbody></table></div>
+</section>
+<section id="faq" class="ar-faq"><h2>Common questions</h2><details><summary><h3>Why is the GA4 purchase event not firing?</h3></summary><p>Common reasons are a confirmation page that never loaded, a trigger that doesn&rsquo;t fit, refused consent, a blocked request, or an event sent to another data stream. Confirm the store order first. Then follow it from the source event to the browser request.</p></details><details><summary><h3>How can I test a GA4 purchase event safely?</h3></summary><p>Use a development store or payment test mode, with the owner&rsquo;s approval and invented contact details. Send the event to a test property if you have one. Without a completed test order, the purchase stays &ldquo;not tested&rdquo;.</p></details><details><summary><h3>Why is my GA4 purchase event showing without revenue?</h3></summary><p>Usually <code>value</code> or <code>currency</code> is missing, misspelled or in the wrong format. Send the value as a plain number and the currency as a code such as USD. If both are right, give the report a day or two. A different amount can also be a converted currency.</p></details><details><summary><h3>Does GA4 require a transaction ID and currency?</h3></summary><p>Google marks <code>transaction_id</code> as required for a purchase. Currency is required as soon as you send a value, and a purchase should have one.</p></details><details><summary><h3>How can I identify duplicate GA4 purchase events?</h3></summary><p>Place one approved test order, reload the confirmation page and compare the transaction IDs. Two sends for one order are a duplicate candidate. Whether GA4 counted both is only visible in the property.</p></details><details><summary><h3>Why is my transaction ID missing or repeated?</h3></summary><p>It&rsquo;s missing when the event runs before the order number exists, or when a tag reads the wrong variable. It repeats when somebody entered a fixed value or a page was cached. Test two orders in a row.</p></details><details><summary><h3>Why do Shopify orders and GA4 purchases differ?</h3></summary><p>Shoppers block scripts, refuse consent or leave before the Thank you page loads. Time zones, refunds and different definitions of revenue add to the gap. Match the same orders by ID before you call it a fault.</p></details><details><summary><h3>How do I validate a GA4 refund event?</h3></summary><p>Refund a test order with approval. Then check that a <code>refund</code> event has the original transaction ID, the refunded amount with its currency, and the refunded items. Each partial refund has its own event with the same ID. Compare it with the refund in the store.</p></details></section>
+<section id="next">
+<h2>Start with one test order</h2>
+<p>One order that you can follow from the store to the report tells you more than a month of totals. Write down where the evidence stops, fix that point, and place the same order again. When purchases are right, check the rest of your setup with the <a href="/guides/website-tracking-audit-checklist">website tracking audit checklist</a>.</p>
+</section>
+</div>
+      </div></div>
+    </article>
+    <section class="ar-rel tint" aria-labelledby="rel-a"><div class="ds-container"><h2 id="rel-a">Related guides</h2><ul class="ar-cards"><li><img src="/assets/images/ecommerce-tracking-audit/ga4-event-testing-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/how-to-test-ga4-events">How to Test GA4 Events with DebugView and Browser Requests</a></h3><p>Tag Assistant, browser requests and DebugView, step by step.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/google-ads-tag-testing/ecommerce-tracking-audit-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/ecommerce-event-tracking-audit">Ecommerce Conversion Tracking Audit: Validate Your Entire Funnel</a></h3><p>Check the whole path from product view to order across platforms.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li><li><img src="/assets/images/tracking-audit/ga4-crm-mismatch-guide-thumb.webp" width="640" height="400" alt="" loading="lazy" decoding="async" /><div><h3><a href="/guides/ga4-conversions-dont-match-crm">Why GA4 Conversions Don&rsquo;t Match Your CRM or Shopify Orders</a></h3><p>Normal and fixable reasons for a gap between two systems.</p><span class="ar-go" aria-hidden="true">Read the guide &rarr;</span></div></li></ul></div></section>
+    <section class="ar-rel" aria-labelledby="rel-s"><div class="ds-container"><h2 id="rel-s">Related tracking services</h2><ul class="ar-cards"><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><h3><a href="/ga4-consultant">GA4 Consultant</a></h3><p>GA4 setup and repair, so that purchases and revenue can be trusted.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></span><h3><a href="/shopify-ga4-tracking">Shopify GA4 Tracking</a></h3><p>A clean ecommerce setup, from product view to purchase and refund.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li><li><div><span class="ar-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/></svg></span><h3><a href="/audit">Professional Tracking Audit</a></h3><p>A full check of your tracking, with account access you approve, and a prioritized fix list.</p><span class="ar-go" aria-hidden="true">See the service &rarr;</span></div></li></ul></div></section>
+    <div data-lead-form-slot></div>
+  </main>
+
+  <!-- =========================================================================
+       11. SHARED SITE FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="ds-container">
+      <div class="footer-top">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <a href="/" class="site-logo">
+            rehan<span>.</span>asadi
+          </a>
+          <p>
+            Tracking today. Smarter decisions tomorrow. GA4, GTM, and Server-Side tracking specialist.
+          </p>
+          <div class="footer-badge" style="margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--ds-accent);">
+            <span class="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--ds-success); display: inline-block;"></span> Available for New Projects
+          </div>
+        </div>
+
+        <!-- Navigation Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/case-studies">Case Studies</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/tracking-audit-tool">Free Tracking Checker</a></li>
+            <li><a href="/audit">Contact &amp; Audit</a></li>
+          </ul>
+        </div>
+
+        <!-- Services Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Services</div>
+          <ul class="footer-links">
+            <li><a href="/ga4-consultant">GA4 Consultant</a></li>
+            <li><a href="/google-tag-manager-consultant">Google Tag Manager</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side Tracking</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-conversion-tracking">Google Ads Tracking</a></li>
+            <li><a href="/services#shopify">Shopify Tracking</a></li>
+            <li><a href="/services#retainer">Retainer Support</a></li>
+          </ul>
+        </div>
+
+        <!-- Guides Column -->
+        <div class="footer-col">
+          <div class="footer-col-title">Guides</div>
+          <ul class="footer-links">
+            <li><a href="/shopify-ga4-tracking">Shopify GA4 Fix</a></li>
+            <li><a href="/server-side-tracking-setup">Server-Side GTM</a></li>
+            <li><a href="/ga4-not-tracking-conversions">GA4 Troubleshooting</a></li>
+            <li><a href="/meta-capi-setup">Meta CAPI Setup</a></li>
+            <li><a href="/google-ads-for-doctors-guide">Doctors Ads Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Rehan Asadi. All rights reserved. Clean data. Confident scaling.</p>
+        <div class="footer-meta-links" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+          <a href="/services">Services</a>
+          <a href="/case-studies">Proof</a>
+          <a href="https://linkedin.com/in/rehanasadi" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/Iamrehan__" target="_blank" rel="noopener">X</a>
+          <a href="https://www.instagram.com/measurewithrehan" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp CTA Button -->
+  <a class="whatsapp-float-cta" href="https://wa.me/13025603106?text=Hi%20Rehan%2C%20I%20want%20to%20discuss%20GA4%20setup." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+    <span class="wa-icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M13.601 2.326A7.854 7.854 0 0 0 6.546 14.8L6 16.8l2.048-.537a7.854 7.854 0 1 0 5.553-13.937zm4.423 11.36c-.186.523-.996.978-1.39 1.043-.36.058-.821.082-1.325-.08-.306-.099-.699-.229-1.206-.447-2.123-.918-3.509-3.061-3.616-3.205-.106-.143-.864-1.15-.864-2.194 0-1.044.548-1.558.743-1.77.194-.212.424-.266.566-.266.142 0 .283.001.407.007.131.006.306-.05.478.363.186.449.63 1.551.686 1.664.056.114.093.247.018.39-.074.143-.111.231-.222.354-.112.123-.236.274-.337.368-.112.111-.228.231-.099.453.13.223.576.949 1.235 1.537.848.757 1.563.991 1.785 1.102.223.111.353.093.484-.056.13-.149.557-.649.706-.871.149-.223.298-.186.502-.112.205.075 1.299.612 1.522.723.223.112.372.168.427.261.056.093.056.539-.13 1.062z"></path></svg>
+    </span>
+    <span class="wa-text">Chat on WhatsApp</span>
+  </a>
+
+  <!-- Mobile Drawer Toggle Script -->
+  <script>
+    (function() {
+      var toggle = document.getElementById('mobile-toggle');
+      var drawer = document.getElementById('mobile-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function() {
+          var expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', !expanded);
+          drawer.hidden = expanded;
+        });
+      }
+    })();
+  </script>
+  <script src="/assets/lead-form.js" defer></script>
+  <script src="/assets/article.js" defer></script>
+</body>
+</html>
